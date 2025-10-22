@@ -36,28 +36,28 @@ def parse_coefficients(count_variable, line_function_coefficients):
 
             if coefficient[0] == "-":
                 if len(coefficient[1:-2]) == 0:
-                    number = Fraction(1,1)
+                    number = Fraction(1, 1)
                 else:
                     fraction = coefficient[1:-2].split("/")
                     if len(fraction) == 0:
                         print(f"Некорректное содержимое в файле: {fraction}")
                         exit(1)
                     elif len(fraction) == 1:
-                        number = Fraction(int(fraction[0]) , 1)
+                        number = Fraction(int(fraction[0]), 1)
                     else:
                         number = Fraction(int(fraction[0]), int(fraction[1]))
 
                 number *= -1
             else:
                 if len(coefficient[0:-2]) == 0:
-                    number = Fraction(1,1)
+                    number = Fraction(1, 1)
                 else:
                     fraction = coefficient[0:-2].split("/")
                     if len(fraction) == 0:
                         print(f"Некорректное содержимое в файле: {fraction}")
                         exit(1)
                     elif len(fraction) == 1:
-                        number = Fraction(int(fraction[0]) , 1)
+                        number = Fraction(int(fraction[0]), 1)
                     else:
                         number = Fraction(int(fraction[0]), int(fraction[1]))
 
@@ -75,10 +75,11 @@ def parse_coefficients(count_variable, line_function_coefficients):
 
     return coefficients
 
+
 # TODO: РЕАЛИЗОВАТЬ ПОИСК РАНГА МАТРИЦЫ И ПЕРЕШЕШАТЬ 3 ПОСЛЕДНИЕ (ОНИ НЕВЕРНЫ)
 
 if __name__ == "__main__":
-    file_path = "tests/test_1.txt"
+    file_path = "tests/test_31.txt"
 
     file_data = []
     with open(file_path) as file:
@@ -121,5 +122,5 @@ if __name__ == "__main__":
     print_matrix(limits)
     print("Опорный план:", *reference_plan)
 
-    solve_simplex_method_with_reference_plan(function, limits, reference_plan, method)
-    # solve_artificial_basis_method(function, limits, method)
+    # solve_simplex_method_with_reference_plan(function, limits, reference_plan, method)
+    solve_artificial_basis_method(function, limits, method)
