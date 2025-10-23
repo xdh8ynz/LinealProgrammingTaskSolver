@@ -29,9 +29,15 @@ def parse_coefficients(count_variable, line_function_coefficients):
                 is_next_coefficient_negative = False
         else:
             if "x" not in coefficient and is_next_coefficient_free:
-                coefficients[-1] = Fraction(int(coefficient), 1)
-                is_next_coefficient_free = False
-                is_next_coefficient_negative = False
+                if "/" in coefficient:
+                    fraction = coefficient.split("/")
+                    numerator = int(fraction[0])
+                    denominator = int(fraction[1])
+                    coefficients[-1] = Fraction(numerator, denominator)
+                else:
+                    coefficients[-1] = Fraction(int(coefficient), 1)
+                    is_next_coefficient_free = False
+                    is_next_coefficient_negative = False
                 continue
 
             if coefficient[0] == "-":
@@ -79,7 +85,7 @@ def parse_coefficients(count_variable, line_function_coefficients):
 # TODO: РЕАЛИЗОВАТЬ ПОИСК РАНГА МАТРИЦЫ И ПЕРЕШЕШАТЬ 3 ПОСЛЕДНИЕ (ОНИ НЕВЕРНЫ)
 
 if __name__ == "__main__":
-    file_path = "tests/test_31.txt"
+    file_path = "tests/test_33.txt"
 
     file_data = []
     with open(file_path) as file:

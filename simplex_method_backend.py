@@ -135,7 +135,8 @@ def apply_idle_speed(basis, simplex_table):
     #TODO: реализовать цикл, который будет проверять наличие отрицательных переменных в свободных
     # коэффициентах. Если они есть, то задача неразрешима
 
-    while True:
+    #TODO: добавить адекватные границы
+    for i in range(0, 100):
         # print("все еще этот цикл", i)
         pos_negative_free_coefficient = get_row_negative_free_coefficient(simplex_table)
         print("Позиция отрицательного свободого коэф", pos_negative_free_coefficient)
