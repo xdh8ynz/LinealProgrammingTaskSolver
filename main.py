@@ -81,11 +81,10 @@ def parse_coefficients(count_variable, line_function_coefficients):
 
     return coefficients
 
-
-# TODO: РЕАЛИЗОВАТЬ ПОИСК РАНГА МАТРИЦЫ И ПЕРЕШЕШАТЬ 3 ПОСЛЕДНИЕ (ОНИ НЕВЕРНЫ)
-
 if __name__ == "__main__":
     file_path = "tests/test_33.txt"
+
+    # ошибка 12
 
     file_data = []
     with open(file_path) as file:
@@ -124,9 +123,4 @@ if __name__ == "__main__":
     for i in range(number_variables):
         reference_plan.append(Fraction(int(file_data[-1][i]), 1))
 
-    print("Функция:", *function)
-    print_matrix(limits)
-    print("Опорный план:", *reference_plan)
-
-    # solve_simplex_method_with_reference_plan(function, limits, reference_plan, method)
     solve_artificial_basis_method(function, limits, method)

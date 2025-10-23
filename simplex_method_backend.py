@@ -1,3 +1,4 @@
+import copy
 from enum import Enum
 from fractions import Fraction
 
@@ -11,56 +12,12 @@ class Method(Enum):
 
 def print_simplex_table(table):
     print("===")
-    print(table)
     for i in range(len(table)):
         if i >= len(table):
             continue
         for j in range(len(table[i])):
-            print(table[i][j], sep="                 ", end="                 ")
+            print(table[i][j], sep="        ", end="        ")
         print()
-
-
-def lead_to_a_new_basis(basis, simplex_table):
-    # шаг 1. приводим к базису
-
-    print("пытаемся привести к базису", basis)
-    print_simplex_table(simplex_table)
-
-    used_i = []
-    for basis_j in basis:
-        basis_i = -1
-
-        for i in range(len(simplex_table) - 1):
-            if simplex_table[i][basis_j] != 0 and i not in used_i:
-                # нашли опорный элемент
-                used_i.append(i)
-                basis_i = i
-                break
-
-        if basis_i == -1:
-            print("Не удалось привести к новому базису")
-            return []
-
-        # делим все элементы в строке на него
-        pivot = simplex_table[basis_i][basis_j]
-
-        for j in range(len(simplex_table[0])):
-            simplex_table[basis_i][j] = simplex_table[basis_i][j] / pivot
-
-        # вычитаем эту строку из всех строк
-        for prev_row in range(0, basis_i):
-            pivot = simplex_table[prev_row][basis_j] / simplex_table[basis_i][basis_j]
-            for j in range(0, len(simplex_table[0])):
-                simplex_table[prev_row][j] = simplex_table[prev_row][j] - pivot * simplex_table[basis_i][j]
-
-        for next_row in range(basis_i + 1, len(simplex_table)):
-            coef = simplex_table[next_row][basis_j] / simplex_table[basis_i][basis_j]
-            for j in range(0, len(simplex_table[0])):
-                simplex_table[next_row][j] = simplex_table[next_row][j] - coef * simplex_table[basis_i][j]
-
-    print_simplex_table(simplex_table)
-
-    return simplex_table
 
 
 def print_answer(basis, simplex_table, method):
@@ -78,586 +35,215 @@ def print_answer(basis, simplex_table, method):
         print(f"f = {-1 * simplex_table[-1][-1]}")
 
 
-def get_index_of_negative_coefficients_of_function(simplex_table):
-    for j in range(0, len(simplex_table[0]) - 1):
-        # поверяем значение целевой функции
+def go_to_base(basis, simplex_table):
+    copy_simplex_table = copy.deepcopy(simplex_table)
+    print("Переход к базису", basis)
 
-        if simplex_table[-1][j] < 0:
+    used_i = []
+    for basis_j in basis:
+        basis_i = -1
 
-            # крайний случай: все значения в столлбце отрицательные, тогда функция неограничена
-            is_only_negative_column = True
-            for i in range(0, len(simplex_table) - 1):
-                if simplex_table[i][j] > 0:
-                    is_only_negative_column = False
-                    break
+        for i in range(len(copy_simplex_table) - 1):
+            if i not in used_i and copy_simplex_table[i][basis_j] != 0:
+                # нашли опорный элемент
+                used_i.append(i)
+                basis_i = i
+                break
 
-            if is_only_negative_column:
-                print("Функция неограничена")
-                return -2
+        if basis_i == -1:
+            print("Не удалось привести к новому базису")
+            return []
 
-            # иначе, нашли переменную, которая войдет в базис
-            return j
+        # делим все элементы в строке на него
+        pivot = copy_simplex_table[basis_i][basis_j]
 
-    return -1
+        for j in range(len(copy_simplex_table[0])):
+            copy_simplex_table[basis_i][j] = copy_simplex_table[basis_i][j] / pivot
+
+        # вычитаем эту строку из всех строк
+        for prev_row in range(0, basis_i):
+            pivot = copy_simplex_table[prev_row][basis_j] / copy_simplex_table[basis_i][basis_j]
+            for j in range(0, len(copy_simplex_table[0])):
+                copy_simplex_table[prev_row][j] = copy_simplex_table[prev_row][j] - pivot * copy_simplex_table[basis_i][
+                    j]
+
+        for next_row in range(basis_i + 1, len(copy_simplex_table)):
+            coef = copy_simplex_table[next_row][basis_j] / copy_simplex_table[basis_i][basis_j]
+            for j in range(0, len(copy_simplex_table[0])):
+                copy_simplex_table[next_row][j] = copy_simplex_table[next_row][j] - coef * copy_simplex_table[basis_i][
+                    j]
+
+    return copy_simplex_table
 
 
-def get_row_negative_free_coefficient(simplex_table):
+def interactive_simplex_method(simplex_table):
+    while True:
+        basis = [int(x) - 1 for x in input("Введите базис: ").split()]
+        copy_simplex_table = copy.deepcopy(simplex_table)
+        copy_simplex_table = go_to_base(basis, copy_simplex_table)
+
+        if copy_simplex_table == []:
+            return
+
+        print_simplex_table(copy_simplex_table)
+
+
+def move_simplex_method(basis, simplex_table, used_basis):
+    # проверяем, есть ли отрицательные коэффициенты в свободных членах
+    print("Базис", basis)
+
+    print_simplex_table(simplex_table)
+
     for i in range(0, len(simplex_table) - 1):
         if simplex_table[i][-1] < 0:
-            return i
-    return -1
+
+            print("В ходе решения получился отрицательный свободный член. Возможно, подобран неверный базис")
+            return []
 
 
-def remove_negative_free_coefficients(basis, simplex_table):
-    while True:
-        pos_negative_free_coefficient = get_row_negative_free_coefficient(simplex_table)
-        in_basis = -1
-        if pos_negative_free_coefficient != -1:
-            for i in range(0, len(simplex_table[0]) - 1):
-                if i not in basis:
-                    in_basis = i
-                    break
-
-            if in_basis == -1:
-                print("Функция неограничена снизу")
-                return []
-
-            basis[pos_negative_free_coefficient] = in_basis
-            lead_to_a_new_basis(basis, simplex_table)
-
-        else:
-
-            return [basis, simplex_table]
-
-
-def apply_idle_speed(basis, simplex_table):
-
-    #TODO: реализовать цикл, который будет проверять наличие отрицательных переменных в свободных
-    # коэффициентах. Если они есть, то задача неразрешима
-
-
-    in_basis = get_index_of_negative_coefficients_of_function(simplex_table)
-
-    if in_basis == -2:
-        return []
-
-    if in_basis == -1:
-        return [True, basis, simplex_table]
-
-    out_basis = -1  # индекс переменной которая выйдет из базиса
-    ratio = 0
-
-    # ищем первое значение (кандидат)
-    for i in range(0, len(simplex_table) - 1):
-        if simplex_table[i][in_basis] > 0 and simplex_table[i][-1] >= 0:
-            ratio = simplex_table[i][-1] / simplex_table[i][in_basis]
-            out_basis = i
+    # проверяем, есть ли отрицательный член в функции
+    pos_negative_variables = []
+    for i in range(0, len(simplex_table[-1]) - 1):
+        if simplex_table[-1][i] < 0:
+            pos_negative_variables.append(i)
             break
 
-    if out_basis == -1:
-        print("Целевая функция неограничена снизу")
-        return []
+    if not pos_negative_variables:
+        # симплекс метод закончен
+        return [True]
 
-    # подбираем минимум из отношений
-    for i in range(out_basis + 1, len(simplex_table) - 1):
-        if simplex_table[i][in_basis] > 0 and simplex_table[i][-1] >= 0:
-            if simplex_table[i][-1] == 0:
+    print("Использованнные базисы", *used_basis)
+
+    # для всех отрицательных столбцов пересчитываем позицию которая войдет в базис
+    negative_columns_with_in_basis = []
+    for j in range(len(simplex_table[-1]) - 1):
+        if simplex_table[-1][j] < 0:
+            ratio = []
+            for i in range(0, len(simplex_table) - 1):
+                if simplex_table[i][j] > 0 and simplex_table[i][-1] >= 0:
+                    ratio.append(simplex_table[i][-1] / simplex_table[i][j])
+
+            ratio = sorted(ratio)
+            print("Все отношения", *ratio)
+
+            if not ratio:
                 continue
-            current_ratio = simplex_table[i][in_basis] / simplex_table[i][-1]
-            if current_ratio < ratio:
-                ratio = current_ratio
-                out_basis = i
 
-    # меняем переменную в базис:
+            out_basis = -1
+            for i in range(0, len(simplex_table) - 1):
+                if simplex_table[i][j] == 0:
+                    continue
 
-    basis[out_basis] = in_basis
+                current_ratio = simplex_table[i][-1] / simplex_table[i][j]
+                if current_ratio == ratio[0]:
+                    tmp_basis = copy.deepcopy(basis)
 
-    print(basis)
+                    tmp_basis[i] = j
+                    print("Временный базис", tmp_basis)
 
-    # приводим таблицу к новому базису
-    lead_to_a_new_basis(basis, simplex_table)
-
-    # проверяем что не появилось отрицательных коэффициентов
-    #TODO: добавить адекватные границы
-    for i in range(0, 100):
-        # print("все еще этот цикл", i)
-        pos_negative_free_coefficient = get_row_negative_free_coefficient(simplex_table)
-        print("Позиция отрицательного свободого коэф", pos_negative_free_coefficient)
-        print("Текущий базис", *basis)
-        in_basis = -1
-        if pos_negative_free_coefficient != -1:
-            for k in range(0, len(simplex_table[0]) - 1):
-                print("кандидат в базис из-за свободных", k)
-                if k not in basis:
-                    in_basis = k
-
-                    if pos_negative_free_coefficient < len(basis):
-                        out_basis = basis[pos_negative_free_coefficient]
-                        basis[pos_negative_free_coefficient] = in_basis
-                        print("Новый базис", *basis)
-                        if lead_to_a_new_basis(basis, simplex_table) == []:
-                            basis[pos_negative_free_coefficient] = out_basis
-                            continue
-                        else:
+                    basis_is_used = False
+                    for used_later_basis in used_basis:
+                        if sorted(used_later_basis) == sorted(tmp_basis):
+                            basis_is_used = True
                             break
 
-            if in_basis == -1:
-                print("Функция неограничена снизу")
-                return []
-        else:
+                    if not basis_is_used:
+                        out_basis = i
+
+            if out_basis != -1:
+                negative_columns_with_in_basis.append([j, out_basis, simplex_table[-1][j]])
+
+    if not negative_columns_with_in_basis:
+        print("Не осталось отрицательных столбцов, которых раньше не было в базисе")
+        return []
+
+    negative_columns_with_in_basis = sorted(negative_columns_with_in_basis, key = lambda x: x[2])
+
+
+    print("Отрицательный столбец которая выйдет из базиса и отношение", negative_columns_with_in_basis)
+
+    # выбираем из него
+    in_basis = negative_columns_with_in_basis[0][0]
+    out_basis = negative_columns_with_in_basis[0][1]
+
+    basis[out_basis] = in_basis
+    copy_simplex_table = go_to_base(basis, simplex_table)
+    if copy_simplex_table == []:
+        return []
+
+    return [False, basis, copy_simplex_table]
+
+
+def solve_base_simplex_method(simplex_table, basis, method):
+    is_end = True
+    used_basis = []
+    for i in range(1, 20):
+        print("Шаг симплекс метода", i)
+        result_move = move_simplex_method(basis, simplex_table, used_basis)
+
+        if result_move == []:
+            print("Функция неограничена")
+            return
+
+        if result_move[0]:
+            # метод закончке
+            print("Базис подобран")
+            print(*basis)
+            is_end = True
             break
 
 
-    return [basis, simplex_table]
+        basis = result_move[1]
+        copy_basis = copy.deepcopy(basis)
+        used_basis.append(copy_basis)
+        simplex_table = result_move[2]
 
-
-"""
-симплекс метод (без искуственного базиса)
-"""
-
-
-def solve_simplex_method_with_reference_plan(function, limits, reference_plan, method):
-    # TODO: добавить расчет ранга матрицы. И кол-во базисных переменных чтобы было равно количеству этого ранга
-
-    # TODO: добавить перевод (если в свободном отрицательное число (бета)) - то домножаем на -1
-
-    if method == Method.MAXIMIZE:
-        function = [x * -1 for x in function]
-
-    basis = []  # индексы базисных переменных
-
-    for i in range(len(reference_plan)):
-        if reference_plan[i] != 0:
-            basis.append(i)
-
-    rank_limits = get_rang_matrix(limits)
-
-    if len(basis) != rank_limits:
-        print("Предложенный опорный план некорректен. Не соответствует рангу матрицы ограничений")
-
-        print("Попробуем подобрать базис автоматически")
-        trying_solve_with_random_basis(basis, function, limits, method)
-
-    else:
-        apply_simplex_method(basis, function, limits, method)
-
-
-def trying_solve_with_random_basis(function, limits, method, rank):
-    # TODO: реализовать перебор всех базисов до 16
-    if rank == 1:
-        for i_1 in range(0, len(function)):
-            new_basis = [i_1]
-            result_apply = apply_simplex_method(new_basis, function, limits, method)
-            if result_apply:
-                return [new_basis]
-    elif rank == 2:
-        for i_1 in range(0, len(function)):
-            for i_2 in range(0, len(function)):
-                if i_2 == i_1:
-                    continue
-                new_basis = [i_1, i_2]
-                result_apply = apply_simplex_method(new_basis, function, limits, method)
-                if result_apply:
-                    print("Успешно подобран", result_apply)
-                    return [new_basis]
-    elif rank == 3:
-        for i_1 in range(0, len(function)):
-            for i_2 in range(0, len(function)):
-                if i_1 == i_2:
-                    continue
-                for i_3 in range(0, len(function)):
-                    if i_3 == i_1 or i_3 == i_2:
-                        continue
-                    new_basis = [i_1, i_2, i_3]
-                    result_apply = apply_simplex_method(sorted(new_basis), function, limits, method)
-                    if result_apply:
-                        return [new_basis]
-    elif rank == 4:
-        for i_1 in range(0, len(function)):
-            for i_2 in range(0, len(function)):
-                if i_1 == i_2:
-                    continue
-                for i_3 in range(0, len(function)):
-                    if i_3 == i_2 or i_3 == i_1:
-                        continue
-                    for i_4 in range(0, len(function)):
-                        if i_4 in [i_1, i_2, i_3]:
-                            continue
-                        new_basis = [i_1, i_2, i_3, i_4]
-                        result_apply = apply_simplex_method(sorted(new_basis), function, limits, method)
-                        if result_apply:
-                            return [new_basis]
-    elif rank == 5:
-        for i_1 in range(0, len(function)):
-            for i_2 in range(0, len(function)):
-                if i_2 == i_1:
-                    continue
-                for i_3 in range(0, len(function)):
-                    if i_3 == i_1 or i_3 == i_2:
-                        continue
-                    for i_4 in range(0, len(function)):
-                        if i_4 in [i_1, i_2, i_3]:
-                            continue
-                        for i_5 in range(0, len(function)):
-                            if i_5 in [i_1, i_2, i_3, i_4]:
-                                continue
-                            new_basis = [i_1, i_2, i_3, i_4, i_5]
-                            result_apply = apply_simplex_method(sorted(new_basis), function, limits, method)
-                            if result_apply:
-                                return [new_basis]
-    elif rank == 6:
-        for i_1 in range(0, len(function)):
-            for i_2 in range(0, len(function)):
-                if i_2 == i_1:
-                    continue
-                for i_3 in range(0, len(function)):
-                    if i_3 in [i_1, i_2]:
-                        continue
-                    for i_4 in range(0, len(function)):
-                        if i_4 in [i_1, i_2, i_3]:
-                            continue
-                        for i_5 in range(0, len(function)):
-                            if i_5 in [i_1, i_2, i_3, i_4]:
-                                continue
-                            for i_6 in range(0, len(function)):
-                                if i_6 in [i_1, i_2, i_3, i_4, i_5]:
-                                    continue
-                                new_basis = [i_1, i_2, i_3, i_4, i_5, i_6]
-                                result_apply = apply_simplex_method(sorted(new_basis), function, limits, method)
-                                if result_apply:
-                                    return [new_basis]
-    elif rank == 7:
-        for i_1 in range(0, len(function)):
-            for i_2 in range(0, len(function)):
-                if i_2 == i_1:
-                    continue
-                for i_3 in range(0, len(function)):
-                    if i_3 in [i_1, i_2]:
-                        continue
-                    for i_4 in range(0, len(function)):
-                        if i_4 in [i_1, i_2, i_3]:
-                            continue
-                        for i_5 in range(0, len(function)):
-                            if i_5 in [i_1, i_2, i_3, i_4]:
-                                continue
-                            for i_6 in range(0, len(function)):
-                                if i_6 in [i_1, i_2, i_3, i_4, i_5]:
-                                    continue
-                                for i_7 in range(0, len(function)):
-                                    if i_7 in [i_1, i_2, i_3, i_4, i_5, i_6]:
-                                        continue
-                                    new_basis = [i_1, i_2, i_3, i_4, i_5, i_6, i_7]
-                                    result_apply = apply_simplex_method(sorted(new_basis), function, limits, method)
-                                    if result_apply:
-                                        return [new_basis]
-    elif rank == 8:
-        for i_1 in range(0, len(function)):
-            for i_2 in range(0, len(function)):
-                if i_2 == i_1:
-                    continue
-                for i_3 in range(0, len(function)):
-                    if i_3 in [i_1, i_2]:
-                        continue
-                    for i_4 in range(0, len(function)):
-                        if i_4 in [i_1, i_2, i_3]:
-                            continue
-                        for i_5 in range(0, len(function)):
-                            if i_5 in [i_1, i_2, i_3, i_4]:
-                                continue
-                            for i_6 in range(0, len(function)):
-                                if i_6 in [i_1, i_2, i_3, i_4, i_5]:
-                                    continue
-                                for i_7 in range(0, len(function)):
-                                    if i_7 in [i_1, i_2, i_3, i_4, i_5, i_6]:
-                                        continue
-                                    for i_8 in range(0, len(function)):
-                                        if i_8 in [i_1, i_2, i_3, i_4, i_5, i_6, i_7]:
-                                            continue
-                                        new_basis = [i_1, i_2, i_3, i_4, i_5, i_6, i_7, i_8]
-                                        result_apply = apply_simplex_method(sorted(new_basis), function, limits, method)
-                                        if result_apply:
-                                            return [new_basis]
-    elif rank == 9:
-        for i_1 in range(0, len(function)):
-            for i_2 in range(0, len(function)):
-                if i_2 == i_1:
-                    continue
-                for i_3 in range(0, len(function)):
-                    if i_3 in [i_1, i_2]:
-                        continue
-                    for i_4 in range(0, len(function)):
-                        if i_4 in [i_1, i_2, i_3]:
-                            continue
-                        for i_5 in range(0, len(function)):
-                            if i_5 in [i_1, i_2, i_3, i_4]:
-                                continue
-                            for i_6 in range(0, len(function)):
-                                if i_6 in [i_1, i_2, i_3, i_4, i_5]:
-                                    continue
-                                for i_7 in range(0, len(function)):
-                                    if i_7 in [i_1, i_2, i_3, i_4, i_5, i_6]:
-                                        continue
-                                    for i_8 in range(0, len(function)):
-                                        if i_8 in [i_1, i_2, i_3, i_4, i_5, i_6, i_7]:
-                                            continue
-                                        for i_9 in range(0, len(function)):
-                                            if i_9 in [i_1, i_2, i_3, i_4, i_5, i_6, i_7, i_8]:
-                                                continue
-                                            new_basis = [i_1, i_2, i_3, i_4, i_5, i_6, i_7, i_8, i_9]
-                                            result_apply = apply_simplex_method(sorted(new_basis), function, limits,
-                                                                                method)
-                                            if result_apply:
-                                                return [new_basis]
-    elif rank == 10:
-        for i_1 in range(0, len(function)):
-            for i_2 in range(0, len(function)):
-                if i_2 == i_1:
-                    continue
-                for i_3 in range(0, len(function)):
-                    if i_3 in [i_1, i_2]:
-                        continue
-                    for i_4 in range(0, len(function)):
-                        if i_4 in [i_1, i_2, i_3]:
-                            continue
-                        for i_5 in range(0, len(function)):
-                            if i_5 in [i_1, i_2, i_3, i_4]:
-                                continue
-                            for i_6 in range(0, len(function)):
-                                if i_6 in [i_1, i_2, i_3, i_4, i_5]:
-                                    continue
-                                for i_7 in range(0, len(function)):
-                                    if i_7 in [i_1, i_2, i_3, i_4, i_5, i_6]:
-                                        continue
-                                    for i_8 in range(0, len(function)):
-                                        if i_8 in [i_1, i_2, i_3, i_4, i_5, i_6, i_7]:
-                                            continue
-                                        for i_9 in range(0, len(function)):
-                                            if i_9 in [i_1, i_2, i_3, i_4, i_5, i_6, i_7, i_8]:
-                                                continue
-                                            for i_10 in range(0, len(function)):
-                                                if i_10 in [i_1, i_2, i_3, i_4, i_5, i_6, i_7, i_8, i_9]:
-                                                    continue
-                                                new_basis = [i_1, i_2, i_3, i_4, i_5, i_6, i_7, i_8, i_9, i_10]
-                                                result_apply = apply_simplex_method(sorted(new_basis), function, limits,
-                                                                                    method)
-                                                if result_apply:
-                                                    return [new_basis]
-    elif rank == 11:
-        for i_1 in range(0, len(function)):
-            for i_2 in range(0, len(function)):
-                if i_2 == i_1:
-                    continue
-                for i_3 in range(0, len(function)):
-                    if i_3 in [i_1, i_2]:
-                        continue
-                    for i_4 in range(0, len(function)):
-                        if i_4 in [i_1, i_2, i_3]:
-                            continue
-                        for i_5 in range(0, len(function)):
-                            if i_5 in [i_1, i_2, i_3, i_4]:
-                                continue
-                            for i_6 in range(0, len(function)):
-                                if i_6 in [i_1, i_2, i_3, i_4, i_5]:
-                                    continue
-                                for i_7 in range(0, len(function)):
-                                    if i_7 in [i_1, i_2, i_3, i_4, i_5, i_6]:
-                                        continue
-                                    for i_8 in range(0, len(function)):
-                                        if i_8 in [i_1, i_2, i_3, i_4, i_5, i_6, i_7]:
-                                            continue
-                                        for i_9 in range(0, len(function)):
-                                            if i_9 in [i_1, i_2, i_3, i_4, i_5, i_6, i_7, i_8]:
-                                                continue
-                                            for i_10 in range(0, len(function)):
-                                                if i_10 in [i_1, i_2, i_3, i_4, i_5, i_6, i_7, i_8, i_9]:
-                                                    continue
-                                                for i_11 in range(0, len(function)):
-                                                    if i_11 in [i_1, i_2, i_3, i_4, i_5, i_6, i_7, i_8, i_9, i_10]:
-                                                        continue
-
-                                                    new_basis = [i_1, i_2, i_3, i_4, i_5, i_6, i_7, i_8, i_9, i_10,
-                                                                 i_11]
-                                                    result_apply = apply_simplex_method(sorted(new_basis), function,
-                                                                                        limits,
-                                                                                        method)
-                                                    if result_apply:
-                                                        return [new_basis]
-    elif rank == 12:
-        for i_1 in range(0, len(function)):
-            for i_2 in range(0, len(function)):
-                if i_2 == i_1:
-                    continue
-                for i_3 in range(0, len(function)):
-                    if i_3 in [i_1, i_2]:
-                        continue
-                    for i_4 in range(0, len(function)):
-                        if i_4 in [i_1, i_2, i_3]:
-                            continue
-                        for i_5 in range(0, len(function)):
-                            if i_5 in [i_1, i_2, i_3, i_4]:
-                                continue
-                            for i_6 in range(0, len(function)):
-                                if i_6 in [i_1, i_2, i_3, i_4, i_5]:
-                                    continue
-                                for i_7 in range(0, len(function)):
-                                    if i_7 in [i_1, i_2, i_3, i_4, i_5, i_6]:
-                                        continue
-                                    for i_8 in range(0, len(function)):
-                                        if i_8 in [i_1, i_2, i_3, i_4, i_5, i_6, i_7]:
-                                            continue
-                                        for i_9 in range(0, len(function)):
-                                            if i_9 in [i_1, i_2, i_3, i_4, i_5, i_6, i_7, i_8]:
-                                                continue
-                                            for i_10 in range(0, len(function)):
-                                                if i_10 in [i_1, i_2, i_3, i_4, i_5, i_6, i_7, i_8, i_9]:
-                                                    continue
-                                                for i_11 in range(0, len(function)):
-                                                    if i_11 in [i_1, i_2, i_3, i_4, i_5, i_6, i_7, i_8, i_9, i_10]:
-                                                        continue
-                                                    for i_12 in range(0, len(function)):
-                                                        if i_12 in [i_1, i_2, i_3, i_4, i_5, i_6, i_7, i_8, i_9, i_10,
-                                                                    i_11]:
-                                                            continue
-                                                        new_basis = [i_1, i_2, i_3, i_4, i_5, i_6, i_7, i_8, i_9, i_10,
-                                                                     i_11, i_12]
-                                                        result_apply = apply_simplex_method(sorted(new_basis), function,
-                                                                                            limits,
-                                                                                            method)
-                                                        if result_apply:
-                                                            return [new_basis]
-    elif rank == 13:
-        for i_1 in range(0, len(function)):
-            for i_2 in range(0, len(function)):
-                if i_2 == i_1:
-                    continue
-                for i_3 in range(0, len(function)):
-                    if i_3 in [i_1, i_2]:
-                        continue
-                    for i_4 in range(0, len(function)):
-                        if i_4 in [i_1, i_2, i_3]:
-                            continue
-                        for i_5 in range(0, len(function)):
-                            if i_5 in [i_1, i_2, i_3, i_4]:
-                                continue
-                            for i_6 in range(0, len(function)):
-                                if i_6 in [i_1, i_2, i_3, i_4, i_5]:
-                                    continue
-                                for i_7 in range(0, len(function)):
-                                    if i_7 in [i_1, i_2, i_3, i_4, i_5, i_6]:
-                                        continue
-                                    for i_8 in range(0, len(function)):
-                                        if i_8 in [i_1, i_2, i_3, i_4, i_5, i_6, i_7]:
-                                            continue
-                                        for i_9 in range(0, len(function)):
-                                            if i_9 in [i_1, i_2, i_3, i_4, i_5, i_6, i_7, i_8]:
-                                                continue
-                                            for i_10 in range(0, len(function)):
-                                                if i_10 in [i_1, i_2, i_3, i_4, i_5, i_6, i_7, i_8, i_9]:
-                                                    continue
-                                                for i_11 in range(0, len(function)):
-                                                    if i_11 in [i_1, i_2, i_3, i_4, i_5, i_6, i_7, i_8, i_9, i_10]:
-                                                        continue
-                                                    for i_12 in range(0, len(function)):
-                                                        if i_12 in [i_1, i_2, i_3, i_4, i_5, i_6, i_7, i_8, i_9, i_10,
-                                                                    i_11]:
-                                                            continue
-                                                        for i_13 in range(0, len(function)):
-                                                            if i_13 in [i_1, i_2, i_3, i_4, i_5, i_6, i_7, i_8, i_9,
-                                                                        i_10, i_11, i_12]:
-                                                                continue
-                                                            new_basis = [i_1, i_2, i_3, i_4, i_5, i_6, i_7, i_8, i_9,
-                                                                         i_10,
-                                                                         i_11, i_12, i_13]
-                                                            result_apply = apply_simplex_method(sorted(new_basis),
-                                                                                                function,
-                                                                                                limits,
-                                                                                                method)
-                                                            if result_apply:
-                                                                return [new_basis]
-    # TODO: ДОБАВИТЬ В ЧУДОВИЩЕ ЦИКЛОВ
-    return []
-
-
-def apply_simplex_method(basis, function, limits, method):
-    simplex_table = []
-    for i in range(len(limits)):
-        simplex_table.append(limits[i])
-    simplex_table.append(function)
-
-    print_simplex_table(simplex_table)
-
-    simplex_table = lead_to_a_new_basis(basis, simplex_table)
-    if simplex_table == []:
-        print("vihod")
-        return False
-
-    print_simplex_table(simplex_table)
-
-    # сам симлпекс метод
-
-    # TODO: убрать бесконечный цикл
-    for i in range(10):
-        result_iteration = apply_idle_speed(basis, simplex_table)
-        if result_iteration == []:
-            # попробуем перебрать все возможные варианты
-            return False
-
-        if len(result_iteration) > 2:
-            print_simplex_table(simplex_table)
-            basis = result_iteration[1]
-            simplex_table = result_iteration[2]
-            print_answer(basis, simplex_table, method)
-            return True
-
-        basis = result_iteration[0]
-        simplex_table = result_iteration[1]
         print_simplex_table(simplex_table)
 
-    return False
+    if not is_end:
+        print("Функция неограничена")
+        return
 
+    # проверяем кол-во отрицательых коэф в функции
+    for i in range(0, len(simplex_table[-1]) - 1):
+        if simplex_table[-1][i] < 0:
+            print("Функция неограничена")
+            return
 
-def is_basis_has_artificial_variables(basis, count_variables):
-    for pos_base_variable in basis:
-        if pos_base_variable >= count_variables:
-            return True
-    return False
-
-
-def replace_artificial_variables_in_basis(basis, simplex_table):
-    # проверяем есть ли искуственные переменные в базисе
-    count_variables_in_original_task = len(simplex_table[0]) - len(simplex_table)
-    print(count_variables_in_original_task)
-
-    print("исходный базис", basis, count_variables_in_original_task)
-    for i in range(len(basis)):
-        position_base_variable = basis[i]
-        if position_base_variable >= count_variables_in_original_task:
-            print("Нужно поменять", position_base_variable)
-            # данная переменная является искуственной
-            for j in range(count_variables_in_original_task):
-                if j not in basis:
-                    basis[i] = j
-                    print("новый базис", basis)
-                    simplex_table = lead_to_a_new_basis(basis, simplex_table)
-                    break
-
-    return [is_basis_has_artificial_variables(basis, count_variables_in_original_task), basis]
+    print_answer(basis, simplex_table, method)
 
 
 def solve_artificial_basis_method(function, limits, method):
     if method == Method.MAXIMIZE:
-        function = [x * -1 for x in function]
+        for i in range(0, len(function)):
+            function[i] *= -1
 
-    rang_limits = get_rang_matrix(limits)
 
-    # Формируем вспомогательную задачу
-    count_variables = len(function) + rang_limits - 1
 
-    basis = [i for i in range(len(function) - 1, count_variables)]
+    rank_matrix, pos_zero_row = get_rang_matrix(limits)
+    print("Ранг матрицы", rank_matrix)
+    print("Позиции нулевых ограничений", pos_zero_row)
 
-    print("BASIS EXAMPLE", basis)
+    # меняем знак если отриц. своб. коэф
+    simplex_table = []
+    for i in range(0, len(limits)):
+        if limits[i][-1] < 0:
+            for j in range(0, len(limits[i])):
+                limits[i][j] *= -1
+
+        if i not in pos_zero_row:
+            simplex_table.append(limits[i])
+
+    simplex_table.append(function)
+
+    print("Исходная задача")
+    print_simplex_table(simplex_table)
 
     new_limits = []
+
+
+    count_variables = len(function) + rank_matrix - 1
+    basis = [i for i in range(len(function) - 1, count_variables)]
 
     for i in range(0, len(limits)):
         new_limit = [Fraction(0, 1) for i in range(count_variables + 1)]
@@ -669,7 +255,10 @@ def solve_artificial_basis_method(function, limits, method):
             new_limit[j] = limits[i][j]
         new_limit[-1] = limits[i][-1]
 
-        new_limits.append(new_limit)
+        if i not in pos_zero_row:
+            new_limits.append(new_limit)
+
+    print(*new_limits)
 
     # Пересчитываем значение функции
     new_function = [Fraction(0, 1) for _ in range(count_variables + 1)]
@@ -679,7 +268,7 @@ def solve_artificial_basis_method(function, limits, method):
             continue
 
         sum_in_column = Fraction(0, 1)
-        for i in range(len(limits)):
+        for i in range(len(new_limits)):
             sum_in_column += new_limits[i][j]
         new_function[j] = sum_in_column * -1
 
@@ -688,55 +277,73 @@ def solve_artificial_basis_method(function, limits, method):
         supporting_simplex_table.append(new_limit)
     supporting_simplex_table.append(new_function)
 
+    # interactive_simplex_method(supporting_simplex_table)
+
+    print("Вспомогательная задача")
     print_simplex_table(supporting_simplex_table)
 
-    while True:
-        result_iteration = apply_idle_speed(basis, supporting_simplex_table)
-        if result_iteration == []:
-            print("Не получилось подобрать базис методом искусственного базиса. Попробуем подобрать его вручую")
-            basis = [i for i in range(len(limits))]
-            apply_simplex_method(basis, function, limits, method)
+    is_end = False
+
+    used_basis = []
+    for i in range(1, 20):
+        print("Шаг симплекс метода", i)
+        result_move = move_simplex_method(basis, supporting_simplex_table, used_basis)
+
+        if result_move == []:
+            print("Функция неограничена")
             return
 
-        if len(result_iteration) > 2:
-            basis = result_iteration[1]
-            supporting_simplex_table = result_iteration[2]
+        if result_move[0]:
+            # метод закончке
+            print("Базис подобран")
+            print(*basis)
+            is_end = True
             break
 
-        basis, supporting_simplex_table = result_iteration[0], result_iteration[1]
+
+        basis = result_move[1]
+        copy_basis = copy.deepcopy(basis)
+        used_basis.append(copy_basis)
+        supporting_simplex_table = result_move[2]
+
         print_simplex_table(supporting_simplex_table)
 
-    print_simplex_table(supporting_simplex_table)
-
-    print("Подобран базис", basis)
-
-    # Вспомогательная задача завершена
-
-    # проверяем есть ли искуственные в базисе
-
-    result_replace = replace_artificial_variables_in_basis(basis, supporting_simplex_table)
-
-    print(result_replace)
-
-    if result_replace[0]:
-        print("Не удалось избавиться от искуственнных переменных")
+    if not is_end:
+        print("Функция неограничена")
         return
 
-    basis = result_replace[1]
-    print("Наилучший базис", basis)
+    # проверяем есть ли искуственные переменные в базисе
+    for i in range(0, len(basis)):
+        if basis[i] >= len(simplex_table[0]) - 1:
+            print("В базисе остались искуственные переменные")
+            # пытаемся заменить эту переменную в базисе новой
 
-    # Решаем исходнцую
-    if not apply_simplex_method(basis, function, limits, method):
-        print("Функция неограничена")
+            is_ok_to_change_basis = False
+            for j in range(0, len(simplex_table[0])):
+                print("Новый шаг")
+                print(basis)
+                copy_table = copy.deepcopy(simplex_table)
+                print_simplex_table(simplex_table)
+                if j not in basis:
+                    old_variable = basis[i]
+                    basis[i] = j
+                    copy_table = go_to_base(basis, copy_table)
+                    if copy_table == []:
+                        basis[i] = old_variable
+                        continue
+                    else:
+                        is_ok_to_change_basis = True
+                        simplex_table = copy_table
+
+            if not is_ok_to_change_basis:
+                print("Функция неограничена")
+                return
 
 
-    """if not apply_simplex_method(basis, function, limits, method):
-        print("ФУНКЦИЯ ЧУДОВИЩЕ")
-        basis = trying_solve_with_random_basis(function, limits, method, rang_limits)
 
-        if basis == []:
-            print("НЕ ПОДОБРАН БАЗИС В ЧУДОВИЩЕ")
-        else:
+    # стандартный симплекс метод
+    simplex_table = go_to_base(basis, simplex_table)
+    if simplex_table == []:
+        return
 
-            print("ПОДОБРАН БАЗИС В ЧУДОВИЩЕ", *basis)
-"""
+    solve_base_simplex_method(simplex_table, basis, method)
