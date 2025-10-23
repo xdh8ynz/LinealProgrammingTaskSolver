@@ -135,35 +135,6 @@ def apply_idle_speed(basis, simplex_table):
     #TODO: реализовать цикл, который будет проверять наличие отрицательных переменных в свободных
     # коэффициентах. Если они есть, то задача неразрешима
 
-    #TODO: добавить адекватные границы
-    for i in range(0, 100):
-        # print("все еще этот цикл", i)
-        pos_negative_free_coefficient = get_row_negative_free_coefficient(simplex_table)
-        print("Позиция отрицательного свободого коэф", pos_negative_free_coefficient)
-        print("Текущий базис", *basis)
-        in_basis = -1
-        if pos_negative_free_coefficient != -1:
-            for k in range(0, len(simplex_table[0]) - 1):
-                print("кандидат в базис из-за свободных", k)
-                if k not in basis:
-                    in_basis = k
-
-                    if pos_negative_free_coefficient < len(basis):
-                        out_basis = basis[pos_negative_free_coefficient]
-                        basis[pos_negative_free_coefficient] = in_basis
-                        print("Новый базис", *basis)
-                        if lead_to_a_new_basis(basis, simplex_table) == []:
-                            basis[pos_negative_free_coefficient] = out_basis
-                            continue
-                        else:
-                            break
-
-            if in_basis == -1:
-                print("Функция неограничена снизу")
-                return []
-        else:
-            break
-
 
     in_basis = get_index_of_negative_coefficients_of_function(simplex_table)
 
@@ -207,21 +178,35 @@ def apply_idle_speed(basis, simplex_table):
     lead_to_a_new_basis(basis, simplex_table)
 
     # проверяем что не появилось отрицательных коэффициентов
-    pos_negative_free_coefficient = get_row_negative_free_coefficient(simplex_table)
-    in_basis = -1
-    if pos_negative_free_coefficient != -1:
-        for i in range(0, len(simplex_table[0]) - 1):
-            if i not in basis:
-                in_basis = i
-                break
+    #TODO: добавить адекватные границы
+    for i in range(0, 100):
+        # print("все еще этот цикл", i)
+        pos_negative_free_coefficient = get_row_negative_free_coefficient(simplex_table)
+        print("Позиция отрицательного свободого коэф", pos_negative_free_coefficient)
+        print("Текущий базис", *basis)
+        in_basis = -1
+        if pos_negative_free_coefficient != -1:
+            for k in range(0, len(simplex_table[0]) - 1):
+                print("кандидат в базис из-за свободных", k)
+                if k not in basis:
+                    in_basis = k
 
-        if in_basis == -1:
-            print("Функция неограничена снизу")
-            return []
+                    if pos_negative_free_coefficient < len(basis):
+                        out_basis = basis[pos_negative_free_coefficient]
+                        basis[pos_negative_free_coefficient] = in_basis
+                        print("Новый базис", *basis)
+                        if lead_to_a_new_basis(basis, simplex_table) == []:
+                            basis[pos_negative_free_coefficient] = out_basis
+                            continue
+                        else:
+                            break
 
-        if pos_negative_free_coefficient < len(basis):
-            basis[pos_negative_free_coefficient] = in_basis
-            lead_to_a_new_basis(basis, simplex_table)
+            if in_basis == -1:
+                print("Функция неограничена снизу")
+                return []
+        else:
+            break
+
 
     return [basis, simplex_table]
 
