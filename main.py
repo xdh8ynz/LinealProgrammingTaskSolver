@@ -3,6 +3,7 @@ from simplex_method_backend import *
 from supporting_functions import *
 
 
+# TODO: добавить возможность парсинга дробных чисел
 def parse_coefficients(count_variable, line_function_coefficients):
     is_next_coefficient_negative = False
     is_next_coefficient_free = False
@@ -80,6 +81,7 @@ def parse_coefficients(count_variable, line_function_coefficients):
             is_next_coefficient_negative = False
 
     return coefficients
+
 
 if __name__ == "__main__":
     file_path = "tests/test_33.txt"

@@ -10,6 +10,9 @@ def print_matrix(matrix):
         print()
 
 def get_rang_matrix(matrix):
+    print("Исходная матрица ограничений")
+    print_matrix(matrix)
+    print("==")
     copy_matrix = copy.deepcopy(matrix)
     GaussMethod.implement_straight_stoke(copy_matrix)
     rang = 0

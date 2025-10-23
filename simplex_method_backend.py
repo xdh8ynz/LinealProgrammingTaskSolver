@@ -43,6 +43,9 @@ def go_to_base(basis, simplex_table):
     for basis_j in basis:
         basis_i = -1
 
+        if basis_j >= len(copy_simplex_table[0]):
+            continue
+
         for i in range(len(copy_simplex_table) - 1):
             if i not in used_i and copy_simplex_table[i][basis_j] != 0:
                 # нашли опорный элемент
@@ -112,8 +115,6 @@ def move_simplex_method(basis, simplex_table, used_basis):
         # симплекс метод закончен
         return [True]
 
-    print("Использованнные базисы", *used_basis)
-
     # для всех отрицательных столбцов пересчитываем позицию которая войдет в базис
     negative_columns_with_in_basis = []
     for j in range(len(simplex_table[-1]) - 1):
@@ -124,7 +125,6 @@ def move_simplex_method(basis, simplex_table, used_basis):
                     ratio.append(simplex_table[i][-1] / simplex_table[i][j])
 
             ratio = sorted(ratio)
-            print("Все отношения", *ratio)
 
             if not ratio:
                 continue
@@ -137,10 +137,7 @@ def move_simplex_method(basis, simplex_table, used_basis):
                 current_ratio = simplex_table[i][-1] / simplex_table[i][j]
                 if current_ratio == ratio[0]:
                     tmp_basis = copy.deepcopy(basis)
-
                     tmp_basis[i] = j
-                    print("Временный базис", tmp_basis)
-
                     basis_is_used = False
                     for used_later_basis in used_basis:
                         if sorted(used_later_basis) == sorted(tmp_basis):
@@ -158,9 +155,6 @@ def move_simplex_method(basis, simplex_table, used_basis):
         return []
 
     negative_columns_with_in_basis = sorted(negative_columns_with_in_basis, key = lambda x: x[2])
-
-
-    print("Отрицательный столбец которая выйдет из базиса и отношение", negative_columns_with_in_basis)
 
     # выбираем из него
     in_basis = negative_columns_with_in_basis[0][0]
@@ -258,8 +252,6 @@ def solve_artificial_basis_method(function, limits, method):
         if i not in pos_zero_row:
             new_limits.append(new_limit)
 
-    print(*new_limits)
-
     # Пересчитываем значение функции
     new_function = [Fraction(0, 1) for _ in range(count_variables + 1)]
 
@@ -319,7 +311,7 @@ def solve_artificial_basis_method(function, limits, method):
             # пытаемся заменить эту переменную в базисе новой
 
             is_ok_to_change_basis = False
-            for j in range(0, len(simplex_table[0])):
+            for j in range(0, len(simplex_table[0]) - 1):
                 print("Новый шаг")
                 print(basis)
                 copy_table = copy.deepcopy(simplex_table)
