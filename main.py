@@ -84,9 +84,7 @@ def parse_coefficients(count_variable, line_function_coefficients):
 
 
 if __name__ == "__main__":
-    file_path = "tests/test_33.txt"
-
-    # ошибка 12
+    file_path = "tests/test_79.txt"
 
     file_data = []
     with open(file_path) as file:

@@ -78,12 +78,33 @@ def go_to_base(basis, simplex_table):
 
     return copy_simplex_table
 
+def check_basis_after_change(simplex_table, current_basis):
+    basis = []
+    for i in range(0, len(simplex_table) - 1):
+        for j in range(0, len(simplex_table[i]) - 1):
+            if simplex_table[i][j] == 1:
+                # проверяем что все переменные в столбце == 0
+                is_only_zero_column = True
+
+                for prev_row in range(0, i):
+                    if simplex_table[prev_row][j] != 0:
+                        is_only_zero_column = False
+
+                for next_row in range(i+1, len(simplex_table)):
+                    if simplex_table[next_row][j] != 0:
+                        is_only_zero_column = False
+
+                if is_only_zero_column and j in current_basis:
+                    basis.append(j)
+    return basis
 
 def interactive_simplex_method(simplex_table):
     while True:
         basis = [int(x) - 1 for x in input("Введите базис: ").split()]
         copy_simplex_table = copy.deepcopy(simplex_table)
         copy_simplex_table = go_to_base(basis, copy_simplex_table)
+        real_basis = check_basis_after_change(simplex_table, basis)
+        basis = real_basis
 
         if copy_simplex_table == []:
             return
@@ -162,8 +183,12 @@ def move_simplex_method(basis, simplex_table, used_basis):
 
     basis[out_basis] = in_basis
     copy_simplex_table = go_to_base(basis, simplex_table)
+
     if copy_simplex_table == []:
         return []
+
+    real_basis = check_basis_after_change(copy_simplex_table, basis)
+    basis = real_basis
 
     return [False, basis, copy_simplex_table]
 
@@ -306,9 +331,11 @@ def solve_artificial_basis_method(function, limits, method):
 
     # проверяем есть ли искуственные переменные в базисе
     for i in range(0, len(basis)):
+        if i >= len(basis):
+            continue
+
         if basis[i] >= len(simplex_table[0]) - 1:
             print("В базисе остались искуственные переменные")
-            # пытаемся заменить эту переменную в базисе новой
 
             is_ok_to_change_basis = False
             for j in range(0, len(simplex_table[0]) - 1):
@@ -317,6 +344,7 @@ def solve_artificial_basis_method(function, limits, method):
                 copy_table = copy.deepcopy(simplex_table)
                 print_simplex_table(simplex_table)
                 if j not in basis:
+                    print(basis)
                     old_variable = basis[i]
                     basis[i] = j
                     copy_table = go_to_base(basis, copy_table)
@@ -324,6 +352,8 @@ def solve_artificial_basis_method(function, limits, method):
                         basis[i] = old_variable
                         continue
                     else:
+                        real_basis = check_basis_after_change(copy_table, basis)
+                        basis = real_basis
                         is_ok_to_change_basis = True
                         simplex_table = copy_table
 
@@ -335,6 +365,11 @@ def solve_artificial_basis_method(function, limits, method):
 
     # стандартный симплекс метод
     simplex_table = go_to_base(basis, simplex_table)
+    real_basis = check_basis_after_change(simplex_table, basis)
+    basis = real_basis
+
+
+
     if simplex_table == []:
         return
 
