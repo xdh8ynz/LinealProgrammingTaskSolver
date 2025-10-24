@@ -77,3 +77,4 @@ test_76 f = 26
 test_77 f = 10
 test_78 f = 12
 test_79 f = 22
+test_80 f = 282 / 11
