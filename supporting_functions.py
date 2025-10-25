@@ -46,7 +46,6 @@ class Helper:
         return [rang, pos_zero_row]
 
     @staticmethod
-    # TODO: добавить возможность парсинга дробных чисел
     def parse_coefficients(count_variable, line_coefficients):
         """
         Реализует парсинг строки, содержащей коэффициенты
@@ -99,7 +98,8 @@ class Helper:
                             print(f"Некорректное содержимое в файле: {fraction}")
                             exit(1)
                         elif len(fraction) == 1:
-                            number = Fraction(int(fraction[0]), 1)
+                            print(fraction[0])
+                            number = Fraction(fraction[0])
                         else:
                             number = Fraction(int(fraction[0]), int(fraction[1]))
 
@@ -113,7 +113,7 @@ class Helper:
                             print(f"Некорректное содержимое в файле: {fraction}")
                             exit(1)
                         elif len(fraction) == 1:
-                            number = Fraction(int(fraction[0]), 1)
+                            number = Fraction(fraction[0])
                         else:
                             number = Fraction(int(fraction[0]), int(fraction[1]))
 
