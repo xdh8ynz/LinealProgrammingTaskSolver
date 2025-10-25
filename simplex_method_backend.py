@@ -1,16 +1,24 @@
 import copy
 from enum import Enum
 from fractions import Fraction
-
 from supporting_functions import get_rang_matrix
+
+MAXIMUM_NUMBER_OF_ITERATION = 10000
 
 
 class Method(Enum):
+    """
+    Возможные методы решения исходной задачи: максимизировать или минимизировать целевую функцию
+    """
     MINIMIZE = 0,
     MAXIMIZE = 1
 
 
 def print_simplex_table(table):
+    """
+    Реализует вывод симлпекс-таблицы в консоль
+    :param table: симплекс-таблица
+    """
     print("===")
     for i in range(len(table)):
         if i >= len(table):
@@ -20,77 +28,115 @@ def print_simplex_table(table):
         print()
 
 
-def print_answer(basis, simplex_table, method):
+def get_point_answer(simplex_table, basis):
+    """
+    Возвращает точку, в которой целевая функция принимает максимум / минимум
+    :param simplex_table симплекс-таблица
+    :param basis: базис
+    """
     point = [0 for _ in range(len(simplex_table[0]) - 1)]
     for i in range(len(simplex_table) - 1):
         if i < len(basis):
             point[basis[i]] = simplex_table[i][-1]
+    return point
 
+
+def get_function_answer(simplex_table, method):
+    """
+    Возвращает значение функции (минимум или максимум)
+    :param simplex_table: симплекс-таблица
+    :param method: метод (минимизировать / максимизировать)
+    """
+    value_function = simplex_table[-1][-1]
+    if method == Method.MINIMIZE:
+        value_function *= -1
+    return value_function
+
+
+def print_answer(point, value_function):
+    """
+    Реализует вывод ответа на исходную задачу в консоль
+    :param point: точка, в которой функция достигает минимум/максимум
+    :param value_function: значение функции
+    """
     for i in range(len(point)):
         print(f"x{i + 1} = {point[i]}")
-
-    if method == Method.MAXIMIZE:
-        print(f"f = {simplex_table[-1][-1]}")
-    else:
-        print(f"f = {-1 * simplex_table[-1][-1]}")
+    print(f"f = {value_function}")
 
 
 def go_to_base(basis, simplex_table):
+    """
+    Реализует переход симлпекс-таблицы к новому базису
+    :param basis: базис
+    :param simplex_table: симплекс-таблица
+    :return: симлпекс таблицу, либо пустой массив, если не удалось осуществить переход
+    """
     copy_simplex_table = copy.deepcopy(simplex_table)
-    print("Переход к базису", basis)
+    used_rows = []
 
-    used_i = []
-    for basis_j in basis:
-        basis_i = -1
+    for basis_column in basis:
+        basis_row = -1
 
-        if basis_j >= len(copy_simplex_table[0]):
+        if basis_column >= len(copy_simplex_table[0]):
             continue
 
         for i in range(len(copy_simplex_table) - 1):
-            if i not in used_i and copy_simplex_table[i][basis_j] != 0:
-                # нашли опорный элемент
-                used_i.append(i)
-                basis_i = i
+            if i not in used_rows and copy_simplex_table[i][basis_column] != 0:
+                # Нашли значение строки, соответствующей базисной переменной - столбцу в таблице
+                used_rows.append(i)
+                basis_row = i
                 break
 
-        if basis_i == -1:
-            print("Не удалось привести к новому базису")
+        if basis_row == -1:
+            print(f"Не удалось свести задачу к базису: {basis}")
             return []
 
-        # делим все элементы в строке на него
-        pivot = copy_simplex_table[basis_i][basis_j]
+        # Получаем значение опорного элемента
+        supporting_element = copy_simplex_table[basis_row][basis_column]
 
+        # Делим все элементы в опорной строке на значение опорного элемента
         for j in range(len(copy_simplex_table[0])):
-            copy_simplex_table[basis_i][j] = copy_simplex_table[basis_i][j] / pivot
+            copy_simplex_table[basis_row][j] = copy_simplex_table[basis_row][j] / supporting_element
 
-        # вычитаем эту строку из всех строк
-        for prev_row in range(0, basis_i):
-            pivot = copy_simplex_table[prev_row][basis_j] / copy_simplex_table[basis_i][basis_j]
+        # Вычитаем опорную строку из всех предыдущих строк
+        for prev_row in range(0, basis_row):
+            supporting_element = copy_simplex_table[prev_row][basis_column] / copy_simplex_table[basis_row][
+                basis_column]
             for j in range(0, len(copy_simplex_table[0])):
-                copy_simplex_table[prev_row][j] = copy_simplex_table[prev_row][j] - pivot * copy_simplex_table[basis_i][
-                    j]
+                copy_simplex_table[prev_row][j] = copy_simplex_table[prev_row][j] - supporting_element * \
+                                                  copy_simplex_table[basis_row][
+                                                      j]
 
-        for next_row in range(basis_i + 1, len(copy_simplex_table)):
-            coef = copy_simplex_table[next_row][basis_j] / copy_simplex_table[basis_i][basis_j]
+        # Вычитаем опорную строку из всех последующих строк
+        for next_row in range(basis_row + 1, len(copy_simplex_table)):
+            supporting_element = copy_simplex_table[next_row][basis_column] / copy_simplex_table[basis_row][
+                basis_column]
             for j in range(0, len(copy_simplex_table[0])):
-                copy_simplex_table[next_row][j] = copy_simplex_table[next_row][j] - coef * copy_simplex_table[basis_i][
-                    j]
+                copy_simplex_table[next_row][j] = copy_simplex_table[next_row][j] - supporting_element * \
+                                                  copy_simplex_table[basis_row][
+                                                      j]
 
     return copy_simplex_table
 
-def check_basis_after_change(simplex_table, current_basis):
+
+def get_basis_simplex_table_in_the_right_order(simplex_table, current_basis):
+    """
+    Возвращает базис симплекс-таблицы, основываясь на значении переданного базиса, в правильном порядке,
+    соответствующем симплекс-таблице
+    :param simplex_table: симплекс-таблица
+    :param current_basis: текущий базис
+    """
     basis = []
     for i in range(0, len(simplex_table) - 1):
         for j in range(0, len(simplex_table[i]) - 1):
             if simplex_table[i][j] == 1:
-                # проверяем что все переменные в столбце == 0
                 is_only_zero_column = True
 
                 for prev_row in range(0, i):
                     if simplex_table[prev_row][j] != 0:
                         is_only_zero_column = False
 
-                for next_row in range(i+1, len(simplex_table)):
+                for next_row in range(i + 1, len(simplex_table)):
                     if simplex_table[next_row][j] != 0:
                         is_only_zero_column = False
 
@@ -98,13 +144,16 @@ def check_basis_after_change(simplex_table, current_basis):
                     basis.append(j)
     return basis
 
+
 def interactive_simplex_method(simplex_table):
+    """
+    Интерактивный симплекс-метод (взаимодействие с пользователем)
+    :param simplex_table: симплекс-таблица
+    """
     while True:
         basis = [int(x) - 1 for x in input("Введите базис: ").split()]
         copy_simplex_table = copy.deepcopy(simplex_table)
         copy_simplex_table = go_to_base(basis, copy_simplex_table)
-        real_basis = check_basis_after_change(simplex_table, basis)
-        basis = real_basis
 
         if copy_simplex_table == []:
             return
@@ -113,137 +162,173 @@ def interactive_simplex_method(simplex_table):
 
 
 def move_simplex_method(basis, simplex_table, used_basis):
-    # проверяем, есть ли отрицательные коэффициенты в свободных членах
-    print("Базис", basis)
+    """
+    Реализует шаг симплекс-метода
+    :param basis: базис
+    :param simplex_table: симплекс-таблица
+    :param used_basis: использованные ранее базисы (неоптимальные)
+    :return: пустой массив, если не удалось совершить ход; [True], если задача завершена;
+    [False, basis, copy_simplex_table], если требуется следующий шаг, либо проверка, что задача завершена
+    """
 
-    print_simplex_table(simplex_table)
-
+    # Проверяем наличие отрицательных свободных коэффициентов в симплекс-таблице
     for i in range(0, len(simplex_table) - 1):
         if simplex_table[i][-1] < 0:
-
             print("В ходе решения получился отрицательный свободный член. Возможно, подобран неверный базис")
             return []
 
-
-    # проверяем, есть ли отрицательный член в функции
+    # Проверяем наличие отрицательных коэффициентов в функции
     pos_negative_variables = []
     for i in range(0, len(simplex_table[-1]) - 1):
         if simplex_table[-1][i] < 0:
             pos_negative_variables.append(i)
             break
 
+    # Отрицательных коэффициентов в функции нет => задача завершена
     if not pos_negative_variables:
         # симплекс метод закончен
         return [True]
 
-    # для всех отрицательных столбцов пересчитываем позицию которая войдет в базис
-    negative_columns_with_in_basis = []
+    # Отрицательные коэффициенты в функции есть => для всех столбцов-переменных подбираем переменную,
+    # вместо которой она войдет в базис
+    negative_index_column_with_in_basis = []
     for j in range(len(simplex_table[-1]) - 1):
         if simplex_table[-1][j] < 0:
+            # Коэффициент функции отрицателен => ищем все отношения (свободный член / столбец-переменная)
             ratio = []
             for i in range(0, len(simplex_table) - 1):
                 if simplex_table[i][j] > 0 and simplex_table[i][-1] >= 0:
                     ratio.append(simplex_table[i][-1] / simplex_table[i][j])
 
-            ratio = sorted(ratio)
-
+            # Отношения не получены, так как строках не было положительных элементов => продолжаем
+            # поиск по другим отрицательным коэффициентам
             if not ratio:
                 continue
 
+            ratio = sorted(ratio)
+            # Берем минимальное значение отношений, т.к. оно соответствует строке-переменной, которая выйдет из базиса
+            minimum_ratio = ratio[0]
+
+            # Ищем индекс строки-переменной, которая выйдет из базиса
             out_basis = -1
             for i in range(0, len(simplex_table) - 1):
                 if simplex_table[i][j] == 0:
                     continue
 
                 current_ratio = simplex_table[i][-1] / simplex_table[i][j]
-                if current_ratio == ratio[0]:
+                if current_ratio == minimum_ratio:
+                    # Найдена строка, соответствующая переменной, которая выйдет из базиса => переходим к новому базису
                     tmp_basis = copy.deepcopy(basis)
                     tmp_basis[i] = j
+                    # Проверяем, что ранее не было перехода к этому же базису
                     basis_is_used = False
                     for used_later_basis in used_basis:
                         if sorted(used_later_basis) == sorted(tmp_basis):
                             basis_is_used = True
                             break
 
+                    # Ранее данный базис не рассматривался => индекс строки-переменной соответствует той,
+                    # что должна выйти из базиса
                     if not basis_is_used:
                         out_basis = i
 
+            # Нашли переменную, которая должна выйти из базиса => добавляем индекс отрицательного столбца-переменной
+            # (войдет в базис), переменную, которая выйдет из базиса и само значение
+            # отрицательного коэффициента в массив
             if out_basis != -1:
-                negative_columns_with_in_basis.append([j, out_basis, simplex_table[-1][j]])
+                negative_index_column_with_in_basis.append([j, out_basis, simplex_table[-1][j]])
 
-    if not negative_columns_with_in_basis:
-        print("Не осталось отрицательных столбцов, которых раньше не было в базисе")
+    # Не найдено для отрицательных столбцов переменных, которые выйдут из базиса => завершение задачи
+    if not negative_index_column_with_in_basis:
+        print("В ходе решения не удалось найти для отрицательного столбца новую переменную, вместо которой она войдет"
+              "в базис. Функция неограничена")
         return []
 
-    negative_columns_with_in_basis = sorted(negative_columns_with_in_basis, key = lambda x: x[2])
+    # Сортируем массив (индекс переменной которая войдет в базис, индекс переменной которая выйдет из базиса,
+    # значение коэффициента) по значению отрицательного коэффициента
+    negative_columns_with_in_basis = sorted(negative_index_column_with_in_basis, key=lambda x: x[2])
 
-    # выбираем из него
+    # В качестве столбца-переменной, которая войдет в базис, выбираем тот, у которого коэффициент наименьший
     in_basis = negative_columns_with_in_basis[0][0]
     out_basis = negative_columns_with_in_basis[0][1]
 
+    # Переходим к новому базису
     basis[out_basis] = in_basis
     copy_simplex_table = go_to_base(basis, simplex_table)
 
+    # Не удалось осуществить переход к новому базису => ход завершен
     if copy_simplex_table == []:
         return []
 
-    real_basis = check_basis_after_change(copy_simplex_table, basis)
+    # В процессе перехода к новому базису, порядок может не соответствоть ожидаемому,
+    # поэтому меняем значение базиса (в правильном порядке, соответсвующем таблице)
+    real_basis = get_basis_simplex_table_in_the_right_order(copy_simplex_table, basis)
     basis = real_basis
 
+    # Ход завершен => возвращаем то, что задача еще не завершена, базис и симплекс-таблицу
     return [False, basis, copy_simplex_table]
 
 
-def solve_base_simplex_method(simplex_table, basis, method):
-    is_end = True
+def run_the_simplex_method_cycle(basis, simplex_table):
+    basis_optimal_selected = False
     used_basis = []
-    for i in range(1, 20):
+
+    for i in range(1, MAXIMUM_NUMBER_OF_ITERATION):
         print("Шаг симплекс метода", i)
         result_move = move_simplex_method(basis, simplex_table, used_basis)
 
+        if isinstance(simplex_table, list):
+            print_simplex_table(simplex_table)
+
         if result_move == []:
             print("Функция неограничена")
-            return
+            return []
 
         if result_move[0]:
-            # метод закончке
-            print("Базис подобран")
+            print(f"Подобран оптимальный базис: {basis}")
             print(*basis)
-            is_end = True
+            basis_optimal_selected = True
             break
-
 
         basis = result_move[1]
         copy_basis = copy.deepcopy(basis)
         used_basis.append(copy_basis)
         simplex_table = result_move[2]
 
-        print_simplex_table(simplex_table)
+    if basis_optimal_selected:
+        return [basis, simplex_table]
 
-    if not is_end:
+    return []
+
+
+def solve_base_simplex_method(simplex_table, basis, method):
+    """
+    Реализует решение классического симплекс метода
+    :param simplex_table: симплекс-таблица
+    :param basis: базис
+    :param method: метод (минимизировать / максимизировать)
+    """
+    result_simplex_cycle = run_the_simplex_method_cycle(basis, simplex_table)
+    if result_simplex_cycle == []:
         print("Функция неограничена")
         return
 
-    # проверяем кол-во отрицательых коэф в функции
-    for i in range(0, len(simplex_table[-1]) - 1):
-        if simplex_table[-1][i] < 0:
-            print("Функция неограничена")
-            return
+    basis = result_simplex_cycle[0]
+    simplex_table = result_simplex_cycle[1]
 
-    print_answer(basis, simplex_table, method)
-
-
-def solve_artificial_basis_method(function, limits, method):
-    if method == Method.MAXIMIZE:
-        for i in range(0, len(function)):
-            function[i] *= -1
+    point = get_point_answer(simplex_table, basis)
+    value_function = get_function_answer(simplex_table, method)
+    print_answer(point, value_function)
 
 
-
-    rank_matrix, pos_zero_row = get_rang_matrix(limits)
-    print("Ранг матрицы", rank_matrix)
-    print("Позиции нулевых ограничений", pos_zero_row)
-
-    # меняем знак если отриц. своб. коэф
+def create_simplex_table(function, limits, pos_zero_row):
+    """
+    Реализует создание симплекс-таблицы
+    :param function: функция
+    :param limits: массив ограничений
+    :param pos_zero_row: позиции нулевых строк в массиве ограничений
+    :return: симплекс-таблица
+    """
     simplex_table = []
     for i in range(0, len(limits)):
         if limits[i][-1] < 0:
@@ -254,16 +339,19 @@ def solve_artificial_basis_method(function, limits, method):
             simplex_table.append(limits[i])
 
     simplex_table.append(function)
+    return simplex_table
 
-    print("Исходная задача")
-    print_simplex_table(simplex_table)
 
+def create_supporting_simplex_table(limits, pos_zero_row, basis, count_variables):
+    """
+    Реализует создание вспомогательной симплекс-таблицы
+    :param limits: список ограничений
+    :param pos_zero_row: позиции нулевых строк в массиве ограничений
+    :param basis: базис
+    :param count_variables: количество переменных
+    :return: симплекс-таблица
+    """
     new_limits = []
-
-
-    count_variables = len(function) + rank_matrix - 1
-    basis = [i for i in range(len(function) - 1, count_variables)]
-
     for i in range(0, len(limits)):
         new_limit = [Fraction(0, 1) for i in range(count_variables + 1)]
 
@@ -277,13 +365,10 @@ def solve_artificial_basis_method(function, limits, method):
         if i not in pos_zero_row:
             new_limits.append(new_limit)
 
-    # Пересчитываем значение функции
     new_function = [Fraction(0, 1) for _ in range(count_variables + 1)]
-
     for j in range(0, count_variables + 1):
         if j in basis:
             continue
-
         sum_in_column = Fraction(0, 1)
         for i in range(len(new_limits)):
             sum_in_column += new_limits[i][j]
@@ -294,81 +379,88 @@ def solve_artificial_basis_method(function, limits, method):
         supporting_simplex_table.append(new_limit)
     supporting_simplex_table.append(new_function)
 
-    # interactive_simplex_method(supporting_simplex_table)
+    return supporting_simplex_table
 
+
+def solve_artificial_basis_method(function, limits, method):
+    """
+    Реализует решение задачи минимизации/максимизации целевой функции методом искуственного базиса
+    :param function: функция
+    :param limits: массив ограничений
+    :param method: задача (минимизировать, максимизировать)
+    """
+
+    # Задача максимизации -> приводим её к зададаче минимизации
+    if method == Method.MAXIMIZE:
+        for i in range(0, len(function)):
+            function[i] *= -1
+
+    # Расчитываем ранг матрицы ограничений
+    rank_matrix, pos_zero_row = get_rang_matrix(limits)
+    print("Ранг матрицы", rank_matrix)
+    print("Позиции нулевых ограничений", pos_zero_row)
+
+    # Ранг матрицы ограничений > количество переменных => задача некорректна
+    if rank_matrix > len(limits[0]) - 1:
+        print("Ранг матрицы ограничений больше, чем количество переменных. Исходная задача некорректна")
+        return
+
+    # Формируем таблицу для исходной задачи
+    simplex_table = create_simplex_table(function, limits, pos_zero_row)
+    print("Исходная задача")
+    print_simplex_table(simplex_table)
+
+    # Формируем таблицу для вспомогательной задачи
+    count_variables = len(function) + rank_matrix - 1
+    basis = [i for i in range(len(function) - 1, count_variables)]
+    supporting_simplex_table = create_supporting_simplex_table(limits, pos_zero_row, basis, count_variables)
     print("Вспомогательная задача")
     print_simplex_table(supporting_simplex_table)
 
-    is_end = False
+    result_simplex_cycle = run_the_simplex_method_cycle(basis, supporting_simplex_table)
 
-    used_basis = []
-    for i in range(1, 20):
-        print("Шаг симплекс метода", i)
-        result_move = move_simplex_method(basis, supporting_simplex_table, used_basis)
-
-        if result_move == []:
-            print("Функция неограничена")
-            return
-
-        if result_move[0]:
-            # метод закончке
-            print("Базис подобран")
-            print(*basis)
-            is_end = True
-            break
-
-
-        basis = result_move[1]
-        copy_basis = copy.deepcopy(basis)
-        used_basis.append(copy_basis)
-        supporting_simplex_table = result_move[2]
-
-        print_simplex_table(supporting_simplex_table)
-
-    if not is_end:
+    if result_simplex_cycle == []:
         print("Функция неограничена")
         return
 
-    # проверяем есть ли искуственные переменные в базисе
+    basis = result_simplex_cycle[0]
+
+    # Проверка: после основного цикла симплекс метода в базисе не осталось искуственных переменных
     for i in range(0, len(basis)):
         if i >= len(basis):
             continue
 
         if basis[i] >= len(simplex_table[0]) - 1:
-            print("В базисе остались искуственные переменные")
-
-            is_ok_to_change_basis = False
+            # Найдена искуственная переменная => совершаем холостой ход симплекс метода
+            variable_artificial_replaced = False
             for j in range(0, len(simplex_table[0]) - 1):
-                print("Новый шаг")
-                print(basis)
                 copy_table = copy.deepcopy(simplex_table)
-                print_simplex_table(simplex_table)
                 if j not in basis:
-                    print(basis)
+                    # Найдена переменная, которая войдет в базис
                     old_variable = basis[i]
                     basis[i] = j
                     copy_table = go_to_base(basis, copy_table)
+                    # Не удалось перейти к новому базису => продолжаем поиск переменной, которая войдет
+                    # в базис вместо искуственной
                     if copy_table == []:
                         basis[i] = old_variable
                         continue
+                    # Удалось избавиться от искуственной переменной => обновляем значение базиса, симплекс таблицы
                     else:
-                        real_basis = check_basis_after_change(copy_table, basis)
+                        real_basis = get_basis_simplex_table_in_the_right_order(copy_table, basis)
                         basis = real_basis
-                        is_ok_to_change_basis = True
+                        variable_artificial_replaced = True
                         simplex_table = copy_table
 
-            if not is_ok_to_change_basis:
-                print("Функция неограничена")
+            # Не удалось избавиться от искуственной переменной => задача завершена
+            if not variable_artificial_replaced:
+                print("В базисе осталась искуственная переменная. Не удалось подобрать оптимальный базис")
                 return
 
-
-
-    # стандартный симплекс метод
+    # Подобран оптимальный базис => продолжаем решение классическим симплекс методом
     simplex_table = go_to_base(basis, simplex_table)
-    real_basis = check_basis_after_change(simplex_table, basis)
+    real_basis = get_basis_simplex_table_in_the_right_order(simplex_table, basis)
     basis = real_basis
-
-
 
     if simplex_table == []:
         return

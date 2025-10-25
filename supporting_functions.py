@@ -4,15 +4,22 @@ from gauss_method import GaussMethod
 
 
 def print_matrix(matrix):
+    """
+    Реализует вывод матрицы в консоль
+    :param matrix: матрица
+    """
     for i in range(len(matrix)):
         for j in range(len(matrix[i])):
-            print(matrix[i][j], sep=" ",end=" ")
+            print(matrix[i][j], sep=" ", end=" ")
         print()
 
+
 def get_rang_matrix(matrix):
-    print("Исходная матрица ограничений")
-    print_matrix(matrix)
-    print("==")
+    """
+    Возвращает ранг матрицы и позицию нулевых строк, образовавшихся
+    в результате прямого метода Гаусса
+    :param matrix: матрица
+    """
     copy_matrix = copy.deepcopy(matrix)
     GaussMethod.implement_straight_stoke(copy_matrix)
     rang = 0

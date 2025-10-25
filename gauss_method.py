@@ -1,24 +1,24 @@
+import copy
 from fractions import Fraction
 
 
 class GaussMethod:
-
-    # TODO: ПЕРЕДЕЛАТЬ ТАК ЧТОБЫ ОНА БРАЛА  И ДЕЛАЛА КОПИЮ МАССИВА
+    """
+    Содержит реализации прямого, обратного метода Гаусса и извлечение ответа
+    """
 
     @staticmethod
     def solve(matrix_to_solve):
-
-        matrix = []
-        for i in range(len(matrix_to_solve)):
-            line = []
-            for j in range(len(matrix_to_solve[0])):
-                line.append(matrix_to_solve[i][j])
-            matrix.append(line)
-
+        """
+        Реализует решение СЛАУ методом Гаусса
+        :param matrix_to_solve: матрица
+        :return: массив, соответствующий решению СЛАУ
+        """
+        matrix = copy.deepcopy(matrix_to_solve)
         answer = [Fraction(0, 1) for _ in range(len(matrix_to_solve[0]) - 1)]
 
+        # Поиск позиций нулевых столбцов
         index_when_delete = []
-
         for i in range(len(matrix_to_solve[0]) - 1):
             is_zero_column = True
             for j in range(len(matrix_to_solve)):
@@ -26,10 +26,9 @@ class GaussMethod:
                     is_zero_column = False
 
             if is_zero_column:
-                print("полностью нулевой столбец (переменная)", i)
-                # удаляем этот нулевой столбец
                 index_when_delete.append(i)
 
+        # Удаляем из исходной матрицы нулевые столбцы
         new_matrix = []
         for i in range(len(matrix)):
             line = []
@@ -38,19 +37,9 @@ class GaussMethod:
                     line.append(matrix[i][j])
             new_matrix.append(line)
 
-        print("после удаления")
-        print(new_matrix)
-
         GaussMethod.implement_straight_stoke(new_matrix)
-
-        GaussMethod.print_matrix(new_matrix)
-
         GaussMethod.implement_reverse_stroke(new_matrix)
-
-        GaussMethod.print_matrix(new_matrix)
-
         solution = GaussMethod.__get_answer(new_matrix)
-        print("solution ", solution)
 
         if len(solution) < 2:
             return []
@@ -63,11 +52,14 @@ class GaussMethod:
                 answer[i] = value
 
         print(answer)
-
         return answer
 
     @staticmethod
     def __get_answer(matrix):
+        """
+        Возвращает ответ СЛАУ
+        :param matrix: матрица
+        """
         answer = []
         for i in range(0, len(matrix)):
             cnt = 0
@@ -83,23 +75,27 @@ class GaussMethod:
 
     @staticmethod
     def implement_straight_stoke(matrix):
+        """
+        Реализует прямой ход метода Гаусса
+        :param matrix: матрица
+        """
         for i in range(len(matrix)):
 
             if i >= len(matrix[0]):
                 continue
 
-            pivot = matrix[i][i]
+            support_element = matrix[i][i]
 
             for j in range(i + 1, len(matrix)):
-                if abs(matrix[j][i]) > abs(pivot):
-                    pivot = matrix[j][i]
+                if abs(matrix[j][i]) > abs(support_element):
+                    support_element = matrix[j][i]
                     matrix[i], matrix[j] = matrix[j], matrix[i]
 
-            if pivot.numerator == 0:
+            if support_element.numerator == 0:
                 continue
 
             for j in range(len(matrix[i])):
-                matrix[i][j] /= pivot
+                matrix[i][j] /= support_element
 
             for j in range(i + 1, len(matrix)):
                 if matrix[j][i].numerator == 0:
@@ -110,17 +106,21 @@ class GaussMethod:
 
     @staticmethod
     def implement_reverse_stroke(matrix):
+        """
+        Реализует обратный ход метода Гаусса
+        :param matrix: матрица
+        """
         for i in range(len(matrix) - 1, 0, -1):
             if i >= len(matrix[0]):
                 continue
 
-            pivot = matrix[i][i]
+            support_element = matrix[i][i]
 
-            if pivot.numerator == 0:
+            if support_element.numerator == 0:
                 continue
 
             for j in range(0, len(matrix[0])):
-                matrix[i][j] = matrix[i][j] / pivot
+                matrix[i][j] = matrix[i][j] / support_element
 
             for j in range(i - 1, -1, -1):
                 if matrix[j][i].numerator == 0:
@@ -128,11 +128,3 @@ class GaussMethod:
                 multiplier = matrix[j][i] / matrix[i][i]
                 for k in range(0, len(matrix[0])):
                     matrix[j][k] = matrix[j][k] - multiplier * matrix[i][k]
-
-    @staticmethod
-    def print_matrix(matrix):
-        for i in range(0, len(matrix)):
-            for j in range(0, len(matrix[0])):
-                print(str(matrix[i][j]), sep=" ", end=" ")
-            print()
-        print("\n\n\n")
