@@ -2,7 +2,7 @@ from simplex_method_backend import *
 from simplex_method_backend import SimplexMethodSolver
 
 if __name__ == "__main__":
-    file_path = "tests/test_80.txt"
+    file_path = "tests/test_81.txt"
 
     file_data = []
     with open(file_path) as file:
