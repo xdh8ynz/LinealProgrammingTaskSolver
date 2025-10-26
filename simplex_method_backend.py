@@ -426,6 +426,9 @@ class SimplexMethodSolver:
         print("Вспомогательная задача")
         SimplexMethodSolver.print_simplex_table(supporting_simplex_table)
 
+
+        # SimplexMethodSolver.interactive_simplex_method(simplex_table)
+
         result_simplex_cycle = SimplexMethodSolver.run_the_simplex_method_cycle(basis, supporting_simplex_table)
 
         if result_simplex_cycle == []:
