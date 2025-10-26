@@ -87,3 +87,5 @@ test_86 f = 25
 test_87 f = 20
 test_88 f = 192
 test_89 f = 36
+test_90 f  = 6
+test_91 f = 5
