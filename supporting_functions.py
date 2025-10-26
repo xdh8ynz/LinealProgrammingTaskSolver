@@ -2,7 +2,7 @@ import copy
 from fractions import Fraction
 
 from gauss_method import GaussMethod
-
+from method import Method
 
 class Helper:
     """
@@ -130,3 +130,48 @@ class Helper:
                 is_next_coefficient_negative = False
 
         return coefficients
+
+    @staticmethod
+    def read_task_from_file(file_path):
+        """
+        Реализует чтение задачи из файла
+        :param file_path: путь к файлу
+        :return: массив коэффициентов функции, ограничений и метод (максимизировать, минимизировать)
+        """
+        file_data = []
+        with open(file_path) as file:
+            for line in file:
+                file_data.append(line.split())
+
+        if len(file_data) < 1:
+            print("Файл содержит некорректные данные: не удалось получить коэффициенты функции")
+            exit(1)
+
+        file_data = [x for x in file_data if x != []]
+
+        number_variables = int(file_data[0][0])
+        number_limits = int(file_data[0][1])
+
+        line_function = file_data[1]
+        method = Method.MINIMIZE
+        if line_function[-1] == "min":
+            method = Method.MINIMIZE
+        elif line_function[-1] == "max":
+            method = Method.MAXIMIZE
+        else:
+            print(
+                f"Файл содержит некорректные данные: {line_function[-1]}. "
+                f"Функцию нужно либо минимизировать, либо максимизировать")
+
+        function = Helper.parse_coefficients(number_variables, line_function[2:-2])
+
+        limits = []
+        for i in range(number_limits):
+            limits.append(Helper.parse_coefficients(number_variables, file_data[2 + i]))
+
+        reference_plan = []
+        for i in range(number_variables):
+            reference_plan.append(Fraction(int(file_data[-1][i]), 1))
+
+        return [function, limits, method]
+

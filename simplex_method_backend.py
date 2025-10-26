@@ -1,19 +1,10 @@
 import copy
-from enum import Enum
+from method import Method
 from fractions import Fraction
 
 from supporting_functions import Helper
 
 MAXIMUM_NUMBER_OF_ITERATION = 10000
-
-
-class Method(Enum):
-    """
-    Возможные методы решения исходной задачи: максимизировать или минимизировать целевую функцию
-    """
-    MINIMIZE = 0,
-    MAXIMIZE = 1
-
 
 class SimplexMethodSolver:
     """
