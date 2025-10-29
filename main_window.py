@@ -3,10 +3,12 @@ from PySide6.QtGui import QRegularExpressionValidator, QFont, Qt
 from PySide6.QtWidgets import QWidget, QHBoxLayout, QVBoxLayout, QLabel, QLineEdit, QTableView, QPushButton, \
     QHeaderView, QFrame, QScrollArea, QTabWidget, QMainWindow
 
+import simplex_method_backend
 from condition_widget import ConditionWidget
 from method import Method
 from simplex_method_backend import SimplexMethodSolver
 from simplex_tab import SimplexTab
+from supporting_functions import Helper
 from task_condition_tab import TaskConditionTab
 from task_parameters import TaskParameters
 
@@ -35,6 +37,26 @@ class MainWindow(QMainWindow):
 
     def on_signal_to_solve_artificial_base_method(self, function, limits, method):
         self.simplex_tab.delete_all_widgets()
-        print("Поступил сигнал решить метод искуственного базиса")
-        for i in range(0, 12):
-            self.simplex_tab.add_table(limits)
+
+        # Задача максимизации -> приводим её к зададаче минимизации
+        if method == Method.MAXIMIZE:
+            for i in range(0, len(function)):
+                function[i] *= -1
+
+        # Расчитываем ранг матрицы ограничений
+        rank_matrix, pos_zero_row = Helper.get_rang_matrix(limits)
+        print("Ранг матрицы", rank_matrix)
+        print("Позиции нулевых ограничений", pos_zero_row)
+
+        # Ранг матрицы ограничений > количество переменных => задача некорректна
+        if rank_matrix > len(limits[0]) - 1:
+            print("Ранг матрицы ограничений больше, чем количество переменных. Исходная задача некорректна")
+            return
+
+        # Формируем таблицу для вспомогательной задачи
+        count_variables = len(function) + rank_matrix - 1
+        basis = [i for i in range(len(function) - 1, count_variables)]
+        supporting_simplex_table = SimplexMethodSolver.create_supporting_simplex_table(limits, pos_zero_row, basis,
+                                                                                       count_variables)
+
+        self.simplex_tab.add_table(supporting_simplex_table, basis)

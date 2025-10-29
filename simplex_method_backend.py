@@ -320,7 +320,7 @@ class SimplexMethodSolver:
         SimplexMethodSolver.print_answer(point, value_function)
 
     @staticmethod
-    def create_simplex_table(function, limits, pos_zero_row):
+    def create_simplex_table(function, limits, pos_zero_row=None):
         """
         Реализует создание симплекс-таблицы
         :param function: функция
@@ -328,6 +328,8 @@ class SimplexMethodSolver:
         :param pos_zero_row: позиции нулевых строк в массиве ограничений
         :return: симплекс-таблица
         """
+        if pos_zero_row is None:
+            pos_zero_row = []
         simplex_table = []
         for i in range(0, len(limits)):
             if limits[i][-1] < 0:

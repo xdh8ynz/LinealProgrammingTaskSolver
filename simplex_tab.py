@@ -12,9 +12,10 @@ class SimplexTab(QWidget):
         self.setLayout(self.main_layout)
 
 
-    def add_table(self, table):
+    def add_table(self, table, basis):
         simplex_table_model = SimplexTableModel()
         simplex_table_model.set_table(table)
+        simplex_table_model.set_basis(basis)
         simpex_table_view = QTableView()
         simpex_table_view.setMinimumHeight(200)
         simpex_table_view.setModel(simplex_table_model)
