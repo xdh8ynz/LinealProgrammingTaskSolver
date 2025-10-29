@@ -25,11 +25,11 @@ class ConditionWidget(QWidget):
         layout_function.addSpacing(25)
         function_view = QTableView()
         function_view.setContentsMargins(0, 0, 0, 0)
-        function_view.setFixedHeight(50)
+        function_view.setFixedHeight(100)
         layout_function.addWidget(function_view)
         function_view.setFrameShape(QFrame.Shape.NoFrame)
-        function_model = FunctionModel()
-        function_view.setModel(function_model)
+        self.function_model = FunctionModel()
+        function_view.setModel(self.function_model)
         layout_function.setContentsMargins(0, 0, 0, 0)
 
         main_layout.addSpacing(30)
@@ -45,8 +45,40 @@ class ConditionWidget(QWidget):
         layout_limits.addWidget(limits_view)
         limits_view.setFrameShape(QFrame.Shape.NoFrame)
         limits_view.setContentsMargins(0, 0, 0, 0)
-        limits_model = LimitsModel()
-        limits_view.setModel(limits_model)
+        self.limits_model = LimitsModel()
+        limits_view.setModel(self.limits_model)
         layout_limits.setContentsMargins(0, 0, 0, 0)
 
         main_layout.addStretch()
+
+
+    def clear_models(self):
+        self.function_model.clear()
+        self.limits_model.clear()
+
+
+    def get_function(self):
+        return self.function_model.get_data()
+
+    def get_limits(self):
+        return self.limits_model.get_data()
+
+    def change_count_variables_in_tables(self, count_variables):
+        old_count_variables = self.function_model.columnCount() - 1
+
+        if count_variables > old_count_variables:
+            self.function_model.insertColumns(self.function_model.columnCount(), count_variables - old_count_variables)
+            self.limits_model.insertColumns(self.limits_model.columnCount(), count_variables - old_count_variables)
+        elif count_variables < old_count_variables:
+            self.function_model.removeColumns(0, old_count_variables  - count_variables)
+            self.limits_model.removeColumns(0, old_count_variables - count_variables)
+
+
+
+    def change_count_limits(self, count_limits):
+        count_limits_previous = self.limits_model.rowCount()
+
+        if count_limits > count_limits_previous:
+            self.limits_model.insertRows(count_limits_previous, count_limits - count_limits_previous)
+        elif count_limits < count_limits_previous:
+            self.limits_model.removeRows(0, count_limits_previous - count_limits)

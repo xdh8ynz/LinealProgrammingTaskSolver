@@ -81,6 +81,39 @@ class FunctionModel(QAbstractTableModel):
 
         return True
 
+    def removeColumns(self, column, count, parent = QModelIndex()):
+        if column < 0 or count < 1:
+            return False
+
+        self.beginRemoveColumns(parent, column, column + count - 1)
+        for i in range(0, self.rowCount()):
+            del self.__data[i][column: column + count]
+        self.endRemoveColumns()
+
+        return True
+
+    def insertColumns(self, column, count, parent=QModelIndex()):
+        if column < 0 or count < 1:
+            return False
+
+        self.beginInsertColumns(parent, column, column + count - 1)
+
+        for i in range(0, self.rowCount()):
+            for j in range(count):
+                self.__data[i].append(Fraction(0, 1))
+
+        self.endInsertColumns()
+        return True
+
+    def clear(self):
+        self.beginResetModel()
+
+        for i in range(0, self.rowCount()):
+            for j in range(0, self.columnCount()):
+                self.__data[i][j] = Fraction(0, 1)
+
+        self.endResetModel()
+
     def headerData(self, section, orientation, role=Qt.ItemDataRole.DisplayRole):
         if role != Qt.ItemDataRole.DisplayRole:
             return None

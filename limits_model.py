@@ -7,7 +7,7 @@ from PySide6.QtCore import QAbstractTableModel, Qt, QModelIndex
 class LimitsModel(QAbstractTableModel):
     def __init__(self):
         super().__init__()
-        self.__data = [[Fraction(0, 1) for _ in range(4)] for i in range(4)]
+        self.__data = [[Fraction(0, 1) for _ in range(4)] for i in range(3)]
 
     def clear(self):
         self.beginResetModel()
@@ -16,7 +16,7 @@ class LimitsModel(QAbstractTableModel):
         self.endResetModel()
 
     def get_data(self):
-        return copy.deepcopy(self.__data[0])
+        return copy.deepcopy(self.__data)
 
     def checkIndex(self, index, options=None):
         if (index.row() >= self.rowCount()) or (index.column() >= self.columnCount()):
@@ -77,9 +77,43 @@ class LimitsModel(QAbstractTableModel):
 
         self.beginRemoveRows(parent, row, row + count - 1)
         del self.__data[row: row + count]
+        print(len(self.__data))
         self.endRemoveRows()
 
         return True
+
+    def insertColumns(self, column, count, parent=QModelIndex()):
+        if column < 0 or count < 1:
+            return False
+
+        self.beginInsertColumns(parent, column, column + count - 1)
+
+        for i in range(0, self.rowCount()):
+            for j in range(count):
+                self.__data[i].append(Fraction(0, 1))
+
+        self.endInsertColumns()
+        return True
+
+    def removeColumns(self, column, count, parent=QModelIndex()):
+        if column < 0 or count < 1:
+            return False
+
+        self.beginRemoveColumns(parent, column, column + count - 1)
+        for i in range(0, self.rowCount()):
+            del self.__data[i][column: column + count]
+        self.endRemoveColumns()
+
+        return True
+
+    def clear(self):
+        self.beginResetModel()
+
+        for i in range(0, self.rowCount()):
+            for j in range(0, self.columnCount()):
+                self.__data[i][j] = Fraction(0, 1)
+
+        self.endResetModel()
 
     def headerData(self, section, orientation, role=Qt.ItemDataRole.DisplayRole):
         if role != Qt.ItemDataRole.DisplayRole:
