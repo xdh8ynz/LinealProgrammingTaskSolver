@@ -7,6 +7,7 @@ from PySide6.QtWidgets import QWidget, QHBoxLayout, QVBoxLayout, QLabel, QLineEd
 
 import simplex_method_backend
 from condition_widget import ConditionWidget
+from input_base_dialog import InputBaseDialog
 from method import Method
 from simplex_method_backend import SimplexMethodSolver
 from simplex_tab import SimplexTab
@@ -46,6 +47,8 @@ class MainWindow(QMainWindow):
         self.scroll_area_simplex_tables.setLayout(simplex_tab_layout)
         self.tabs.addTab(self.scroll_area_simplex_tables, "Симплекс метод")
 
+        self.input_basis_dialog = InputBaseDialog()
+
     def on_signal_to_solve_artificial_base_method(self, function, limits, method):
         self.simplex_tab.delete_all_widgets()
         self.simplex_method_solver.solve_artificial_basis_method(copy.deepcopy(function), copy.deepcopy(limits), method)
@@ -55,6 +58,7 @@ class MainWindow(QMainWindow):
         self.simplex_tab.delete_all_widgets()
 
         #TODO: нужно сделать диалоговое окно с вводом базиса
+        self.input_basis_dialog.open()
 
         self.tabs.setCurrentIndex(1)
 

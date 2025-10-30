@@ -429,6 +429,9 @@ class SimplexMethodSolver(QObject):
             for i in range(0, len(function)):
                 function[i] *= -1
 
+        # Удаляем нулевые строки из матрицы, если такие есть
+        limits = Helper.delete_zero_rows_from_matrix(limits)
+
         # Расчитываем ранг матрицы ограничений
         rank_matrix, pos_zero_row = Helper.get_rang_matrix(limits)
         print("Ранг матрицы", rank_matrix)

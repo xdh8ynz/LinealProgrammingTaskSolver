@@ -21,19 +21,43 @@ class Helper:
             print()
 
     @staticmethod
+    def delete_zero_rows_from_matrix(matrix):
+        pos_zero_rows = []
+        for i in range(len(matrix)):
+            is_only_zero_row = True
+            for j in range(len(matrix[i])):
+                if matrix[i][j] != 0:
+                    is_only_zero_row = False
+                    break
+
+            if is_only_zero_row:
+                pos_zero_rows.append(i)
+
+        new_matrix = []
+        for i in range(len(matrix)):
+            if i not in pos_zero_rows:
+                new_matrix.append(matrix[i])
+
+        return new_matrix
+
+    @staticmethod
     def get_rang_matrix(matrix):
         """
         Возвращает ранг матрицы и позицию нулевых строк, образовавшихся
         в результате прямого метода Гаусса
         :param matrix: матрица
         """
-        GaussMethod.implement_straight_stoke(matrix)
+        # Считаем ранг матрицы методом Гаусса
+        copy_matrix = copy.deepcopy(matrix)
+        GaussMethod.implement_straight_stoke(copy_matrix)
         rang = 0
+
         pos_zero_row = []
-        for i in range(len(matrix)):
+
+        for i in range(len(copy_matrix)):
             is_only_zero_row = True
-            for j in range(len(matrix[i])):
-                if matrix[i][j] != 0:
+            for j in range(len(copy_matrix[i])):
+                if copy_matrix[i][j] != 0:
                     is_only_zero_row = False
                     break
             if not is_only_zero_row:
@@ -41,7 +65,7 @@ class Helper:
             else:
                 pos_zero_row.append(i)
 
-        Helper.print_matrix(matrix)
+
         return [rang, pos_zero_row]
 
     @staticmethod
