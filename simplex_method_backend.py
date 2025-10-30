@@ -18,6 +18,7 @@ class SimplexMethodSolver(QObject):
 
     support_simplex_table_received = Signal(list, list)
     basis_fount_in_artificial_method = Signal(list, list, Method, list)
+    simplex_table_to_a_new_step_received = Signal(list, list)
 
     def __init__(self):
         super().__init__()
@@ -278,8 +279,7 @@ class SimplexMethodSolver(QObject):
         # Ход завершен => возвращаем то, что задача еще не завершена, базис и симплекс-таблицу
         return [False, basis, copy_simplex_table]
 
-    @staticmethod
-    def run_the_simplex_method_cycle(basis, simplex_table):
+    def run_the_simplex_method_cycle(self, basis, simplex_table):
         basis_optimal_selected = False
         used_basis = []
 
@@ -304,14 +304,14 @@ class SimplexMethodSolver(QObject):
             copy_basis = copy.deepcopy(basis)
             used_basis.append(copy_basis)
             simplex_table = result_move[2]
+            self.simplex_table_to_a_new_step_received.emit(simplex_table, basis)
 
         if basis_optimal_selected:
             return [basis, simplex_table]
 
         return []
 
-    @staticmethod
-    def solve_base_simplex_method(function, limits, basis, method):
+    def solve_base_simplex_method(self, function, limits, basis, method):
         """
         Реализует решение классического симплекс метода
         :param function: коэффициенты целевой функции
@@ -335,7 +335,7 @@ class SimplexMethodSolver(QObject):
         print("Исходная задача")
         SimplexMethodSolver.print_simplex_table(simplex_table)
 
-        result_simplex_cycle = SimplexMethodSolver.run_the_simplex_method_cycle(basis, simplex_table)
+        result_simplex_cycle = self.run_the_simplex_method_cycle(basis, simplex_table)
         if result_simplex_cycle == []:
             return
 
@@ -448,7 +448,7 @@ class SimplexMethodSolver(QObject):
 
         # SimplexMethodSolver.interactive_simplex_method(supporting_simplex_table)
 
-        result_simplex_cycle = SimplexMethodSolver.run_the_simplex_method_cycle(basis, supporting_simplex_table)
+        result_simplex_cycle = self.run_the_simplex_method_cycle(basis, supporting_simplex_table)
 
         if result_simplex_cycle == []:
             return []

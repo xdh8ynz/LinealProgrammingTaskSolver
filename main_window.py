@@ -30,8 +30,9 @@ class MainWindow(QMainWindow):
         self.problem_condition_tab.signal_to_solve_artificial_base_method.connect(self.on_signal_to_solve_artificial_base_method)
 
         self.simplex_method_solver = SimplexMethodSolver()
-        self.simplex_method_solver.support_simplex_table_received.connect(self.on_support_simplex_table_received)
+        self.simplex_method_solver.support_simplex_table_received.connect(self.add_new_simplex_table)
         self.simplex_method_solver.basis_fount_in_artificial_method.connect(self.on_basis_found_in_artificial_method)
+        self.simplex_method_solver.simplex_table_to_a_new_step_received.connect(self.add_new_simplex_table)
 
         self.simplex_tab = SimplexTab()
         self.scroll_area_simplex_tables = QScrollArea()
@@ -45,9 +46,9 @@ class MainWindow(QMainWindow):
         self.simplex_tab.delete_all_widgets()
         self.simplex_method_solver.solve_artificial_basis_method(copy.deepcopy(function), copy.deepcopy(limits), method)
 
-    def on_support_simplex_table_received(self, support_simplex_table, basis):
+    def add_new_simplex_table(self, support_simplex_table, basis):
         self.simplex_tab.add_table(copy.deepcopy(support_simplex_table), copy.deepcopy(basis))
 
     def on_basis_found_in_artificial_method(self, function, limits, method, basis):
         print("ОБРАБОТЧИК СОБЫТИЯ НАЙДЕННОГО БАЗИСА")
-        SimplexMethodSolver.solve_base_simplex_method(function, limits, basis, method)
+        self.simplex_method_solver.solve_base_simplex_method(function, limits, basis, method)
