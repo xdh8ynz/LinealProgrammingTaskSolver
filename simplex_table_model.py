@@ -48,11 +48,7 @@ class SimplexTableModel(QAbstractTableModel):
             else:
                 return f"x{section + 1}"
 
-        print(self.rowCount())
         if section < self.rowCount() - 1:
-            return self.__basis[section] + 1
+            return f"x{self.__basis[section] + 1}"
         else:
             return "f"
-
-        return None
-

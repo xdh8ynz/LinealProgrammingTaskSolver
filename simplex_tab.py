@@ -11,7 +11,6 @@ class SimplexTab(QWidget):
         self.main_layout.addWidget(title)
         self.setLayout(self.main_layout)
 
-
     def add_table(self, table, basis):
         simplex_table_model = SimplexTableModel()
         simplex_table_model.set_table(table)
@@ -25,13 +24,8 @@ class SimplexTab(QWidget):
         while True:
             count_widgets = self.main_layout.count() - 1
 
-            try:
-                last_widget = self.main_layout.takeAt(count_widgets).widget()
-            except AttributeError:
-                print("Таб с симплекс методом не содержит таблиц")
+            if count_widgets < 0:
                 break
 
-            if last_widget:
-                last_widget.deleteLater()
-            else:
-                break
+            last_widget = self.main_layout.takeAt(count_widgets).widget()
+            last_widget.deleteLater()

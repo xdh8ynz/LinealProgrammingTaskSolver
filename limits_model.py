@@ -77,7 +77,6 @@ class LimitsModel(QAbstractTableModel):
 
         self.beginRemoveRows(parent, row, row + count - 1)
         del self.__data[row: row + count]
-        print(len(self.__data))
         self.endRemoveRows()
 
         return True

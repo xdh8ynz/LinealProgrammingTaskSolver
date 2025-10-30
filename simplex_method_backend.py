@@ -1,4 +1,7 @@
 import copy
+
+from PySide6.QtCore import Signal, QObject
+
 from method import Method
 from fractions import Fraction
 
@@ -6,11 +9,18 @@ from supporting_functions import Helper
 
 MAXIMUM_NUMBER_OF_ITERATION = 10000
 
-class SimplexMethodSolver:
+
+class SimplexMethodSolver(QObject):
     """
     Класс, предназаченный для решения задач минимизиации / максимизации целевой функции классическим симплекс методом
     и подбора опорного плана методом искуственного базиса
     """
+
+    support_simplex_table_received = Signal(list, list)
+    basis_fount_in_artificial_method = Signal(list, list, Method, list)
+
+    def __init__(self):
+        super().__init__()
 
     @staticmethod
     def print_simplex_table(table):
@@ -301,13 +311,30 @@ class SimplexMethodSolver:
         return []
 
     @staticmethod
-    def solve_base_simplex_method(simplex_table, basis, method):
+    def solve_base_simplex_method(function, limits, basis, method):
         """
         Реализует решение классического симплекс метода
-        :param simplex_table: симплекс-таблица
+        :param function: коэффициенты целевой функции
+        :param limits: массив ограничений
         :param basis: базис
         :param method: метод (минимизировать / максимизировать)
         """
+
+        # Расчитываем ранг матрицы ограничений
+        rank_matrix, pos_zero_row = Helper.get_rang_matrix(limits)
+        print("Ранг матрицы", rank_matrix)
+        print("Позиции нулевых ограничений", pos_zero_row)
+
+        # Ранг матрицы ограничений > количество переменных => задача некорректна
+        if rank_matrix > len(limits[0]) - 1:
+            print("Ранг матрицы ограничений больше, чем количество переменных. Исходная задача некорректна")
+            return
+
+        # Формируем таблицу для исходной задачи
+        simplex_table = SimplexMethodSolver.create_simplex_table(function, limits, pos_zero_row)
+        print("Исходная задача")
+        SimplexMethodSolver.print_simplex_table(simplex_table)
+
         result_simplex_cycle = SimplexMethodSolver.run_the_simplex_method_cycle(basis, simplex_table)
         if result_simplex_cycle == []:
             return
@@ -382,8 +409,7 @@ class SimplexMethodSolver:
 
         return supporting_simplex_table
 
-    @staticmethod
-    def solve_artificial_basis_method(function, limits, method):
+    def solve_artificial_basis_method(self, function, limits, method):
         """
         Реализует решение задачи минимизации/максимизации целевой функции методом искуственного базиса
         :param function: функция
@@ -418,7 +444,7 @@ class SimplexMethodSolver:
                                                                                        count_variables)
         print("Вспомогательная задача")
         SimplexMethodSolver.print_simplex_table(supporting_simplex_table)
-
+        self.support_simplex_table_received.emit(supporting_simplex_table, basis)
 
         # SimplexMethodSolver.interactive_simplex_method(supporting_simplex_table)
 
@@ -462,12 +488,5 @@ class SimplexMethodSolver:
                     print("В базисе осталась искуственная переменная. Не удалось подобрать оптимальный базис")
                     return []
 
-        # Подобран оптимальный базис => продолжаем решение классическим симплекс методом
-        simplex_table = SimplexMethodSolver.go_to_base(basis, simplex_table)
-        real_basis = SimplexMethodSolver.get_basis_simplex_table_in_the_right_order(simplex_table, basis)
-        basis = real_basis
-
-        if simplex_table == []:
-            return []
-
-        return [basis, simplex_table]
+        self.basis_fount_in_artificial_method.emit(function, limits, method, basis)
+        return basis
