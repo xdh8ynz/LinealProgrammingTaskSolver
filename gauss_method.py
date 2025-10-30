@@ -100,6 +100,7 @@ class GaussMethod:
             for j in range(i + 1, len(matrix)):
                 if matrix[j][i].numerator == 0:
                     continue
+
                 multiplier = matrix[j][i] / matrix[i][i]
                 for k in range(0, len(matrix[0])):
                     matrix[j][k] = matrix[j][k] - multiplier * matrix[i][k]

@@ -27,14 +27,13 @@ class Helper:
         в результате прямого метода Гаусса
         :param matrix: матрица
         """
-        copy_matrix = copy.deepcopy(matrix)
-        GaussMethod.implement_straight_stoke(copy_matrix)
+        GaussMethod.implement_straight_stoke(matrix)
         rang = 0
         pos_zero_row = []
-        for i in range(len(copy_matrix)):
+        for i in range(len(matrix)):
             is_only_zero_row = True
-            for j in range(len(copy_matrix[i])):
-                if copy_matrix[i][j] != 0:
+            for j in range(len(matrix[i])):
+                if matrix[i][j] != 0:
                     is_only_zero_row = False
                     break
             if not is_only_zero_row:
@@ -42,7 +41,7 @@ class Helper:
             else:
                 pos_zero_row.append(i)
 
-        Helper.print_matrix(copy_matrix)
+        Helper.print_matrix(matrix)
         return [rang, pos_zero_row]
 
     @staticmethod

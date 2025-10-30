@@ -28,11 +28,15 @@ class MainWindow(QMainWindow):
         self.problem_condition_tab.setLayout(problem_condition_layout)
         self.tabs.addTab(self.problem_condition_tab, "Условия задания")
         self.problem_condition_tab.signal_to_solve_artificial_base_method.connect(self.on_signal_to_solve_artificial_base_method)
+        self.problem_condition_tab.signal_to_solve_simplex_base_method.connect(self.on_signal_to_solve_base_method)
 
         self.simplex_method_solver = SimplexMethodSolver()
         self.simplex_method_solver.support_simplex_table_received.connect(self.add_new_simplex_table)
-        self.simplex_method_solver.basis_fount_in_artificial_method.connect(self.on_basis_found_in_artificial_method)
+        self.simplex_method_solver.basis_found_in_artificial_method.connect(self.on_basis_found_in_artificial_method)
         self.simplex_method_solver.simplex_table_to_a_new_step_received.connect(self.add_new_simplex_table)
+        self.simplex_method_solver.basis_found_in_move_simplex_method.connect(self.on_basis_found_in_move_simplex_method)
+        self.simplex_method_solver.system_is_incompatible.connect(self.on_system_is_incompatible)
+        self.simplex_method_solver.function_is_unlimited.connect(self.on_function_is_unlimited)
 
         self.simplex_tab = SimplexTab()
         self.scroll_area_simplex_tables = QScrollArea()
@@ -45,10 +49,28 @@ class MainWindow(QMainWindow):
     def on_signal_to_solve_artificial_base_method(self, function, limits, method):
         self.simplex_tab.delete_all_widgets()
         self.simplex_method_solver.solve_artificial_basis_method(copy.deepcopy(function), copy.deepcopy(limits), method)
+        self.tabs.setCurrentIndex(1)
+
+    def on_signal_to_solve_base_method(self, function, limits, method):
+        self.simplex_tab.delete_all_widgets()
+
+        #TODO: нужно сделать диалоговое окно с вводом базиса
+
+        self.tabs.setCurrentIndex(1)
 
     def add_new_simplex_table(self, support_simplex_table, basis):
         self.simplex_tab.add_table(copy.deepcopy(support_simplex_table), copy.deepcopy(basis))
 
-    def on_basis_found_in_artificial_method(self, function, limits, method, basis):
-        print("ОБРАБОТЧИК СОБЫТИЯ НАЙДЕННОГО БАЗИСА")
+    def on_basis_found_in_artificial_method(self, function, limits, method, basis, point):
+        self.simplex_tab.add_point_that_find_in_artificial_basis(point)
         self.simplex_method_solver.solve_base_simplex_method(function, limits, basis, method)
+
+    def on_basis_found_in_move_simplex_method(self, row, column):
+        self.simplex_tab.highlight_cell(row, column)
+
+    def on_system_is_incompatible(self):
+        self.simplex_tab.report_about_system_is_incompatible()
+
+    def on_function_is_unlimited(self):
+        self.simplex_tab.report_about_function_is_unlimited()
+

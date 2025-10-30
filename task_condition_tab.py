@@ -11,6 +11,7 @@ from task_parameters import TaskParameters
 
 class TaskConditionTab(QWidget):
     signal_to_solve_artificial_base_method = Signal(list, list, Method)
+    signal_to_solve_simplex_base_method = Signal(list, list, Method)
 
     def __init__(self):
         super().__init__()
@@ -52,10 +53,6 @@ class TaskConditionTab(QWidget):
         self.condition_widget.clear_models()
 
     def solve(self):
-        # пока что просто выводит систему
-        print(*self.condition_widget.get_function())
-        print(*self.condition_widget.get_limits())
-
         index_problem_optimization = self.task_parameters.problem_optimization_box.currentIndex()
 
         if index_problem_optimization == 0:
@@ -68,5 +65,4 @@ class TaskConditionTab(QWidget):
         if type_task == 0:
             self.signal_to_solve_artificial_base_method.emit(self.condition_widget.get_function(), self.condition_widget.get_limits(), method)
         else:
-            print("Классический симплекс метод")
-            # TODO: добавить диалоговое окно для ввода базиса пользователем
+            self.signal_to_solve_simplex_base_method.emit(self.condition_widget.get_function(), self.condition_widget.get_limits(), method)
