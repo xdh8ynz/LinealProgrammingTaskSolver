@@ -17,9 +17,10 @@ class SimplexMethodSolver(QObject):
     """
 
     support_simplex_table_received = Signal(list, list)
-    basis_found_in_artificial_method = Signal(list, list, Method, list, list)
+    basis_found_in_artificial_method = Signal(list)
     simplex_table_to_a_new_step_received = Signal(list, list)
     basis_found_in_move_simplex_method = Signal(int, int)
+    answer_on_simplex_method_received = Signal(list, Fraction)
     function_is_unlimited = Signal()
     system_is_incompatible = Signal()
 
@@ -328,9 +329,15 @@ class SimplexMethodSolver(QObject):
         print("Ранг матрицы", rank_matrix)
         print("Позиции нулевых ограничений", pos_zero_row)
 
+        #TODO: добавить сигналы для ретернов
+
         # Ранг матрицы ограничений > количество переменных => задача некорректна
         if rank_matrix > len(limits[0]) - 1:
             print("Ранг матрицы ограничений больше, чем количество переменных. Исходная задача некорректна")
+            return
+
+        if rank_matrix != len(basis):
+            print("Базис не соответсвует количеству ограничений")
             return
 
         # Формируем таблицу для исходной задачи
@@ -340,10 +347,14 @@ class SimplexMethodSolver(QObject):
 
         simplex_table = self.go_to_base(basis, simplex_table)
         if simplex_table == []:
+            self.function_is_unlimited.emit()
             return
+
+        self.simplex_table_to_a_new_step_received.emit(simplex_table, basis)
 
         result_simplex_cycle = self.run_the_simplex_method_cycle(basis, simplex_table)
         if result_simplex_cycle == []:
+            self.function_is_unlimited.emit()
             return
 
         basis = result_simplex_cycle[0]
@@ -351,6 +362,7 @@ class SimplexMethodSolver(QObject):
 
         point = SimplexMethodSolver.get_point_answer(simplex_table, basis)
         value_function = SimplexMethodSolver.get_function_answer(simplex_table, method)
+        self.answer_on_simplex_method_received.emit(point, value_function)
         SimplexMethodSolver.print_answer(point, value_function)
 
     @staticmethod
@@ -461,6 +473,7 @@ class SimplexMethodSolver(QObject):
         result_simplex_cycle = self.run_the_simplex_method_cycle(basis, supporting_simplex_table)
 
         if result_simplex_cycle == []:
+            self.function_is_unlimited.emit()
             return []
 
         basis = result_simplex_cycle[0]
@@ -507,6 +520,7 @@ class SimplexMethodSolver(QObject):
 
                 # Не удалось избавиться от искуственной переменной => задача завершена
                 if not variable_artificial_replaced:
+                    self.function_is_unlimited.emit()
                     print("В базисе осталась искуственная переменная. Не удалось подобрать оптимальный базис")
                     return []
 
@@ -515,5 +529,5 @@ class SimplexMethodSolver(QObject):
         for i in range(len(supporting_simplex_table) - 1):
             point[basis[i]] = supporting_simplex_table[i][-1]
 
-        self.basis_found_in_artificial_method.emit(function, limits, method, basis, point)
+        self.basis_found_in_artificial_method.emit(point)
         return basis

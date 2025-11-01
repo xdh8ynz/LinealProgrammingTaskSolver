@@ -21,6 +21,10 @@ class MainWindow(QMainWindow):
         super().__init__()
         self.setMinimumSize(1200, 800)
 
+        self.__function = []
+        self.__limits = []
+        self.__method = Method.MINIMIZE
+
         self.tabs = QTabWidget()
         self.setCentralWidget(self.tabs)
 
@@ -38,6 +42,7 @@ class MainWindow(QMainWindow):
         self.simplex_method_solver.basis_found_in_move_simplex_method.connect(self.on_basis_found_in_move_simplex_method)
         self.simplex_method_solver.system_is_incompatible.connect(self.on_system_is_incompatible)
         self.simplex_method_solver.function_is_unlimited.connect(self.on_function_is_unlimited)
+        self.simplex_method_solver.answer_on_simplex_method_received.connect(self.on_answer_in_simplex_method_received)
 
         self.simplex_tab = SimplexTab()
         self.scroll_area_simplex_tables = QScrollArea()
@@ -48,8 +53,12 @@ class MainWindow(QMainWindow):
         self.tabs.addTab(self.scroll_area_simplex_tables, "Симплекс метод")
 
         self.input_basis_dialog = InputBaseDialog()
+        self.input_basis_dialog.basis_is_selected.connect(self.on_basis_selected)
 
     def on_signal_to_solve_artificial_base_method(self, function, limits, method):
+        self.__function = function
+        self.__limits = limits
+        self.__method = method
         self.simplex_tab.delete_all_widgets()
         self.simplex_method_solver.solve_artificial_basis_method(copy.deepcopy(function), copy.deepcopy(limits), method)
         self.tabs.setCurrentIndex(1)
@@ -57,17 +66,33 @@ class MainWindow(QMainWindow):
     def on_signal_to_solve_base_method(self, function, limits, method):
         self.simplex_tab.delete_all_widgets()
 
-        #TODO: нужно сделать диалоговое окно с вводом базиса
+        self.__function = function
+        self.__limits = limits
+        self.__method = method
+
+        count_variables_in_task = len(limits[0]) - 1
+        count_variables_in_basis = Helper.get_rang_matrix(limits)[0]
+
+        self.input_basis_dialog.update_count_variables_in_basis(count_variables_in_basis)
+        self.input_basis_dialog.update_count_variables_in_task(count_variables_in_task)
+        self.input_basis_dialog.clear_basis_line()
+
         self.input_basis_dialog.open()
 
+    def on_answer_in_simplex_method_received(self, point, function):
+        self.simplex_tab.add_answer_on_simplex_method(point, function)
+
+    def on_basis_selected(self, basis):
+        self.simplex_tab.delete_all_widgets()
+        self.simplex_method_solver.solve_base_simplex_method(self.__function, self.__limits, basis, self.__method)
         self.tabs.setCurrentIndex(1)
+
 
     def add_new_simplex_table(self, support_simplex_table, basis):
         self.simplex_tab.add_table(copy.deepcopy(support_simplex_table), copy.deepcopy(basis))
 
-    def on_basis_found_in_artificial_method(self, function, limits, method, basis, point):
+    def on_basis_found_in_artificial_method(self, point):
         self.simplex_tab.add_point_that_find_in_artificial_basis(point)
-        self.simplex_method_solver.solve_base_simplex_method(function, limits, basis, method)
 
     def on_basis_found_in_move_simplex_method(self, row, column):
         self.simplex_tab.highlight_cell(row, column)

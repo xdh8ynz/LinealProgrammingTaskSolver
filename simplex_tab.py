@@ -63,6 +63,20 @@ class SimplexTab(QWidget):
         answer.setFont(font)
         self.main_layout.addWidget(answer)
 
+    def add_answer_on_simplex_method(self, point, function):
+        answer_to_task = "f ("
+        for i in range(len(point)):
+            answer_to_task += str(point[i]) + " "
+        answer_to_task += f") = {str(function)}"
+
+        answer_label = QLabel(f"Ответ: {answer_to_task}")
+        answer_label.setAlignment(Qt.AlignmentFlag.AlignHCenter)
+        font = QFont()
+        font.setBold(True)
+        answer_label.setFont(font)
+        self.main_layout.addWidget(answer_label)
+
+
     def report_about_system_is_incompatible(self):
         answer = QLabel("Исходная система ограничений несовместна")
         answer.setAlignment(Qt.AlignmentFlag.AlignHCenter)
