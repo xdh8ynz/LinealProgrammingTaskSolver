@@ -76,17 +76,8 @@ class SimplexTab(QWidget):
         answer_label.setFont(font)
         self.main_layout.addWidget(answer_label)
 
-
-    def report_about_system_is_incompatible(self):
-        answer = QLabel("Исходная система ограничений несовместна")
-        answer.setAlignment(Qt.AlignmentFlag.AlignHCenter)
-        font = QFont()
-        font.setBold(True)
-        answer.setFont(font)
-        self.main_layout.addWidget(answer)
-
-    def report_about_function_is_unlimited(self):
-        answer = QLabel("Функция неограничена")
+    def add_report(self, report):
+        answer = QLabel(report)
         answer.setAlignment(Qt.AlignmentFlag.AlignHCenter)
         font = QFont()
         font.setBold(True)

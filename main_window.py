@@ -40,9 +40,9 @@ class MainWindow(QMainWindow):
         self.simplex_method_solver.basis_found_in_artificial_method.connect(self.on_basis_found_in_artificial_method)
         self.simplex_method_solver.simplex_table_to_a_new_step_received.connect(self.add_new_simplex_table)
         self.simplex_method_solver.basis_found_in_move_simplex_method.connect(self.on_basis_found_in_move_simplex_method)
-        self.simplex_method_solver.system_is_incompatible.connect(self.on_system_is_incompatible)
-        self.simplex_method_solver.function_is_unlimited.connect(self.on_function_is_unlimited)
         self.simplex_method_solver.answer_on_simplex_method_received.connect(self.on_answer_in_simplex_method_received)
+        self.simplex_method_solver.report_received.connect(self.on_report_received)
+
 
         self.simplex_tab = SimplexTab()
         self.scroll_area_simplex_tables = QScrollArea()
@@ -54,6 +54,9 @@ class MainWindow(QMainWindow):
 
         self.input_basis_dialog = InputBaseDialog()
         self.input_basis_dialog.basis_is_selected.connect(self.on_basis_selected)
+
+    def on_report_received(self, report):
+        self.simplex_tab.add_report(report)
 
     def on_signal_to_solve_artificial_base_method(self, function, limits, method):
         self.__function = function
@@ -87,7 +90,6 @@ class MainWindow(QMainWindow):
         self.simplex_method_solver.solve_base_simplex_method(self.__function, self.__limits, basis, self.__method)
         self.tabs.setCurrentIndex(1)
 
-
     def add_new_simplex_table(self, support_simplex_table, basis):
         self.simplex_tab.add_table(copy.deepcopy(support_simplex_table), copy.deepcopy(basis))
 
@@ -96,10 +98,3 @@ class MainWindow(QMainWindow):
 
     def on_basis_found_in_move_simplex_method(self, row, column):
         self.simplex_tab.highlight_cell(row, column)
-
-    def on_system_is_incompatible(self):
-        self.simplex_tab.report_about_system_is_incompatible()
-
-    def on_function_is_unlimited(self):
-        self.simplex_tab.report_about_function_is_unlimited()
-

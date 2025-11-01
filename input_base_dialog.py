@@ -41,7 +41,7 @@ class InputBaseDialog(QDialog):
             self.button_ok.setEnabled(False)
             return
 
-        if len(basis) != self.__count_variables_in_basis:
+        if len(set(basis)) != self.__count_variables_in_basis:
             self.button_ok.setEnabled(False)
             return
 
