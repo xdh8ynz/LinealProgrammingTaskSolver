@@ -254,7 +254,7 @@ class SimplexMethodSolver(QObject):
 
         # Не найдено для отрицательных столбцов переменных, которые выйдут из базиса => завершение задачи
         if not negative_index_column_with_in_basis:
-            report = "В ходе решения не удалось найти для отрицательного столбца новую переменную, вместо которой она войдет в базис. Функция неограничена"
+            report = "В ходе решения не удалось найти для отрицательного столбца новую переменную, вместо которой она войдет в базис"
             self.report_received.emit(report)
             print(report)
             return []
@@ -275,9 +275,6 @@ class SimplexMethodSolver(QObject):
 
         # Не удалось осуществить переход к новому базису => ход завершен
         if copy_simplex_table == []:
-            report = "Функция неограничена"
-            self.report_received.emit(report)
-            print(report)
             return []
 
         # В процессе перехода к новому базису, порядок может не соответствоть ожидаемому,
@@ -358,7 +355,7 @@ class SimplexMethodSolver(QObject):
         SimplexMethodSolver.print_simplex_table(simplex_table)
 
         simplex_table = self.go_to_base(basis, simplex_table)
-        if simplex_table == []:
+        if not simplex_table:
             report = "Не удалось перейти к переданному базису"
             self.report_received.emit(report)
             print(report)
@@ -367,7 +364,10 @@ class SimplexMethodSolver(QObject):
         self.simplex_table_to_a_new_step_received.emit(simplex_table, basis)
 
         result_simplex_cycle = self.run_the_simplex_method_cycle(basis, simplex_table)
-        if result_simplex_cycle == []:
+        if not result_simplex_cycle:
+            report = "Функция неограничена"
+            self.report_received.emit(report)
+            print(report)
             return
 
         basis = result_simplex_cycle[0]
@@ -486,6 +486,9 @@ class SimplexMethodSolver(QObject):
         result_simplex_cycle = self.run_the_simplex_method_cycle(basis, supporting_simplex_table)
 
         if result_simplex_cycle == []:
+            report = "Функция неограничена"
+            self.report_received.emit(report)
+            print(report)
             return []
 
         basis = result_simplex_cycle[0]
@@ -522,9 +525,7 @@ class SimplexMethodSolver(QObject):
 
                         result_simplex_cycle = self.run_the_simplex_method_cycle(tmp_basis, supporting_simplex_table)
 
-                        if result_simplex_cycle == []:
-                            continue
-                        else:
+                        if result_simplex_cycle != []:
                             basis = result_simplex_cycle[0]
                             supporting_simplex_table = result_simplex_cycle[1]
                             variable_artificial_is_replaces = True
@@ -532,6 +533,9 @@ class SimplexMethodSolver(QObject):
 
                 # Поверяем, что не осталось
                 if not variable_artificial_is_replaces:
+                    report = "Функция неограничена"
+                    self.report_received.emit(report)
+                    print(report)
                     return []
 
         # Проверяем значение функции, получившееся в результате метода искуственного базиса
