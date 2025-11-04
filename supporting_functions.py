@@ -121,7 +121,6 @@ class Helper:
                             print(f"Некорректное содержимое в файле: {fraction}")
                             exit(1)
                         elif len(fraction) == 1:
-                            print(fraction[0])
                             number = Fraction(fraction[0])
                         else:
                             number = Fraction(int(fraction[0]), int(fraction[1]))
@@ -159,7 +158,8 @@ class Helper:
         """
         Реализует чтение задачи из файла
         :param file_path: путь к файлу
-        :return: массив коэффициентов функции, ограничений и метод (максимизировать, минимизировать)
+        :return: массив, содержащий значения количества переменных, количества ограничений,
+        коэффициентов функции, ограничений и метод (максимизировать, минимизировать)
         """
         file_data = []
         with open(file_path) as file:
@@ -168,7 +168,7 @@ class Helper:
 
         if len(file_data) < 1:
             print("Файл содержит некорректные данные: не удалось получить коэффициенты функции")
-            exit(1)
+            return []
 
         file_data = [x for x in file_data if x != []]
 
@@ -176,7 +176,7 @@ class Helper:
         number_limits = int(file_data[0][1])
 
         line_function = file_data[1]
-        method = Method.MINIMIZE
+
         if line_function[-1] == "min":
             method = Method.MINIMIZE
         elif line_function[-1] == "max":
@@ -185,6 +185,7 @@ class Helper:
             print(
                 f"Файл содержит некорректные данные: {line_function[-1]}. "
                 f"Функцию нужно либо минимизировать, либо максимизировать")
+            return []
 
         function = Helper.parse_coefficients(number_variables, line_function[2:-2])
 
@@ -192,9 +193,5 @@ class Helper:
         for i in range(number_limits):
             limits.append(Helper.parse_coefficients(number_variables, file_data[2 + i]))
 
-        reference_plan = []
-        for i in range(number_variables):
-            reference_plan.append(Fraction(int(file_data[-1][i]), 1))
-
-        return [function, limits, method]
+        return [number_variables, number_limits, function, limits, method]
 

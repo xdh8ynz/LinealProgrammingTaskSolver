@@ -3,9 +3,15 @@ from PySide6.QtWidgets import QDialog, QVBoxLayout, QLabel, QLineEdit, QPushButt
 
 
 class InputBaseDialog(QDialog):
+    """
+    Диалог, предназначенный для ввода базиса
+    """
     basis_is_selected = Signal(list)
 
     def __init__(self):
+        """
+        Реализует инициализацию компонентов диалога
+        """
         super().__init__()
 
         main_layout = QVBoxLayout()
@@ -32,9 +38,17 @@ class InputBaseDialog(QDialog):
         self.button_ok.clicked.connect(self.on_button_ok_clicked)
 
     def clear_basis_line(self):
+        """
+        Реализует очистку поля, предназначенного для ввода базиса
+        :return:
+        """
         self.base_input.clear()
 
     def on_line_basis_text_changed(self, text):
+        """
+        Обработка события ввода базиса
+        :param text: базис
+        """
         try:
             basis = [int(x) - 1 for x in text.split()]
         except ValueError:
@@ -52,15 +66,30 @@ class InputBaseDialog(QDialog):
         self.button_ok.setEnabled(True)
 
     def update_count_variables_in_basis(self, count_variables_in_basis):
+        """
+        Реализует обновление количества переменных, которые должны входить в базис
+        :param count_variables_in_basis: количество переменных в базисе
+        """
         self.__count_variables_in_basis = count_variables_in_basis
 
     def update_count_variables_in_task(self, count_variables_in_task):
+        """
+        Реализует обновление количества переменных в задаче
+        :param count_variables_in_task: количество переменных в задаче
+        """
         self.__count_variables_in_task = count_variables_in_task
 
     def on_button_cancel_clicked(self):
+        """
+        Обработка нажатия кнопки отмены (закрытие диалога)
+        """
         self.close()
 
     def on_button_ok_clicked(self):
+        """
+        Обработка нажатия кнопки решения (уведомляет о получении базиса)
+        :return:
+        """
         basis = [int(x) - 1 for x in self.base_input.text().split()]
         self.basis_is_selected.emit(basis)
         self.close()

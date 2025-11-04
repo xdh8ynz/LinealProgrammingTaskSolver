@@ -1,24 +1,38 @@
 from PySide6.QtCore import Signal
-from PySide6.QtGui import QRegularExpressionValidator, QFont, Qt
-from PySide6.QtWidgets import QWidget, QHBoxLayout, QVBoxLayout, QLabel, QLineEdit, QTableView, QPushButton, \
-    QHeaderView, QFrame, QScrollArea
+from PySide6.QtGui import Qt
+from PySide6.QtWidgets import QWidget, QHBoxLayout, QVBoxLayout, QPushButton, QFileDialog, QSpacerItem
 
 from condition_widget import ConditionWidget
 from method import Method
-from simplex_method_backend import SimplexMethodSolver
+from supporting_functions import Helper
 from task_parameters import TaskParameters
 
 
 class TaskConditionTab(QWidget):
+    """
+    Виджет ввода условия задачи, выбора параметров решения
+    """
+
+    height = 1200
+    width = 800
+    margin_medium = 20
+    margin_small = 10
+    margin_large = 30
+    height_space = 60
+    button_width = 200
+    space_between_buttons = 50
     signal_to_solve_artificial_base_method = Signal(list, list, Method)
     signal_to_solve_simplex_base_method = Signal(list, list, Method)
 
     def __init__(self):
+        """
+        Выполняет инициализацию компонента
+        """
         super().__init__()
-        self.setMinimumSize(1200, 800)
+        self.setMinimumSize(self.height, self.width)
         main_layout = QVBoxLayout()
         main_layout.setSpacing(0)
-        main_layout.setContentsMargins(20, 10, 20, 30)
+        main_layout.setContentsMargins(self.margin_large, self.margin_large, self.margin_large, self.margin_large)
         self.setLayout(main_layout)
 
         task_layout = QVBoxLayout()
@@ -30,29 +44,68 @@ class TaskConditionTab(QWidget):
         task_layout.addWidget(self.task_parameters, 0, Qt.AlignmentFlag.AlignRight)
         main_layout.addLayout(task_layout)
 
-        main_layout.addSpacing(50)
+        main_layout.addSpacing(self.height_space)
 
         self.condition_widget = ConditionWidget()
         main_layout.addWidget(self.condition_widget)
 
         line_buttons_layout = QHBoxLayout()
         main_layout.addLayout(line_buttons_layout)
+        line_buttons_layout.addSpacing(self.space_between_buttons)
+        button_read_in_file = QPushButton("Считать из файла")
+        button_read_in_file.setFixedWidth(self.button_width)
+        line_buttons_layout.addWidget(button_read_in_file)
         button_clear = QPushButton("Очистить")
-        button_clear.setFixedWidth(200)
+        button_clear.setFixedWidth(self.button_width)
         line_buttons_layout.addWidget(button_clear)
-        line_buttons_layout.addSpacing(50)
         button_solve = QPushButton("Решить")
-        button_solve.setFixedWidth(200)
+        button_solve.setFixedWidth(self.button_width)
         line_buttons_layout.addWidget(button_solve)
 
         button_solve.clicked.connect(self.solve)
         button_clear.clicked.connect(self.clear)
+        button_read_in_file.clicked.connect(self.read_conditions)
 
+        main_layout.addSpacerItem(QSpacerItem(self.margin_medium, self.margin_medium))
+
+    def read_conditions(self):
+        """
+        Реализует чтение условий задачи из файла
+        """
+        file_path, _ = QFileDialog.getOpenFileName(filter="(*.txt)")
+
+        if file_path == "":
+            return
+
+        result_read = Helper.read_task_from_file(file_path)
+
+        if not result_read:
+            return
+
+        number_variables = result_read[0]
+        number_limits = result_read[1]
+        self.task_parameters.input_line_count_variable.setText(str(number_variables))
+        self.task_parameters.input_line_count_limits.setText(str(number_limits))
+
+        self.condition_widget.function_model.update_data(result_read[2])
+        self.condition_widget.limits_model.update_data(result_read[3])
+
+        method = result_read[4]
+        if method == Method.MINIMIZE:
+            self.task_parameters.problem_optimization_box.setCurrentIndex(0)
+        else:
+            self.task_parameters.problem_optimization_box.setCurrentIndex(1)
 
     def clear(self):
+        """
+        Реализует очистку содержимых моделей функции и ограничений
+        """
         self.condition_widget.clear_models()
 
     def solve(self):
+        """
+        Реализует решение исходной задачи методом искуственного базиса или классическим симплекс методом
+        """
         index_problem_optimization = self.task_parameters.problem_optimization_box.currentIndex()
 
         if index_problem_optimization == 0:
@@ -63,6 +116,8 @@ class TaskConditionTab(QWidget):
         type_task = self.task_parameters.method_solve_box.currentIndex()
 
         if type_task == 0:
-            self.signal_to_solve_artificial_base_method.emit(self.condition_widget.get_function(), self.condition_widget.get_limits(), method)
+            self.signal_to_solve_artificial_base_method.emit(self.condition_widget.get_function(),
+                                                             self.condition_widget.get_limits(), method)
         else:
-            self.signal_to_solve_simplex_base_method.emit(self.condition_widget.get_function(), self.condition_widget.get_limits(), method)
+            self.signal_to_solve_simplex_base_method.emit(self.condition_widget.get_function(),
+                                                          self.condition_widget.get_limits(), method)

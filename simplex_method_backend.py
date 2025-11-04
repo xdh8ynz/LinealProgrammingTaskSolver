@@ -1,4 +1,5 @@
 import copy
+import itertools
 
 from PySide6.QtCore import Signal, QObject
 
@@ -84,52 +85,73 @@ class SimplexMethodSolver(QObject):
         :param simplex_table: симплекс-таблица
         :return: симлпекс таблицу, либо пустой массив, если не удалось осуществить переход
         """
+
+        is_ok_operation = False
         copy_simplex_table = copy.deepcopy(simplex_table)
-        used_rows = []
+        tmp_basis = copy.deepcopy(basis)
 
-        for basis_column in basis:
-            basis_row = -1
+        for permutation_basis in itertools.permutations(sorted(basis)):
+            copy_simplex_table = copy.deepcopy(simplex_table)
+            used_rows = []
 
-            if basis_column >= len(copy_simplex_table[0]):
-                continue
+            for basis_column in permutation_basis:
+                basis_row = -1
 
-            for i in range(len(copy_simplex_table) - 1):
-                if i not in used_rows and copy_simplex_table[i][basis_column] != 0:
-                    # Нашли значение строки, соответствующей базисной переменной - столбцу в таблице
-                    used_rows.append(i)
-                    basis_row = i
-                    break
+                if basis_column >= len(copy_simplex_table[0]):
+                    continue
 
-            if basis_row == -1:
-                print(f"Не удалось свести задачу к базису: {basis}")
-                return []
+                for i in range(len(copy_simplex_table) - 1):
+                    if i not in used_rows and copy_simplex_table[i][basis_column] != 0:
+                        # Нашли значение строки, соответствующей базисной переменной - столбцу в таблице
+                        used_rows.append(i)
+                        basis_row = i
+                        break
 
-            # Получаем значение опорного элемента
-            supporting_element = copy_simplex_table[basis_row][basis_column]
+                if basis_row == -1:
+                    print(f"Не удалось свести задачу к базису: {permutation_basis}")
+                    continue
 
-            # Делим все элементы в опорной строке на значение опорного элемента
-            for j in range(len(copy_simplex_table[0])):
-                copy_simplex_table[basis_row][j] = copy_simplex_table[basis_row][j] / supporting_element
+                # Получаем значение опорного элемента
+                supporting_element = copy_simplex_table[basis_row][basis_column]
 
-            # Вычитаем опорную строку из всех предыдущих строк
-            for prev_row in range(0, basis_row):
-                supporting_element = copy_simplex_table[prev_row][basis_column] / copy_simplex_table[basis_row][
-                    basis_column]
-                for j in range(0, len(copy_simplex_table[0])):
-                    copy_simplex_table[prev_row][j] = copy_simplex_table[prev_row][j] - supporting_element * \
-                                                      copy_simplex_table[basis_row][
-                                                          j]
+                # Делим все элементы в опорной строке на значение опорного элемента
+                for j in range(len(copy_simplex_table[0])):
+                    copy_simplex_table[basis_row][j] = copy_simplex_table[basis_row][j] / supporting_element
 
-            # Вычитаем опорную строку из всех последующих строк
-            for next_row in range(basis_row + 1, len(copy_simplex_table)):
-                supporting_element = copy_simplex_table[next_row][basis_column] / copy_simplex_table[basis_row][
-                    basis_column]
-                for j in range(0, len(copy_simplex_table[0])):
-                    copy_simplex_table[next_row][j] = copy_simplex_table[next_row][j] - supporting_element * \
-                                                      copy_simplex_table[basis_row][
-                                                          j]
+                # Вычитаем опорную строку из всех предыдущих строк
+                for prev_row in range(0, basis_row):
+                    supporting_element = copy_simplex_table[prev_row][basis_column] / copy_simplex_table[basis_row][
+                        basis_column]
+                    for j in range(0, len(copy_simplex_table[0])):
+                        copy_simplex_table[prev_row][j] = copy_simplex_table[prev_row][j] - supporting_element * \
+                                                          copy_simplex_table[basis_row][
+                                                              j]
 
-        return copy_simplex_table
+                # Вычитаем опорную строку из всех последующих строк
+                for next_row in range(basis_row + 1, len(copy_simplex_table)):
+                    supporting_element = copy_simplex_table[next_row][basis_column] / copy_simplex_table[basis_row][
+                        basis_column]
+                    for j in range(0, len(copy_simplex_table[0])):
+                        copy_simplex_table[next_row][j] = copy_simplex_table[next_row][j] - supporting_element * \
+                                                          copy_simplex_table[basis_row][
+                                                              j]
+
+            tmp_basis = permutation_basis
+            is_ok_operation = True
+            break
+
+        # Проверка, что базис соответствует действительному
+        real_basis = SimplexMethodSolver.get_basis_simplex_table_in_the_right_order(copy_simplex_table, tmp_basis)
+
+        if len(real_basis) != len(tmp_basis):
+            print("Базис не соответствует действительному")
+            return []
+
+        if is_ok_operation:
+            print("Получилось перейти к базису", tmp_basis)
+            return copy_simplex_table
+
+        return []
 
     @staticmethod
     def get_basis_simplex_table_in_the_right_order(simplex_table, current_basis):
@@ -139,8 +161,12 @@ class SimplexMethodSolver(QObject):
         :param simplex_table: симплекс-таблица
         :param current_basis: текущий базис
         """
+
         basis = []
         for i in range(0, len(simplex_table) - 1):
+            if len(basis) == len(current_basis):
+                break
+
             for j in range(0, len(simplex_table[i]) - 1):
                 if simplex_table[i][j] == 1:
                     is_only_zero_column = True
@@ -155,6 +181,7 @@ class SimplexMethodSolver(QObject):
 
                     if is_only_zero_column and j in current_basis:
                         basis.append(j)
+
         return basis
 
     @staticmethod
@@ -167,6 +194,8 @@ class SimplexMethodSolver(QObject):
             basis = [int(x) - 1 for x in input("Введите базис: ").split()]
             copy_simplex_table = copy.deepcopy(simplex_table)
             copy_simplex_table = SimplexMethodSolver.go_to_base(basis, copy_simplex_table)
+            real_basis = SimplexMethodSolver.get_basis_simplex_table_in_the_right_order(copy_simplex_table, basis)
+            print("Перешли к базису", real_basis)
 
             if copy_simplex_table == []:
                 return
@@ -186,10 +215,29 @@ class SimplexMethodSolver(QObject):
         # Проверяем наличие отрицательных свободных коэффициентов в симплекс-таблице
         for i in range(0, len(simplex_table) - 1):
             if simplex_table[i][-1] < 0:
-                report = "В ходе решения получился отрицательный свободный член. Возможно, подобран неверный базис"
+                report = "В ходе решения получился отрицательный свободный член. Возможно, подобран неверный базис."
                 self.report_received.emit(report)
-                print(report)
-                return []
+
+                report = "Попробуем заменить переменную, при которой отрицательный свободный член на другую"
+                self.report_received.emit(report)
+
+                for j in range(0, len(simplex_table[i]) - 1):
+                    if simplex_table[i][j] != 0:
+                        new_basis = copy.deepcopy(basis)
+                        new_basis[i] = j
+                        new_simplex_table = self.go_to_base(new_basis, simplex_table)
+
+                        if new_simplex_table != [] and new_simplex_table[i][-1] > 0:
+                            simplex_table = copy.deepcopy(new_simplex_table)
+                            basis = copy.deepcopy(new_basis)
+                            basis = SimplexMethodSolver.get_basis_simplex_table_in_the_right_order(simplex_table, basis)
+                            self.simplex_table_to_a_new_step_received.emit(simplex_table, basis)
+                            break
+
+                if simplex_table[i][-1] < 0:
+                    report = "В таблице остался свободный отрицательный член. Функция неограничена"
+                    self.report_received.emit(report)
+                    return []
 
         # Проверяем наличие отрицательных коэффициентов в функции
         pos_negative_variables = []
@@ -201,7 +249,7 @@ class SimplexMethodSolver(QObject):
         # Отрицательных коэффициентов в функции нет => задача завершена
         if not pos_negative_variables:
             # симплекс метод закончен
-            return [True]
+            return [True, basis, simplex_table]
 
         # Отрицательные коэффициенты в функции есть => для всех столбцов-переменных подбираем переменную,
         # вместо которой она войдет в базис
@@ -261,33 +309,50 @@ class SimplexMethodSolver(QObject):
 
         # Сортируем массив (индекс переменной которая войдет в базис, индекс переменной которая выйдет из базиса,
         # значение коэффициента) по значению отрицательного коэффициента
-        negative_columns_with_in_basis = sorted(negative_index_column_with_in_basis, key=lambda x: x[2])
+        negative_columns_with_in_basis = sorted(negative_index_column_with_in_basis, key=lambda n: n[2])
 
-        # В качестве столбца-переменной, которая войдет в базис, выбираем тот, у которого коэффициент наименьший
-        in_basis = negative_columns_with_in_basis[0][0]
-        out_basis = negative_columns_with_in_basis[0][1]
+        # Попробуем для каждой найденной переменной переход в базис
 
-        self.basis_found_in_move_simplex_method.emit(out_basis, in_basis)
+        for x in range(len(negative_columns_with_in_basis)):
+            tmp_basis = copy.deepcopy(basis)
+            tmp_table = copy.deepcopy(simplex_table)
 
-        # Переходим к новому базису
-        basis[out_basis] = in_basis
-        copy_simplex_table = SimplexMethodSolver.go_to_base(basis, simplex_table)
+            # В качестве столбца-переменной, которая войдет в базис, выбираем тот, у которого коэффициент наименьший
+            in_basis = negative_columns_with_in_basis[x][0]
+            out_basis = negative_columns_with_in_basis[x][1]
 
-        # Не удалось осуществить переход к новому базису => ход завершен
-        if copy_simplex_table == []:
-            return []
+            # Переходим к новому базису
+            tmp_basis[out_basis] = in_basis
 
-        # В процессе перехода к новому базису, порядок может не соответствоть ожидаемому,
-        # поэтому меняем значение базиса (в правильном порядке, соответсвующем таблице)
-        real_basis = SimplexMethodSolver.get_basis_simplex_table_in_the_right_order(copy_simplex_table, basis)
-        basis = real_basis
+            print("Попытка перейти к базису", tmp_basis)
+            print(negative_index_column_with_in_basis[x])
 
-        # Ход завершен => возвращаем то, что задача еще не завершена, базис и симплекс-таблицу
-        return [False, basis, copy_simplex_table]
+            copy_simplex_table = SimplexMethodSolver.go_to_base(tmp_basis, tmp_table)
 
-    def run_the_simplex_method_cycle(self, basis, simplex_table):
+            # Не удалось осуществить переход к новому базису => ход завершен
+            if copy_simplex_table == []:
+                continue
+
+            self.basis_found_in_move_simplex_method.emit(out_basis, in_basis)
+            print("Перешли к базиcy", tmp_basis)
+
+            # В процессе перехода к новому базису, порядок может не соответствоть ожидаемому,
+            # поэтому меняем значение базиса (в правильном порядке, соответсвующем таблице)
+            real_basis = SimplexMethodSolver.get_basis_simplex_table_in_the_right_order(copy_simplex_table, tmp_basis)
+            basis = real_basis
+
+            # Ход завершен => возвращаем то, что задача еще не завершена, базис и симплекс-таблицу
+            return [False, basis, copy_simplex_table]
+
+        return []
+
+    def run_the_simplex_method_cycle(self, basis, simplex_table, basis_that_used=None):
+        if basis_that_used is None:
+            basis_that_used = []
         basis_optimal_selected = False
-        used_basis = []
+        used_basis = copy.deepcopy(basis_that_used)
+
+        print("Исходный базис", basis)
 
         for i in range(1, MAXIMUM_NUMBER_OF_ITERATION):
             print("Шаг симплекс метода", i)
@@ -296,16 +361,21 @@ class SimplexMethodSolver(QObject):
             if result_move == []:
                 return []
 
-            if result_move[0]:
-                print(f"Подобран оптимальный базис: {basis}")
-                print(*basis)
-                basis_optimal_selected = True
-                break
-
             basis = result_move[1]
             copy_basis = copy.deepcopy(basis)
             used_basis.append(copy_basis)
             simplex_table = result_move[2]
+
+            print("Текущий базис", basis)
+
+            if result_move[0]:
+                print(f"Подобран оптимальный базис: {basis}")
+                basis_optimal_selected = True
+                break
+
+            if not isinstance(simplex_table, list):
+                return []
+
             SimplexMethodSolver.print_simplex_table(simplex_table)
             self.simplex_table_to_a_new_step_received.emit(simplex_table, basis)
 
@@ -361,9 +431,11 @@ class SimplexMethodSolver(QObject):
             print(report)
             return
 
+        basis = self.get_basis_simplex_table_in_the_right_order(simplex_table, basis)
+
         self.simplex_table_to_a_new_step_received.emit(simplex_table, basis)
 
-        result_simplex_cycle = self.run_the_simplex_method_cycle(basis, simplex_table)
+        result_simplex_cycle = self.run_the_simplex_method_cycle(basis, simplex_table, [copy.deepcopy(basis)])
         if not result_simplex_cycle:
             report = "Функция неограничена"
             self.report_received.emit(report)
@@ -520,10 +592,13 @@ class SimplexMethodSolver(QObject):
                             print(report)
                             continue
 
-                        supporting_simplex_table = tmp_table
-                        self.simplex_table_to_a_new_step_received.emit(supporting_simplex_table, tmp_basis)
+                        real_tmp_basis = self.get_basis_simplex_table_in_the_right_order(tmp_table, tmp_basis)
 
-                        result_simplex_cycle = self.run_the_simplex_method_cycle(tmp_basis, supporting_simplex_table)
+                        supporting_simplex_table = tmp_table
+                        self.simplex_table_to_a_new_step_received.emit(supporting_simplex_table, real_tmp_basis)
+
+                        result_simplex_cycle = self.run_the_simplex_method_cycle(real_tmp_basis,
+                                                                                 supporting_simplex_table)
 
                         if result_simplex_cycle != []:
                             basis = result_simplex_cycle[0]
@@ -537,6 +612,8 @@ class SimplexMethodSolver(QObject):
                     self.report_received.emit(report)
                     print(report)
                     return []
+
+        print(supporting_simplex_table[-1][-1])
 
         # Проверяем значение функции, получившееся в результате метода искуственного базиса
         if supporting_simplex_table[-1][-1] < 0:
