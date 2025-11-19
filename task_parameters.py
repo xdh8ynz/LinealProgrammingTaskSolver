@@ -8,7 +8,7 @@ class TaskParameters(QWidget):
     Виджет, предоставляющий выбор параметров решения задачи
     """
     height_medium_space = 25
-    height_large_space = 30
+    height_large_space = 35
     height_small_space = 10
     length_line = 2
     width_line = 50
@@ -28,7 +28,11 @@ class TaskParameters(QWidget):
         main_layout.addSpacing(self.height_medium_space)
 
         font_task_title = QFont()
+        font_task_title.setPixelSize(22)
         font_task_title.setBold(True)
+
+        font_parameters = QFont()
+        font_parameters.setPixelSize(18)
 
         title = QLabel("Параметры")
         title.setAlignment(Qt.AlignmentFlag.AlignHCenter)
@@ -41,8 +45,10 @@ class TaskParameters(QWidget):
         layout_count_variable = QHBoxLayout()
         main_layout.addLayout(layout_count_variable)
         label_count_variable = QLabel("Количество переменных: ")
+        label_count_variable.setFont(font_parameters)
         layout_count_variable.addWidget(label_count_variable)
         self.input_line_count_variable = QLineEdit("3")
+        self.input_line_count_variable.setFont(font_parameters)
         self.input_line_count_variable.setMaxLength(self.length_line)
         self.input_line_count_variable.setValidator(validator_dimension)
         self.input_line_count_variable.textChanged.connect(lambda number: self.on_count_variables_change(number))
@@ -50,13 +56,15 @@ class TaskParameters(QWidget):
         layout_count_variable.addWidget(self.input_line_count_variable)
         layout_count_variable.addStretch()
 
-        main_layout.addSpacing(self.height_small_space)
+        main_layout.addSpacing(self.height_medium_space)
 
         layout_count_limits = QHBoxLayout()
         main_layout.addLayout(layout_count_limits)
         label_count_limits = QLabel("Количество ограничений: ")
+        label_count_limits.setFont(font_parameters)
         layout_count_limits.addWidget(label_count_limits)
         self.input_line_count_limits = QLineEdit("3")
+        self.input_line_count_limits.setFont(font_parameters)
         self.input_line_count_limits.setMaxLength(self.length_line)
         self.input_line_count_limits.setValidator(validator_dimension)
         self.input_line_count_limits.textChanged.connect(lambda number: self.on_count_limits_change(number))
@@ -64,35 +72,46 @@ class TaskParameters(QWidget):
         layout_count_limits.addWidget(self.input_line_count_limits)
         layout_count_limits.addStretch()
 
-        main_layout.addSpacing(self.height_small_space)
+        main_layout.addSpacing(self.height_medium_space)
 
         method_solve_layout = QVBoxLayout()
         label_choose_method = QLabel("Метод решения")
+        label_choose_method.setFont(font_parameters)
         method_solve_layout.addWidget(label_choose_method)
+        method_solve_layout.addSpacing(self.height_small_space)
         self.method_solve_box = QComboBox()
+        self.method_solve_box.setFont(font_parameters)
         self.method_solve_box.addItems(["Метод искусственного базиса", "Базовый симплекс метод"])
         self.method_solve_box.setFixedWidth(self.width_combo_box)
         method_solve_layout.addWidget(self.method_solve_box)
         main_layout.addLayout(method_solve_layout)
 
-        main_layout.addSpacing(self.height_small_space)
+        main_layout.addSpacing(self.height_medium_space)
 
         problem_optimization_layout = QVBoxLayout()
         label_problem_optimization = QLabel("Задача оптимизации")
+        label_problem_optimization.setFont(font_parameters)
         problem_optimization_layout.addWidget(label_problem_optimization)
+        problem_optimization_layout.addSpacing(self.height_small_space)
         self.problem_optimization_box = QComboBox()
         self.problem_optimization_box.addItems(["Минимизировать", "Максимизировать"])
+        self.problem_optimization_box.setFont(font_parameters)
         self.problem_optimization_box.setFixedWidth(self.width_combo_box)
         problem_optimization_layout.addWidget(self.problem_optimization_box)
         main_layout.addLayout(problem_optimization_layout)
         problem_optimization_layout.addStretch()
 
+        main_layout.addSpacing(self.height_medium_space)
+
         type_solve_layout = QVBoxLayout()
         main_layout.addLayout(type_solve_layout)
         label_solve = QLabel("Варианты решения")
+        label_solve.setFont(font_parameters)
         type_solve_layout.addWidget(label_solve)
+        type_solve_layout.addSpacing(self.height_small_space)
         self.type_solve_box = QComboBox()
         self.type_solve_box.addItems(["Автоматическое", "Пошаговое"])
+        self.type_solve_box.setFont(font_parameters)
         self.type_solve_box.setFixedWidth(self.width_combo_box)
         type_solve_layout.addWidget(self.type_solve_box)
         type_solve_layout.addStretch()

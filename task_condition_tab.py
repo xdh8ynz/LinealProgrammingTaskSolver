@@ -1,6 +1,6 @@
 from PySide6.QtCore import Signal
-from PySide6.QtGui import Qt
-from PySide6.QtWidgets import QWidget, QHBoxLayout, QVBoxLayout, QPushButton, QFileDialog, QSpacerItem
+from PySide6.QtGui import Qt, QIcon, QFont, QImage, QPixmap
+from PySide6.QtWidgets import QWidget, QHBoxLayout, QVBoxLayout, QPushButton, QFileDialog, QSpacerItem, QLabel
 
 from condition_widget import ConditionWidget
 from method import Method
@@ -19,7 +19,7 @@ class TaskConditionTab(QWidget):
     margin_small = 10
     margin_large = 30
     height_space = 60
-    button_width = 200
+    button_width = 250
     space_between_buttons = 50
     signal_to_solve_artificial_base_method = Signal(list, list, Method)
     signal_to_solve_simplex_base_method = Signal(list, list, Method)
@@ -37,38 +37,55 @@ class TaskConditionTab(QWidget):
         main_layout.setContentsMargins(self.margin_large, self.margin_large, self.margin_large, self.margin_large)
         self.setLayout(main_layout)
 
-        task_layout = QVBoxLayout()
+
+        condition_layout = QHBoxLayout()
         self.task_parameters = TaskParameters()
         self.task_parameters.count_variables_changed.connect(
             lambda count_variables: self.condition_widget.change_count_variables_in_tables(count_variables))
         self.task_parameters.count_limits_changed.connect(
             lambda count_limits: self.condition_widget.change_count_limits(count_limits))
-        task_layout.addWidget(self.task_parameters, 0, Qt.AlignmentFlag.AlignRight)
-        main_layout.addLayout(task_layout)
+        condition_layout.addWidget(self.task_parameters)
+        label_image = QLabel()
+        image = QPixmap("background.png")
+        label_image.setPixmap(image.scaled(550, 430, Qt.KeepAspectRatioByExpanding))
+        condition_layout.addSpacing(100)
+        condition_layout.addWidget(label_image)
+        main_layout.addLayout(condition_layout)
 
         main_layout.addSpacing(self.height_space)
 
         self.condition_widget = ConditionWidget()
         main_layout.addWidget(self.condition_widget)
 
+        main_layout.addSpacing(self.height_space)
+
+        font_button = QFont()
+        font_button.setPixelSize(18)
+
         line_buttons_layout = QHBoxLayout()
         main_layout.addLayout(line_buttons_layout)
         line_buttons_layout.addSpacing(self.space_between_buttons)
         button_read_in_file = QPushButton("Считать из файла")
+        button_read_in_file.setFont(font_button)
+        button_read_in_file.setIcon(QIcon.fromTheme(QIcon.ThemeIcon.NThemeIcons.FolderOpen))
         button_read_in_file.setFixedWidth(self.button_width)
         line_buttons_layout.addWidget(button_read_in_file)
         button_clear = QPushButton("Очистить")
+        button_clear.setFont(font_button)
         button_clear.setFixedWidth(self.button_width)
+        button_clear.setIcon(QIcon.fromTheme(QIcon.ThemeIcon.NThemeIcons.ViewRefresh))
         line_buttons_layout.addWidget(button_clear)
         button_solve = QPushButton("Решить")
+        button_solve.setFont(font_button)
         button_solve.setFixedWidth(self.button_width)
+        button_solve.setIcon(QIcon.fromTheme(QIcon.ThemeIcon.NThemeIcons.GoNext))
         line_buttons_layout.addWidget(button_solve)
 
         button_solve.clicked.connect(self.solve)
         button_clear.clicked.connect(self.clear)
         button_read_in_file.clicked.connect(self.read_conditions)
 
-        main_layout.addSpacerItem(QSpacerItem(self.margin_medium, self.margin_medium))
+        main_layout.addSpacerItem(QSpacerItem(self.margin_small, self.margin_small))
 
     def read_conditions(self):
         """

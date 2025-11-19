@@ -25,7 +25,11 @@ class ConditionWidget(QWidget):
         self.setLayout(main_layout)
 
         font_task_title = QFont()
+        font_task_title.setPixelSize(22)
         font_task_title.setBold(True)
+
+        font_table = QFont()
+        font_table.setPixelSize(18)
 
         layout_function = QVBoxLayout()
         main_layout.addLayout(layout_function)
@@ -36,6 +40,7 @@ class ConditionWidget(QWidget):
         function_view = QTableView()
         function_view.setContentsMargins(0, 0, 0, 0)
         function_view.setFixedHeight(self.function_view_height)
+        function_view.setFont(font_table)
         layout_function.addWidget(function_view)
         function_view.setFrameShape(QFrame.Shape.NoFrame)
         self.function_model = FunctionModel()
@@ -57,9 +62,8 @@ class ConditionWidget(QWidget):
         limits_view.setContentsMargins(0, 0, 0, 0)
         self.limits_model = LimitsModel()
         limits_view.setModel(self.limits_model)
+        limits_view.setFont(font_table)
         layout_limits.setContentsMargins(0, 0, 0, 0)
-
-        main_layout.addStretch()
 
     def clear_models(self):
         """

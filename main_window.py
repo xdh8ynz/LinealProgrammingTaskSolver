@@ -39,6 +39,7 @@ class MainWindow(QMainWindow):
         self.simplex_method_solver = SimplexMethodSolver()
 
         self.problem_condition_tab = TaskConditionTab()
+
         problem_condition_layout = QVBoxLayout()
         self.problem_condition_tab.setLayout(problem_condition_layout)
         self.tabs.addTab(self.problem_condition_tab, "Условия задания")
