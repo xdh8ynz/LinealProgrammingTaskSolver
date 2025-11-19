@@ -13,7 +13,7 @@ class TaskConditionTab(QWidget):
     Виджет ввода условия задачи, выбора параметров решения
     """
 
-    height = 1200
+    height = 1500
     width = 800
     margin_medium = 20
     margin_small = 10
@@ -23,6 +23,8 @@ class TaskConditionTab(QWidget):
     space_between_buttons = 50
     signal_to_solve_artificial_base_method = Signal(list, list, Method)
     signal_to_solve_simplex_base_method = Signal(list, list, Method)
+    signal_to_solve_artificial_method_step_by_step = Signal(list, list, Method)
+    signal_to_base_simplex_method_step_by_step = Signal(list, list, Method)
 
     def __init__(self):
         """
@@ -114,10 +116,17 @@ class TaskConditionTab(QWidget):
             method = Method.MAXIMIZE
 
         type_task = self.task_parameters.method_solve_box.currentIndex()
+        method_task = self.task_parameters.type_solve_box.currentIndex()
 
-        if type_task == 0:
+        if type_task == 0 and method_task == 0:
             self.signal_to_solve_artificial_base_method.emit(self.condition_widget.get_function(),
                                                              self.condition_widget.get_limits(), method)
-        else:
+        elif type_task == 1 and method_task == 0:
             self.signal_to_solve_simplex_base_method.emit(self.condition_widget.get_function(),
                                                           self.condition_widget.get_limits(), method)
+        elif type_task == 0 and method_task == 1:
+            self.signal_to_solve_artificial_method_step_by_step.emit(self.condition_widget.get_function(),
+                                                                     self.condition_widget.get_limits(), method)
+        else:
+            self.signal_to_base_simplex_method_step_by_step.emit(self.condition_widget.get_function(),
+                                                                 self.condition_widget.get_limits(), method)

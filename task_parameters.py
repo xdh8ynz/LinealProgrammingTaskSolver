@@ -87,6 +87,16 @@ class TaskParameters(QWidget):
         main_layout.addLayout(problem_optimization_layout)
         problem_optimization_layout.addStretch()
 
+        type_solve_layout = QVBoxLayout()
+        main_layout.addLayout(type_solve_layout)
+        label_solve = QLabel("Варианты решения")
+        type_solve_layout.addWidget(label_solve)
+        self.type_solve_box = QComboBox()
+        self.type_solve_box.addItems(["Автоматическое", "Пошаговое"])
+        self.type_solve_box.setFixedWidth(self.width_combo_box)
+        type_solve_layout.addWidget(self.type_solve_box)
+        type_solve_layout.addStretch()
+
         main_layout.addStretch()
 
     def on_count_variables_change(self, count_variables):
