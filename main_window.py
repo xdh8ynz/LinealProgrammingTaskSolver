@@ -1,7 +1,11 @@
 import copy
 
-from PySide6.QtWidgets import QVBoxLayout, QScrollArea, QTabWidget, QMainWindow
+from PySide6.QtGui import QIcon, QFont
+from PySide6.QtWidgets import QVBoxLayout, QScrollArea, QTabWidget, QMainWindow, QHBoxLayout, QPushButton, QWidget, \
+    QStyle
+from PySide6.QtCore import Signal
 
+from exit_dialog import ExitDialog
 from input_base_dialog import InputBaseDialog
 from method import Method
 from simplex_method_backend import SimplexMethodSolver
@@ -16,6 +20,10 @@ class MainWindow(QMainWindow):
     """
     height = 1300
     width = 800
+    simplex_space = 100
+    button_space = 50
+    button_width = 300
+    signal_to_close_app = Signal()
 
     def __init__(self):
         """
@@ -39,6 +47,7 @@ class MainWindow(QMainWindow):
         self.simplex_method_solver = SimplexMethodSolver()
 
         self.problem_condition_tab = TaskConditionTab()
+        self.problem_condition_tab.signal_to_show_exit_dialog.connect(self.show_exit_dialog)
 
         problem_condition_layout = QVBoxLayout()
         self.problem_condition_tab.setLayout(problem_condition_layout)
@@ -60,18 +69,58 @@ class MainWindow(QMainWindow):
         self.simplex_method_solver.report_received.connect(self.on_report_received)
         self.simplex_method_solver.start_table_received.connect(self.on_start_simplex_table_received)
 
+        self.simplex_layout = QVBoxLayout()
         self.simplex_tab = SimplexTab()
+        buttons_layout = QHBoxLayout()
+        font_button = QFont()
+        font_button.setPixelSize(18)
+        self.button_next = QPushButton("Вперёд")
+        self.button_next.setFixedWidth(self.button_width)
+        self.button_next.setFont(font_button)
+        self.button_next.clicked.connect(self.simplex_tab.on_button_next_clicked)
+        self.button_next.setIcon(QIcon(self.style().standardIcon(QStyle.StandardPixmap.SP_ArrowRight)))
+        buttons_layout.addWidget(self.button_next)
+        buttons_layout.addSpacing(self.button_space)
+        self.button_previous = QPushButton("Назад")
+        self.button_previous.setFont(font_button)
+        self.button_previous.setFixedWidth(self.button_width)
+        self.button_previous.clicked.connect(lambda _: self.simplex_tab.signal_to_move_prev_basis.emit())
+        self.button_previous.setIcon(QIcon(self.style().standardIcon(QStyle.StandardPixmap.SP_ArrowLeft)))
+        buttons_layout.addWidget(self.button_previous)
+        self.simplex_layout.addWidget(self.simplex_tab)
+        self.simplex_layout.addSpacing(self.simplex_space)
+        self.simplex_layout.addLayout(buttons_layout)
+        self.simplex_layout.addSpacing(self.simplex_space // 2)
+        self.simplex_widget = QWidget()
+        self.simplex_widget.setLayout(self.simplex_layout)
+
         self.simplex_tab.signal_to_move_next_basis.connect(lambda positions: self.move_to_next_basis(positions))
         self.simplex_tab.signal_to_move_prev_basis.connect(self.move_to_prev_basis)
+        self.simplex_tab.signal_to_change_enabled_next_button.connect(
+            lambda is_enabled: self.button_next.setEnabled(is_enabled))
         self.scroll_area_simplex_tables = QScrollArea()
         self.scroll_area_simplex_tables.setWidgetResizable(True)
-        self.scroll_area_simplex_tables.setWidget(self.simplex_tab)
-        simplex_tab_layout = QVBoxLayout()
-        self.scroll_area_simplex_tables.setLayout(simplex_tab_layout)
+        self.scroll_area_simplex_tables.setWidget(self.simplex_widget)
         self.tabs.addTab(self.scroll_area_simplex_tables, "Симплекс метод")
+        self.tabs.setTabEnabled(1, False)
 
         self.input_basis_dialog = InputBaseDialog()
         self.input_basis_dialog.basis_is_selected.connect(self.on_basis_selected)
+
+        self.exit_dialog = ExitDialog()
+        self.exit_dialog.signal_to_close_app.connect(lambda: self.signal_to_close_app.emit())
+
+    def show_exit_dialog(self):
+        self.exit_dialog.show()
+
+    def add_buttons(self):
+        self.button_next.setVisible(True)
+        self.button_next.setEnabled(True)
+        self.button_previous.setVisible(True)
+
+    def remove_buttons(self):
+        self.button_next.setVisible(False)
+        self.button_previous.setVisible(False)
 
     def on_start_simplex_table_received(self, simplex_table):
         self.__start_simplex_table = simplex_table
@@ -141,8 +190,9 @@ class MainWindow(QMainWindow):
         self.__all_simplex_tables = []
         self.__start_simplex_table = []
         self.simplex_tab.delete_all_widgets()
+        self.remove_buttons()
+        self.tabs.setTabEnabled(1, True)
         self.tabs.setCurrentIndex(1)
-        self.simplex_tab.remove_buttons()
         self.simplex_method_solver.solve_artificial_basis_method(copy.deepcopy(function), copy.deepcopy(limits), method)
 
     def on_signal_to_solve_artificial_method_step_by_step(self, function, limits, method):
@@ -155,15 +205,16 @@ class MainWindow(QMainWindow):
         self.__start_simplex_table = []
         self.__all_simplex_tables = []
         self.simplex_tab.delete_all_widgets()
-        self.simplex_tab.add_buttons()
+        self.add_buttons()
         self.simplex_method_solver.solve_artificial_basis_method_step_by_step(function, limits, method)
+        self.tabs.setTabEnabled(1, True)
         self.tabs.setCurrentIndex(1)
 
     def on_signal_to_solve_simplex_method_step_by_step(self, function, limits, method):
         self.__is_automatic_solve = False
         self.__is_base_simplex_method = True
         self.simplex_tab.delete_all_widgets()
-        self.simplex_tab.add_buttons()
+        self.add_buttons()
 
         self.__function = function
         self.__limits = limits
@@ -191,6 +242,7 @@ class MainWindow(QMainWindow):
         self.__is_automatic_solve = True
         self.__is_base_simplex_method = True
         self.simplex_tab.delete_all_widgets()
+        self.tabs.setTabEnabled(1, True)
 
         self.__function = function
         self.__limits = limits
@@ -222,19 +274,19 @@ class MainWindow(QMainWindow):
         :param basis: базис
         """
         self.simplex_tab.delete_all_widgets()
+        self.tabs.setTabEnabled(1, True)
 
         if self.__is_automatic_solve:
-            self.simplex_tab.remove_buttons()
+            self.remove_buttons()
             self.tabs.setCurrentIndex(1)
             self.__used_basis = [basis]
             self.simplex_method_solver.solve_base_simplex_method(self.__function, self.__limits, basis, self.__method)
         else:
-            self.simplex_tab.add_buttons()
+            self.add_buttons()
             self.tabs.setCurrentIndex(1)
             self.__used_basis = [basis]
             self.simplex_method_solver.solve_simplex_method_step_by_step(self.__function, self.__limits, self.__method,
                                                                          basis, self.__used_basis)
-
 
     def add_new_simplex_table(self, simplex_table, basis):
         """

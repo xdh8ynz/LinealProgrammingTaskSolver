@@ -1,6 +1,7 @@
 from PySide6.QtCore import Signal
-from PySide6.QtGui import Qt, QIcon, QFont, QImage, QPixmap
-from PySide6.QtWidgets import QWidget, QHBoxLayout, QVBoxLayout, QPushButton, QFileDialog, QSpacerItem, QLabel
+from PySide6.QtGui import Qt, QIcon, QFont, QPixmap
+from PySide6.QtWidgets import QWidget, QHBoxLayout, QVBoxLayout, QPushButton, QFileDialog, QSpacerItem, QLabel, QStyle, \
+    QToolButton
 
 from condition_widget import ConditionWidget
 from method import Method
@@ -25,6 +26,7 @@ class TaskConditionTab(QWidget):
     signal_to_solve_simplex_base_method = Signal(list, list, Method)
     signal_to_solve_artificial_method_step_by_step = Signal(list, list, Method)
     signal_to_base_simplex_method_step_by_step = Signal(list, list, Method)
+    signal_to_show_exit_dialog = Signal()
 
     def __init__(self):
         """
@@ -38,6 +40,14 @@ class TaskConditionTab(QWidget):
         self.setLayout(main_layout)
 
 
+        button_exit = QToolButton()
+        button_exit.setIcon(QIcon(self.style().standardIcon(QStyle.StandardPixmap.SP_BrowserStop)))
+        button_exit.setToolTip("Выход")
+        main_layout.addWidget(button_exit, 0, Qt.AlignmentFlag.AlignRight)
+        main_layout.addSpacing(self.height_space // 3)
+        button_exit.clicked.connect(lambda _: self.signal_to_show_exit_dialog.emit())
+
+
         condition_layout = QHBoxLayout()
         self.task_parameters = TaskParameters()
         self.task_parameters.count_variables_changed.connect(
@@ -47,7 +57,7 @@ class TaskConditionTab(QWidget):
         condition_layout.addWidget(self.task_parameters)
         label_image = QLabel()
         image = QPixmap("background.png")
-        label_image.setPixmap(image.scaled(550, 430, Qt.KeepAspectRatioByExpanding))
+        label_image.setPixmap(image.scaled(550, 430, Qt.AspectRatioMode.KeepAspectRatioByExpanding))
         condition_layout.addSpacing(100)
         condition_layout.addWidget(label_image)
         main_layout.addLayout(condition_layout)

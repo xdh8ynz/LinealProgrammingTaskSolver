@@ -19,6 +19,11 @@ QHeaderView::section{
     color: #34b338;
 }
 
+QTableView{
+    margin-bottom: 5px;
+    margin-top: 5px;
+}
+
 QTableView::item::hover{
     background-color: #70ff75;
 }

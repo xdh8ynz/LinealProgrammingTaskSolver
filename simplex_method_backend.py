@@ -395,6 +395,13 @@ class SimplexMethodSolver(QObject):
         return []
 
     def implement_base_simplex_move_with_select_basis(self, new_basis, simplex_table, used_basis, method):
+        if len(new_basis) != len(set(new_basis)):
+            self.simplex_table_to_a_new_step_received.emit(simplex_table, new_basis)
+            report = "Передан некорректный базис. В базис должны входить уникальные переменные"
+            self.report_received.emit(report)
+            return [False, new_basis, simplex_table, used_basis]
+
+
         tmp_basis = copy.deepcopy(new_basis)
         tmp_table = copy.deepcopy(simplex_table)
 
@@ -436,6 +443,13 @@ class SimplexMethodSolver(QObject):
 
 
     def implement_artificial_simplex_move_with_select_basis(self, new_basis, simplex_table, used_basis, start_simplex_table):
+        if len(new_basis) != len(set(new_basis)):
+            self.simplex_table_to_a_new_step_received.emit(simplex_table, new_basis)
+            report = "Передан некорректный базис. В базис должны входить уникальные переменные"
+            self.report_received.emit(report)
+            return [False, new_basis, simplex_table, used_basis]
+
+
         tmp_basis = copy.deepcopy(new_basis)
         tmp_table = copy.deepcopy(simplex_table)
 
@@ -504,6 +518,13 @@ class SimplexMethodSolver(QObject):
         return basis
 
     def implement_simplex_move_with_select_basis(self, new_basis, simplex_table, used_basis, method):
+        if len(new_basis) != len(set(new_basis)):
+            self.simplex_table_to_a_new_step_received.emit(simplex_table, new_basis)
+            report = "Передан некорректный базис. В базис должны входить уникальные переменные"
+            self.report_received.emit(report)
+            return [False, new_basis, simplex_table, used_basis]
+
+
         tmp_basis = copy.deepcopy(new_basis)
         tmp_table = copy.deepcopy(simplex_table)
 
@@ -565,6 +586,7 @@ class SimplexMethodSolver(QObject):
         result_move = self.move_simplex_method(basis, simplex_table, used_basis)
 
         if result_move == []:
+            self.simplex_table_to_a_new_step_received.emit(simplex_table, basis)
             return []
 
         basis = result_move[1]
@@ -629,7 +651,6 @@ class SimplexMethodSolver(QObject):
         :param basis: базис
         :param method: метод (минимизировать / максимизировать)
         """
-
         # Задача максимизации -> приводим её к зададаче минимизации
         if method == Method.MAXIMIZE:
             for i in range(0, len(function)):
@@ -660,6 +681,12 @@ class SimplexMethodSolver(QObject):
         simplex_table = SimplexMethodSolver.create_simplex_table(function, limits, pos_zero_row)
         print("Исходная задача")
         SimplexMethodSolver.print_simplex_table(simplex_table)
+
+        if len(basis) != len(set(basis)):
+            self.simplex_table_to_a_new_step_received.emit(simplex_table, basis)
+            report = "Передан некорректный базис. В базис должны входить уникальные переменные"
+            self.report_received.emit(report)
+            return
 
         simplex_table = self.go_to_base(basis, simplex_table)
         if not simplex_table:
@@ -822,6 +849,12 @@ class SimplexMethodSolver(QObject):
         simplex_table = SimplexMethodSolver.create_simplex_table(function, limits, pos_zero_row)
         print("Исходная задача")
         SimplexMethodSolver.print_simplex_table(simplex_table)
+
+        if len(basis) != len(set(basis)):
+            self.simplex_table_to_a_new_step_received.emit(simplex_table, basis)
+            report = "Передан некорректный базис. В базис должны входить уникальные переменные"
+            self.report_received.emit(report)
+            return
 
         simplex_table = self.go_to_base(basis, simplex_table)
         if not simplex_table:

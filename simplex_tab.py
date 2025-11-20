@@ -15,6 +15,10 @@ class SimplexTab(QWidget):
     height_table = 200
     signal_to_move_prev_basis = Signal()
     signal_to_move_next_basis = Signal(list)
+    signal_to_change_enabled_next_button = Signal(bool)
+    large_space = 50
+    medium_space = 35
+    small_space = 20
 
     def __init__(self):
         """
@@ -28,18 +32,16 @@ class SimplexTab(QWidget):
         self.__select_column = -1
 
         self.main_layout = QVBoxLayout()
+        self.main_layout.setContentsMargins(10, 10, 10, 10)
+        self.main_layout.setSpacing(self.medium_space)
         title = QLabel("Симплекс метод")
+        title.setAlignment(Qt.AlignmentFlag.AlignHCenter)
+        font_title = QFont()
+        font_title.setPixelSize(22)
+        font_title.setBold(True)
+        title.setFont(font_title)
         self.main_layout.addWidget(title)
-
-        buttons_layout = QHBoxLayout()
-        self.button_next = QPushButton("Вперед")
-        self.button_next.clicked.connect(self.on_button_next_clicked)
-        buttons_layout.addWidget(self.button_next)
-        self.button_previous = QPushButton("Назад")
-        self.button_previous.clicked.connect(lambda _: self.signal_to_move_prev_basis.emit())
-        buttons_layout.addWidget(self.button_previous)
-        self.main_layout.addLayout(buttons_layout)
-
+        self.main_layout.addSpacing(self.large_space)
         self.setLayout(self.main_layout)
 
     def on_button_next_clicked(self):
@@ -113,7 +115,7 @@ class SimplexTab(QWidget):
 
         if isinstance(last_widget, QTableView):
             last_widget.deleteLater()
-            self.button_next.setEnabled(True)
+            self.signal_to_change_enabled_next_button.emit(True)
 
             last_widget = self.main_layout.itemAt(count_widget - 1).widget()
 
@@ -131,7 +133,7 @@ class SimplexTab(QWidget):
 
         if isinstance(last_widget, QTableView):
             last_widget.deleteLater()
-            self.button_next.setEnabled(True)
+            self.signal_to_change_enabled_next_button.emit(True)
 
             last_widget = self.main_layout.itemAt(self.main_layout.count() - 3).widget()
             if isinstance(last_widget, QTableView):
@@ -139,18 +141,6 @@ class SimplexTab(QWidget):
                 last_widget.clicked.connect(self.on_table_clicked)
 
         return True
-
-
-    def add_buttons(self):
-        self.button_next.setVisible(True)
-        self.button_next.setEnabled(True)
-        self.button_previous.setVisible(True)
-
-
-    def remove_buttons(self):
-        self.button_next.setVisible(False)
-        self.button_previous.setVisible(False)
-
 
     def delete_all_widgets(self):
         """
@@ -220,9 +210,10 @@ class SimplexTab(QWidget):
         answer.setAlignment(Qt.AlignmentFlag.AlignHCenter)
         font = QFont()
         font.setBold(True)
+        font.setPixelSize(20)
         answer.setFont(font)
         self.main_layout.addWidget(answer)
-        self.button_next.setEnabled(False)
+        self.signal_to_change_enabled_next_button.emit(False)
 
 
     def add_answer_on_simplex_method(self, point, function):
@@ -241,9 +232,10 @@ class SimplexTab(QWidget):
         answer_field.setAlignment(Qt.AlignmentFlag.AlignHCenter)
         font = QFont()
         font.setBold(True)
+        font.setPixelSize(20)
         answer_field.setFont(font)
         self.main_layout.addWidget(answer_field)
-        self.button_next.setEnabled(False)
+        self.signal_to_change_enabled_next_button.emit(False)
 
 
     def add_report(self, report):
@@ -256,6 +248,7 @@ class SimplexTab(QWidget):
         answer.setAlignment(Qt.AlignmentFlag.AlignHCenter)
         font = QFont()
         font.setBold(True)
+        font.setPixelSize(20)
         answer.setFont(font)
         self.main_layout.addWidget(answer)
-        self.button_next.setEnabled(False)
+        self.signal_to_change_enabled_next_button.emit(False)
