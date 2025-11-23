@@ -1,0 +1,29 @@
+from PySide6.QtCore import Qt
+from PySide6.QtGui import QFont
+from PySide6.QtWidgets import QWidget, QLabel, QVBoxLayout
+
+from supporting_functions import Helper
+
+
+class AboutApplicationTab(QWidget):
+    font_title = 22
+    data_width = 900
+
+    def __init__(self):
+        super().__init__()
+        self.main_layout = QVBoxLayout()
+        self.main_layout.setContentsMargins(10, 10, 10, 10)
+
+        title = QLabel("О приложении")
+        title.setAlignment(Qt.AlignmentFlag.AlignHCenter)
+        font = QFont()
+        font.setBold(True)
+        font.setPixelSize(self.font_title)
+        title.setFont(font)
+        self.main_layout.addWidget(title)
+
+        about_application_label = QLabel(Helper.get_about_application_data())
+        about_application_label.setContentsMargins(10, 10, 10, 10)
+        self.main_layout.addWidget(about_application_label)
+
+        self.setLayout(self.main_layout)

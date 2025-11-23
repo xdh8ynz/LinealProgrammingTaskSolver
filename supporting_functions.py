@@ -4,6 +4,7 @@ from fractions import Fraction
 from gauss_method import GaussMethod
 from method import Method
 
+
 class Helper:
     """
     Класс, содержащий вспомогательные функции
@@ -64,7 +65,6 @@ class Helper:
                 rang += 1
             else:
                 pos_zero_row.append(i)
-
 
         return [rang, pos_zero_row]
 
@@ -162,7 +162,7 @@ class Helper:
         коэффициентов функции, ограничений и метод (максимизировать, минимизировать)
         """
         file_data = []
-        with open(file_path) as file:
+        with open(file_path, 'r+', encoding='utf-8') as file:
             for line in file:
                 file_data.append(line.split())
 
@@ -172,26 +172,103 @@ class Helper:
 
         file_data = [x for x in file_data if x != []]
 
-        number_variables = int(file_data[0][0])
-        number_limits = int(file_data[0][1])
+        try:
+            number_variables = int(file_data[0][0])
+            number_limits = int(file_data[0][1])
 
-        line_function = file_data[1]
+            line_function = file_data[1]
 
-        if line_function[-1] == "min":
-            method = Method.MINIMIZE
-        elif line_function[-1] == "max":
-            method = Method.MAXIMIZE
-        else:
-            print(
-                f"Файл содержит некорректные данные: {line_function[-1]}. "
-                f"Функцию нужно либо минимизировать, либо максимизировать")
+            if line_function[-1] == "min":
+                method = Method.MINIMIZE
+            elif line_function[-1] == "max":
+                method = Method.MAXIMIZE
+            else:
+                print(
+                    f"Файл содержит некорректные данные: {line_function[-1]}. "
+                    f"Функцию нужно либо минимизировать, либо максимизировать")
+                return []
+
+            function = Helper.parse_coefficients(number_variables, line_function[2:-2])
+
+            limits = []
+            for i in range(number_limits):
+                limits.append(Helper.parse_coefficients(number_variables, file_data[2 + i]))
+        except ValueError:
+            print("Не удалось считать данные из файла")
             return []
 
-        function = Helper.parse_coefficients(number_variables, line_function[2:-2])
-
-        limits = []
-        for i in range(number_limits):
-            limits.append(Helper.parse_coefficients(number_variables, file_data[2 + i]))
-
         return [number_variables, number_limits, function, limits, method]
+
+    @staticmethod
+    def convert_coefficient_to_str(coefficient, position):
+        if coefficient == 0:
+            return ""
+        elif coefficient > 0 and position != 0:
+            return f"+ {str(abs(coefficient))}x{position + 1} "
+        elif coefficient > 0 and position == 0:
+            return f"{str(abs(coefficient))}x{position + 1} "
+        else:
+            return f"- {str(abs(coefficient))}x{position + 1} "
+
+    @staticmethod
+    def convert_free_coefficient_to_str(coefficient):
+        if coefficient > 0:
+            return f"+ {str(abs(coefficient))} "
+        elif coefficient < 0:
+            return f"- {str(abs(coefficient))} "
+        else:
+            return ""
+
+    @staticmethod
+    def convert_function_to_str(function, method):
+        result = "f = "
+        for i in range(len(function) - 1):
+            result += Helper.convert_coefficient_to_str(function[i], i)
+        result += Helper.convert_free_coefficient_to_str(function[-1])
+
+        if method == Method.MINIMIZE:
+            result += "-> min"
+        else:
+            result += "-> max"
+        return result
+
+    @staticmethod
+    def convert_limit_to_str(limit):
+        result = ""
+        for i in range(len(limit) - 1):
+            result += Helper.convert_coefficient_to_str(limit[i], i)
+        result += "= "
+        result += str(limit[-1])
+        return result
+
+    @staticmethod
+    def get_limits_to_str(limits):
+        result = ""
+        for i in range(len(limits)):
+            result += Helper.convert_limit_to_str(limits[i]) + "\n"
+        return result
+
+    @staticmethod
+    def get_size_task_to_str(count_variables, count_limits):
+        return f"{count_variables} {count_limits}"
+
+    @staticmethod
+    def write_task(file_path, function, limits, method):
+        with open(file_path, 'w+', encoding='utf-8') as file:
+            file.write(Helper.get_size_task_to_str(len(limits[0]) - 1, len(limits)) + "\n")
+            file.write(Helper.convert_function_to_str(function, method) + "\n")
+            file.write(Helper.get_limits_to_str(limits))
+
+    @staticmethod
+    def clear_file(file_path):
+        with open(file_path, 'r+', encoding='utf-8') as file:
+            file.truncate(0)
+
+    @staticmethod
+    def get_about_application_data():
+        data = ""
+        with open("about_application.html", 'r+', encoding='utf-8') as file:
+            for line in file:
+                data += line
+        return data
 

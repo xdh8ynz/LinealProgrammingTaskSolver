@@ -1,3 +1,5 @@
+from email.parser import HeaderParser
+
 from PySide6.QtCore import Signal
 from PySide6.QtGui import Qt, QIcon, QFont, QPixmap
 from PySide6.QtWidgets import QWidget, QHBoxLayout, QVBoxLayout, QPushButton, QFileDialog, QSpacerItem, QLabel, QStyle, \
@@ -39,14 +41,12 @@ class TaskConditionTab(QWidget):
         main_layout.setContentsMargins(self.margin_large, self.margin_large, self.margin_large, self.margin_large)
         self.setLayout(main_layout)
 
-
         button_exit = QToolButton()
         button_exit.setIcon(QIcon(self.style().standardIcon(QStyle.StandardPixmap.SP_BrowserStop)))
         button_exit.setToolTip("Выход")
         main_layout.addWidget(button_exit, 0, Qt.AlignmentFlag.AlignRight)
         main_layout.addSpacing(self.height_space // 3)
         button_exit.clicked.connect(lambda _: self.signal_to_show_exit_dialog.emit())
-
 
         condition_layout = QHBoxLayout()
         self.task_parameters = TaskParameters()
@@ -80,6 +80,11 @@ class TaskConditionTab(QWidget):
         button_read_in_file.setIcon(QIcon.fromTheme(QIcon.ThemeIcon.NThemeIcons.FolderOpen))
         button_read_in_file.setFixedWidth(self.button_width)
         line_buttons_layout.addWidget(button_read_in_file)
+        button_write_in_file = QPushButton("Записать в файл")
+        button_write_in_file.setFont(font_button)
+        button_write_in_file.setIcon(QIcon.fromTheme(QIcon.ThemeIcon.NThemeIcons.FolderVisiting))
+        button_write_in_file.setFixedWidth(self.button_width)
+        line_buttons_layout.addWidget(button_write_in_file)
         button_clear = QPushButton("Очистить")
         button_clear.setFont(font_button)
         button_clear.setFixedWidth(self.button_width)
@@ -94,8 +99,22 @@ class TaskConditionTab(QWidget):
         button_solve.clicked.connect(self.solve)
         button_clear.clicked.connect(self.clear)
         button_read_in_file.clicked.connect(self.read_conditions)
+        button_write_in_file.clicked.connect(self.write_conditions)
 
         main_layout.addSpacerItem(QSpacerItem(self.margin_small, self.margin_small))
+
+    def write_conditions(self):
+        function = self.condition_widget.get_function()
+        limits = self.condition_widget.get_limits()
+        method = Method.MINIMIZE if self.task_parameters.problem_optimization_box.currentIndex() == 0 else Method.MAXIMIZE
+
+        file_path, _ = QFileDialog.getOpenFileName(filter="(*.txt)")
+
+        if file_path == "":
+            return
+
+        Helper.clear_file(file_path)
+        Helper.write_task(file_path, function, limits, method)
 
     def read_conditions(self):
         """

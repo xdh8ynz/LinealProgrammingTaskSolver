@@ -5,6 +5,7 @@ from PySide6.QtWidgets import QVBoxLayout, QScrollArea, QTabWidget, QMainWindow,
     QStyle
 from PySide6.QtCore import Signal
 
+from AboutApplicationTab import AboutApplicationTab
 from exit_dialog import ExitDialog
 from input_base_dialog import InputBaseDialog
 from method import Method
@@ -103,6 +104,12 @@ class MainWindow(QMainWindow):
         self.scroll_area_simplex_tables.setWidget(self.simplex_widget)
         self.tabs.addTab(self.scroll_area_simplex_tables, "Симплекс метод")
         self.tabs.setTabEnabled(1, False)
+
+        self.about_application_tab = AboutApplicationTab()
+        self.scroll_area_about_page = QScrollArea()
+        self.scroll_area_about_page.setWidgetResizable(True)
+        self.scroll_area_about_page.setWidget(self.about_application_tab)
+        self.tabs.addTab(self.scroll_area_about_page, "О приложении")
 
         self.input_basis_dialog = InputBaseDialog()
         self.input_basis_dialog.basis_is_selected.connect(self.on_basis_selected)
