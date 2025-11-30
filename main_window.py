@@ -118,22 +118,39 @@ class MainWindow(QMainWindow):
         self.exit_dialog.signal_to_close_app.connect(lambda: self.signal_to_close_app.emit())
 
     def show_exit_dialog(self):
+        """
+        Открывает диалог завершения работ приложения
+        """
         self.exit_dialog.show()
 
     def add_buttons(self):
+        """
+        Делает видимыми кнопки для интерактивного взаимодействия на табе симплекс метода
+        """
         self.button_next.setVisible(True)
         self.button_next.setEnabled(True)
         self.button_previous.setVisible(True)
 
     def remove_buttons(self):
+        """
+        Делает невидимыми кнопки для интерактивного взаимодействия на табе смплекс метода
+        """
         self.button_next.setVisible(False)
         self.button_previous.setVisible(False)
 
     def on_start_simplex_table_received(self, simplex_table):
+        """
+        Обработчик события - получения новой симплекс таблицы на этапе решения
+        :param simplex_table: симплекс-таблица
+        """
         self.__start_simplex_table = simplex_table
         self.__all_simplex_tables.append(simplex_table)
 
     def move_to_next_basis(self, positions):
+        """
+        Реализует переход к следующему базису (изменение на новый индекс переменной в базисе по позиции)
+        :param positions: позиция в базисе переменной, на который будет подобрана новая переменная в базис
+        """
         if not positions:
             if self.__is_base_simplex_method:
                 result_move = self.simplex_method_solver.implement_simplex_move(self.__used_basis[-1],
@@ -164,6 +181,9 @@ class MainWindow(QMainWindow):
                                                                                                self.__start_simplex_table)
 
     def move_to_prev_basis(self):
+        """
+        Реализует переход к предыдущему базису
+        """
         if not self.simplex_tab.remove_last_table():
             return
 
@@ -203,6 +223,12 @@ class MainWindow(QMainWindow):
         self.simplex_method_solver.solve_artificial_basis_method(copy.deepcopy(function), copy.deepcopy(limits), method)
 
     def on_signal_to_solve_artificial_method_step_by_step(self, function, limits, method):
+        """
+        Обработчик события - запрос решения задачи методом искуственного базиса пошаговым способом
+        :param function: целевая функция
+        :param limits: список ограничений
+        :param method: метод (минимизировать, максимизировать)
+        """
         self.__is_automatic_solve = False
         self.__is_base_simplex_method = False
         self.__function = function
@@ -218,6 +244,12 @@ class MainWindow(QMainWindow):
         self.tabs.setCurrentIndex(1)
 
     def on_signal_to_solve_simplex_method_step_by_step(self, function, limits, method):
+        """
+        Обработчик события - запрос решения задачи методом искуственного базиса пошаговым способом
+        :param function: целевая функция
+        :param limits: список ограничений
+        :param method: метод (минимизировать, максимизировать)
+        """
         self.__is_automatic_solve = False
         self.__is_base_simplex_method = True
         self.simplex_tab.delete_all_widgets()

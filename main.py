@@ -2,6 +2,7 @@ from PySide6.QtWidgets import QApplication
 
 from main_window import MainWindow
 
+# TODO: добавить название файла, конвертировать в .exe
 if __name__ == "__main__":
     application = QApplication()
     main_window = MainWindow()

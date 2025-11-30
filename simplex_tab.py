@@ -2,7 +2,7 @@ import warnings
 
 from PySide6.QtCore import QItemSelectionModel, Qt, Signal
 from PySide6.QtGui import QFont
-from PySide6.QtWidgets import QTextEdit, QWidget, QVBoxLayout, QLabel, QTableView, QPushButton, QHBoxLayout
+from PySide6.QtWidgets import QTextEdit, QWidget, QVBoxLayout, QLabel, QTableView
 
 from simplex_table_model import SimplexTableModel
 
@@ -19,6 +19,8 @@ class SimplexTab(QWidget):
     large_space = 50
     medium_space = 35
     small_space = 20
+    margin_length = 10
+    font_size = 22
 
     def __init__(self):
         """
@@ -32,12 +34,13 @@ class SimplexTab(QWidget):
         self.__select_column = -1
 
         self.main_layout = QVBoxLayout()
-        self.main_layout.setContentsMargins(10, 10, 10, 10)
+        self.main_layout.setContentsMargins(self.margin_length, self.margin_length, self.margin_length,
+                                            self.margin_length)
         self.main_layout.setSpacing(self.medium_space)
         title = QLabel("Симплекс метод")
         title.setAlignment(Qt.AlignmentFlag.AlignHCenter)
         font_title = QFont()
-        font_title.setPixelSize(22)
+        font_title.setPixelSize(self.font_size)
         font_title.setBold(True)
         title.setFont(font_title)
         self.main_layout.addWidget(title)
@@ -45,6 +48,9 @@ class SimplexTab(QWidget):
         self.setLayout(self.main_layout)
 
     def on_button_next_clicked(self):
+        """
+        Реализует обработку события - нажата кнопка перехода к следующему шагу
+        """
         if self.__select_row == -1:
             self.signal_to_move_next_basis.emit([])
         else:
@@ -54,10 +60,14 @@ class SimplexTab(QWidget):
         self.__select_column = -1
 
     def on_table_clicked(self, index):
+        """
+        Реализует обработку события - нажатия на таблицу
+        :param index: индекс в таблице
+        """
         row = index.row()
         column = index.column()
 
-        if column >= self.__size_task or row  == self.__size_basis - 1:
+        if column >= self.__size_task or row == self.__size_basis - 1:
             return
 
         self.remove_highlight_by_index(self.main_layout.count() - 1)
@@ -65,10 +75,13 @@ class SimplexTab(QWidget):
         self.__select_row = row
         self.__select_column = column
 
-        print(row, column)
         self.highlight_cell(row, column)
 
     def get_count_table(self):
+        """
+        Возвращает количество таблиц в виджете
+        :return: количества таблиц в виджете
+        """
         count_table = 0
         for i in range(self.main_layout.count()):
             if isinstance(self.main_layout.itemAt(i).widget(), QTableView):
@@ -102,8 +115,11 @@ class SimplexTab(QWidget):
         simpex_table_view.setFocusPolicy(Qt.FocusPolicy.NoFocus)
         self.main_layout.addWidget(simpex_table_view, 1)
 
-
     def remove_last_table(self):
+        """
+        Реализует удаление последней таблицы в виджете
+        :return: False, если таблица не была удалена, иначе True
+        """
         self.remove_last_highlight()
 
         count_widget = self.main_layout.count() - 1
@@ -153,7 +169,6 @@ class SimplexTab(QWidget):
             if isinstance(last_widget, QTableView) or isinstance(last_widget, QTextEdit):
                 last_widget.deleteLater()
 
-
     def highlight_cell(self, row, column):
         """
         Реализует подсветку элемента по строке и столбцу
@@ -175,8 +190,10 @@ class SimplexTab(QWidget):
         index = model.index(row, column)
         selection_model.select(index, QItemSelectionModel.SelectionFlag.Select)
 
-
     def remove_last_highlight(self):
+        """
+        Убирает подсветку с последней таблицы
+        """
         count_widgets = self.main_layout.count() - 2
 
         if count_widgets < 0:
@@ -184,15 +201,17 @@ class SimplexTab(QWidget):
 
         self.remove_highlight_by_index(count_widgets)
 
-
     def remove_highlight_by_index(self, index):
+        """
+        Убирает подсветску с таблицы, переданной по индексу
+        :param index: индекс таблицы
+        """
         last_table = self.main_layout.itemAt(index).widget()
 
         if not isinstance(last_table, QTableView):
             return
 
         last_table.clearSelection()
-
 
     def add_point_that_find_in_artificial_basis(self, point):
         """
@@ -215,7 +234,6 @@ class SimplexTab(QWidget):
         self.main_layout.addWidget(answer)
         self.signal_to_change_enabled_next_button.emit(False)
 
-
     def add_answer_on_simplex_method(self, point, function):
         """
         Реализует добавление ответа на решение симплекс-методом
@@ -236,7 +254,6 @@ class SimplexTab(QWidget):
         answer_field.setFont(font)
         self.main_layout.addWidget(answer_field)
         self.signal_to_change_enabled_next_button.emit(False)
-
 
     def add_report(self, report):
         """

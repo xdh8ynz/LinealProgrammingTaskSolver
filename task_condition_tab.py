@@ -1,5 +1,3 @@
-from email.parser import HeaderParser
-
 from PySide6.QtCore import Signal
 from PySide6.QtGui import Qt, QIcon, QFont, QPixmap
 from PySide6.QtWidgets import QWidget, QHBoxLayout, QVBoxLayout, QPushButton, QFileDialog, QSpacerItem, QLabel, QStyle, \
@@ -24,6 +22,10 @@ class TaskConditionTab(QWidget):
     height_space = 60
     button_width = 250
     space_between_buttons = 50
+    image_height = 550
+    image_width = 430
+    space_after_image = 100
+    font_size = 18
     signal_to_solve_artificial_base_method = Signal(list, list, Method)
     signal_to_solve_simplex_base_method = Signal(list, list, Method)
     signal_to_solve_artificial_method_step_by_step = Signal(list, list, Method)
@@ -57,8 +59,9 @@ class TaskConditionTab(QWidget):
         condition_layout.addWidget(self.task_parameters)
         label_image = QLabel()
         image = QPixmap("background.png")
-        label_image.setPixmap(image.scaled(550, 430, Qt.AspectRatioMode.KeepAspectRatioByExpanding))
-        condition_layout.addSpacing(100)
+        label_image.setPixmap(
+            image.scaled(self.image_height, self.image_width, Qt.AspectRatioMode.KeepAspectRatioByExpanding))
+        condition_layout.addSpacing(self.space_after_image)
         condition_layout.addWidget(label_image)
         main_layout.addLayout(condition_layout)
 
@@ -70,7 +73,7 @@ class TaskConditionTab(QWidget):
         main_layout.addSpacing(self.height_space)
 
         font_button = QFont()
-        font_button.setPixelSize(18)
+        font_button.setPixelSize(self.font_size)
 
         line_buttons_layout = QHBoxLayout()
         main_layout.addLayout(line_buttons_layout)
@@ -104,6 +107,9 @@ class TaskConditionTab(QWidget):
         main_layout.addSpacerItem(QSpacerItem(self.margin_small, self.margin_small))
 
     def write_conditions(self):
+        """
+        Реализует запись условий задачи в файл
+        """
         function = self.condition_widget.get_function()
         limits = self.condition_widget.get_limits()
         method = Method.MINIMIZE if self.task_parameters.problem_optimization_box.currentIndex() == 0 else Method.MAXIMIZE

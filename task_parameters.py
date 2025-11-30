@@ -13,6 +13,8 @@ class TaskParameters(QWidget):
     length_line = 2
     width_line = 50
     width_combo_box = 350
+    font_title_size = 22
+    font_standard_size = 18
     count_variables_changed = Signal(int)
     count_limits_changed = Signal(int)
 
@@ -28,11 +30,11 @@ class TaskParameters(QWidget):
         main_layout.addSpacing(self.height_medium_space)
 
         font_task_title = QFont()
-        font_task_title.setPixelSize(22)
+        font_task_title.setPixelSize(self.font_title_size)
         font_task_title.setBold(True)
 
         font_parameters = QFont()
-        font_parameters.setPixelSize(18)
+        font_parameters.setPixelSize(self.font_standard_size)
 
         title = QLabel("Параметры")
         title.setAlignment(Qt.AlignmentFlag.AlignHCenter)

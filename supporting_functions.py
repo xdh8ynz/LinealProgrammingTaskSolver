@@ -23,6 +23,11 @@ class Helper:
 
     @staticmethod
     def delete_zero_rows_from_matrix(matrix):
+        """
+        Реализует удаление нулевых строк из матрицы
+        :param matrix: матрица
+        :return: исходную матрицы, с удаленными нулевыми строками
+        """
         pos_zero_rows = []
         for i in range(len(matrix)):
             is_only_zero_row = True
@@ -201,6 +206,13 @@ class Helper:
 
     @staticmethod
     def convert_coefficient_to_str(coefficient, position):
+        """
+        Реализует перевод коэффициента (дробь - Fraction) к строковому
+        типу
+        :param coefficient: коэффициент многочлена (функции, ограничений)
+        :param position: позиция коэффициента в многочлене
+        :return: строковое представление коэффициента
+        """
         if coefficient == 0:
             return ""
         elif coefficient > 0 and position != 0:
@@ -212,6 +224,12 @@ class Helper:
 
     @staticmethod
     def convert_free_coefficient_to_str(coefficient):
+        """
+        Реализует перевод свободного коэффициента многочлена к строковому
+        представлению
+        :param coefficient: свободный член многочлена
+        :return: строковое представление коэффциента
+        """
         if coefficient > 0:
             return f"+ {str(abs(coefficient))} "
         elif coefficient < 0:
@@ -221,6 +239,12 @@ class Helper:
 
     @staticmethod
     def convert_function_to_str(function, method):
+        """
+        Реализует перевод целевой функции к строковому представлению
+        :param function: целевая функция
+        :param method: метод (минимизировать, максимизировать)
+        :return: строковое представление целевой функции
+        """
         result = "f = "
         for i in range(len(function) - 1):
             result += Helper.convert_coefficient_to_str(function[i], i)
@@ -234,6 +258,11 @@ class Helper:
 
     @staticmethod
     def convert_limit_to_str(limit):
+        """
+        Реализует перевод ограничения к строковому представлению
+        :param limit: ограничение
+        :return: строкое представление ограничения
+        """
         result = ""
         for i in range(len(limit) - 1):
             result += Helper.convert_coefficient_to_str(limit[i], i)
@@ -243,6 +272,11 @@ class Helper:
 
     @staticmethod
     def get_limits_to_str(limits):
+        """
+        Реализует перевод ограничений задачи к строковому представлению
+        :param limits: ограничения задачи
+        :return: строковое представление ограничений
+        """
         result = ""
         for i in range(len(limits)):
             result += Helper.convert_limit_to_str(limits[i]) + "\n"
@@ -250,10 +284,23 @@ class Helper:
 
     @staticmethod
     def get_size_task_to_str(count_variables, count_limits):
+        """
+        Реализует перевод размерности задачи к строковому представлению
+        :param count_variables: количество переменных
+        :param count_limits: число ограничений
+        :return: строковое представление размерности задачи
+        """
         return f"{count_variables} {count_limits}"
 
     @staticmethod
     def write_task(file_path, function, limits, method):
+        """
+        Реализует запись условий задачи в файл
+        :param file_path: путь к файлу
+        :param function: целевая функция
+        :param limits: список ограничений
+        :param method: метод (минимизировать, максимизировать)
+        """
         with open(file_path, 'w+', encoding='utf-8') as file:
             file.write(Helper.get_size_task_to_str(len(limits[0]) - 1, len(limits)) + "\n")
             file.write(Helper.convert_function_to_str(function, method) + "\n")
@@ -261,14 +308,21 @@ class Helper:
 
     @staticmethod
     def clear_file(file_path):
+        """
+        Очищает содержимое файла
+        :param file_path: путь к файлу
+        """
         with open(file_path, 'r+', encoding='utf-8') as file:
             file.truncate(0)
 
     @staticmethod
     def get_about_application_data():
+        """
+        Возвращает содержимое файла о приложении
+        :return: строка, содержащая данные о приложении
+        """
         data = ""
         with open("about_application.html", 'r+', encoding='utf-8') as file:
             for line in file:
                 data += line
         return data
-

@@ -4,6 +4,9 @@ from PySide6.QtCore import Signal
 
 
 class ExitDialog(QDialog):
+    """
+    Диалог выхода из приложения
+    """
     signal_to_close_app = Signal()
 
     def __init__(self):

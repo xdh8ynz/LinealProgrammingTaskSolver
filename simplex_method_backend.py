@@ -204,6 +204,12 @@ class SimplexMethodSolver(QObject):
             SimplexMethodSolver.print_simplex_table(copy_simplex_table)
 
     def check_simplex_method_is_finished(self, simplex_table, basis):
+        """
+        Реализует проверку корректности финальной таблицы, когда решение закончено
+        :param simplex_table: симплекс-таблица
+        :param basis: базис
+        :return: пустой массив, если задача некорректна, иначе массив, содержащий базис и симплекс-таблицу
+        """
         # Проверяем наличие отрицательных свободных коэффициентов в симплекс-таблице
         for i in range(0, len(simplex_table) - 1):
             if simplex_table[i][-1] < 0:
@@ -395,12 +401,20 @@ class SimplexMethodSolver(QObject):
         return []
 
     def implement_base_simplex_move_with_select_basis(self, new_basis, simplex_table, used_basis, method):
+        """
+        Реализует переход к переданному базису
+        :param new_basis: новый базис
+        :param simplex_table: симплекс-таблица
+        :param used_basis: список использованных ранее базисов
+        :param method: метод (минимизировать, максимизировать)
+        :return пустой массив, если задача некорректна, False первый аргуменом, если задача ещё требует решения,
+        True, если задача завершена, а также базис, таблицу и использованные базисы
+        """
         if len(new_basis) != len(set(new_basis)):
             self.simplex_table_to_a_new_step_received.emit(simplex_table, new_basis)
             report = "Передан некорректный базис. В базис должны входить уникальные переменные"
             self.report_received.emit(report)
             return [False, new_basis, simplex_table, used_basis]
-
 
         tmp_basis = copy.deepcopy(new_basis)
         tmp_table = copy.deepcopy(simplex_table)
@@ -441,14 +455,23 @@ class SimplexMethodSolver(QObject):
 
         return basis
 
+    def implement_artificial_simplex_move_with_select_basis(self, new_basis, simplex_table, used_basis,
+                                                            start_simplex_table):
+        """
+        Реализует решения задачи методом искусственного базиса с выбранным базисом
+        :param new_basis: новый базис
+        :param simplex_table: симплекс-таблица
+        :param used_basis: использованные базисы
+        :param start_simplex_table: исходная симлпекс-таблица
+        :return пустой массив, если задача некорректна, False первый аргуменом, если задача ещё требует решения,
+        True, если задача завершена, а также базис, таблицу и использованные базисы
+        """
 
-    def implement_artificial_simplex_move_with_select_basis(self, new_basis, simplex_table, used_basis, start_simplex_table):
         if len(new_basis) != len(set(new_basis)):
             self.simplex_table_to_a_new_step_received.emit(simplex_table, new_basis)
             report = "Передан некорректный базис. В базис должны входить уникальные переменные"
             self.report_received.emit(report)
             return [False, new_basis, simplex_table, used_basis]
-
 
         tmp_basis = copy.deepcopy(new_basis)
         tmp_table = copy.deepcopy(simplex_table)
@@ -518,12 +541,20 @@ class SimplexMethodSolver(QObject):
         return basis
 
     def implement_simplex_move_with_select_basis(self, new_basis, simplex_table, used_basis, method):
+        """
+        Реализует шаг симплекс метода классическим способом с выбранным базисом
+        :param new_basis: выбранный новый базис
+        :param simplex_table: симплекс-таблица
+        :param used_basis: список использованных базисов
+        :param method: метод (минимизировать, максимизировать)
+        :return пустой массив, если задача некорректна, False первый аргуменом, если задача ещё требует решения,
+        True, если задача завершена, а также базис, таблицу и использованные базисы
+        """
         if len(new_basis) != len(set(new_basis)):
             self.simplex_table_to_a_new_step_received.emit(simplex_table, new_basis)
             report = "Передан некорректный базис. В базис должны входить уникальные переменные"
             self.report_received.emit(report)
             return [False, new_basis, simplex_table, used_basis]
-
 
         tmp_basis = copy.deepcopy(new_basis)
         tmp_table = copy.deepcopy(simplex_table)
@@ -573,7 +604,6 @@ class SimplexMethodSolver(QObject):
             print(report)
             return [False, basis, copy_simplex_table, used_basis]
 
-
         point = SimplexMethodSolver.get_point_answer(simplex_table, basis)
         value_function = SimplexMethodSolver.get_function_answer(simplex_table, method)
         self.answer_on_simplex_method_received.emit(point, value_function)
@@ -581,6 +611,13 @@ class SimplexMethodSolver(QObject):
         return basis
 
     def implement_simplex_move(self, basis, simplex_table, basis_that_used=None):
+        """
+        Реализует шаг симплекс метода
+        :param basis: базис
+        :param simplex_table: симплекс-таблица
+        :param basis_that_used: список использованных базисов
+        :return:
+        """
         used_basis = copy.deepcopy(basis_that_used)
 
         result_move = self.move_simplex_method(basis, simplex_table, used_basis)
@@ -615,6 +652,13 @@ class SimplexMethodSolver(QObject):
         return [False, basis, simplex_table, used_basis]
 
     def run_the_simplex_method_cycle(self, basis, simplex_table, basis_that_used=None):
+        """
+        Реализует выполнение итераций симплекс-метода
+        :param basis: базис
+        :param simplex_table: симплекс-таблица
+        :param basis_that_used: список использованных базисов
+        :return: пустой список, если решение не было закончено, иначе список, содержащий базис и симлпекс-таблицу
+        """
         if basis_that_used is None:
             basis_that_used = []
         basis_optimal_selected = False
@@ -778,6 +822,13 @@ class SimplexMethodSolver(QObject):
         return supporting_simplex_table
 
     def solve_artificial_basis_method_step_by_step(self, function, limits, method):
+        """
+        Реализует решение задачи методом искуственного базиса пошагово
+        :param function: целевая функция
+        :param limits: список ограничений
+        :param method: метод (минимизировать, максимизировать)
+        :return: всегда возвращает пустой список
+        """
         print("Пошаговое решение метода искуственного базиса")
 
         # Задача максимизации -> приводим её к зададаче минимизации
@@ -817,8 +868,15 @@ class SimplexMethodSolver(QObject):
 
         return []
 
-
     def solve_simplex_method_step_by_step(self, function, limits, method, basis, used_basis):
+        """
+        Реализует решение задачи классическим симплекс-методом пошагово
+        :param function: целевая функция
+        :param limits: список ограничений
+        :param method: метод (минимизировать, максимизировать)
+        :param basis: базис
+        :param used_basis: список использованных базисов
+        """
         # Задача максимизации -> приводим её к зададаче минимизации
         if method == Method.MAXIMIZE:
             for i in range(0, len(function)):
@@ -865,15 +923,18 @@ class SimplexMethodSolver(QObject):
 
         self.implement_base_simplex_move_with_select_basis(basis, simplex_table, used_basis, method)
 
-
     def check_answer_to_base_simplex_method(self, result_simplex_cycle, method):
-        if result_simplex_cycle == []:
+        """
+        Реализует проверку ответа при завершении итераций на классическом симплекс-методе
+        :param result_simplex_cycle: результат (базис, симплекс-таблица)
+        :param method: метод (минизировать, максимизировать)
+        :return: пустой список, если задача некорректна, иначе True
+        """
+        if not result_simplex_cycle:
             report = "Функция неограничена"
             self.report_received.emit(report)
             print(report)
             return []
-
-        print("Проверка ответа на иск.базисе")
 
         if not result_simplex_cycle[0]:
             print("Обычный ход")
@@ -888,17 +949,20 @@ class SimplexMethodSolver(QObject):
         value_function = SimplexMethodSolver.get_function_answer(simplex_table, method)
         self.answer_on_simplex_method_received.emit(point, value_function)
         SimplexMethodSolver.print_answer(point, value_function)
-
-
+        return True
 
     def check_answer_to_artificial_basis_method(self, result_simplex_cycle, simplex_table):
-        if result_simplex_cycle == []:
+        """
+        Реализует проверку ответа при завершении итераций на метода искусственого базиса
+        :param result_simplex_cycle: результат (базис, вспомогательная симплекс-таблица)
+        :param simplex_table исходная симплекс-таблица
+        :return: пустой список, если задача некорректна, иначе True
+        """
+        if not result_simplex_cycle:
             report = "Функция неограничена"
             self.report_received.emit(report)
             print(report)
             return []
-
-        print("Проверка ответа на иск.базисе")
 
         if not result_simplex_cycle[0]:
             print("Обычный ход")
