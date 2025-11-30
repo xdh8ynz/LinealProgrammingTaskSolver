@@ -970,6 +970,8 @@ class SimplexMethodSolver(QObject):
 
         print("Получение ответа")
 
+        print("результат симплекс цикла", result_simplex_cycle)
+
         basis = result_simplex_cycle[1]
         supporting_simplex_table = result_simplex_cycle[2]
 
@@ -1008,8 +1010,8 @@ class SimplexMethodSolver(QObject):
                                                                                  supporting_simplex_table)
 
                         if result_simplex_cycle != []:
-                            basis = result_simplex_cycle[0]
-                            supporting_simplex_table = result_simplex_cycle[1]
+                            basis = result_simplex_cycle[1]
+                            supporting_simplex_table = result_simplex_cycle[2]
                             variable_artificial_is_replaces = True
                             break
 
@@ -1020,6 +1022,7 @@ class SimplexMethodSolver(QObject):
                     print(report)
                     return []
 
+        print(supporting_simplex_table)
         print(supporting_simplex_table[-1][-1])
 
         # Проверяем значение функции, получившееся в результате метода искуственного базиса
