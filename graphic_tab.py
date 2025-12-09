@@ -112,7 +112,7 @@ class GraphicTab(QWidget):
         y = [float(point[1]) for point in self.peaks]
 
 
-        self.area.fill(x,y,  color='cyan')
+        self.area.fill(x,y,  color="#70ff75")
 
         for perm in itertools.permutations(self.peaks):
 
@@ -121,7 +121,7 @@ class GraphicTab(QWidget):
             x = [float(point[0]) for point in perm]
             y = [float(point[1]) for point in perm]
 
-            self.area.fill(x, y, color='cyan')
+            self.area.fill(x, y, color="#70ff75")
 
     def add_answer(self):
         point = self.answer[0]
