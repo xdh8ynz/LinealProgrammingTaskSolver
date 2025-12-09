@@ -1,4 +1,6 @@
+import copy
 import itertools
+from fractions import Fraction
 
 from PySide6.QtGui import QFont, Qt
 from PySide6.QtWidgets import QWidget, QVBoxLayout, QLabel, QTextEdit
@@ -89,8 +91,16 @@ class GraphicTab(QWidget):
         return [[], []]
 
     def paint_lines(self):
+        limit_for_lines = copy.deepcopy(self.limits)
+
+        if len(self.limits[0]) == 3:
+            self.area.arrow(0, 0, 10, 0, head_width=0.15, head_length = 0.15, fc="#006400", ec="#006400")
+            self.area.arrow(0, 0, 0, 10, head_width=0.15, head_length=0.15, fc="#006400", ec="#006400")
+        elif len(self.limits[1]) == 2:
+            self.area.arrow(0, 0, 10, 0, head_width=0.15, head_length = 0.15, fc="#006400", ec="#006400")
+
         for i in range(len(self.limits)):
-            x, y = self.get_points(self.limits[i])
+            x, y = self.get_points(limit_for_lines[i])
             self.area.plot(x, y)
 
     def paint_points(self):

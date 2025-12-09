@@ -645,7 +645,7 @@ class SimplexMethodSolver(QObject):
         """
         used_basis = copy.deepcopy(basis_that_used)
 
-        result_move = self.move_simplex_method(basis, simplex_table, used_basis, is_need_to_report)
+        result_move = self.move_simplex_method(basis, simplex_table, used_basis, is_need_to_report = is_need_to_report)
 
         if result_move == []:
 
@@ -700,7 +700,7 @@ class SimplexMethodSolver(QObject):
             print("Шаг симплекс метода", i)
 
             result_implement_simplex_method = self.implement_simplex_move(basis, simplex_table, used_basis,
-                                                                          is_need_to_report)
+                                                                          is_need_to_report = is_need_to_report)
 
             if result_implement_simplex_method == []:
                 break
@@ -1081,7 +1081,7 @@ class SimplexMethodSolver(QObject):
 
                         result_simplex_cycle = self.run_the_simplex_method_cycle(real_tmp_basis,
                                                                                  supporting_simplex_table,
-                                                                                 is_need_to_report)
+                                                                                 is_need_to_report = is_need_to_report)
 
                         if result_simplex_cycle != []:
                             basis = result_simplex_cycle[1]
