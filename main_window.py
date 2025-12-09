@@ -15,6 +15,7 @@ from simplex_method_backend import SimplexMethodSolver
 from simplex_tab import SimplexTab
 from supporting_functions import Helper
 from task_condition_tab import TaskConditionTab
+from warning_step_by_step_graphic_dialog import WarningStepByStepGraphicDialog
 
 
 class MainWindow(QMainWindow):
@@ -128,6 +129,13 @@ class MainWindow(QMainWindow):
 
         self.exit_dialog = ExitDialog()
         self.exit_dialog.signal_to_close_app.connect(lambda: self.signal_to_close_app.emit())
+
+        self.warning_graphic_dialog = WarningStepByStepGraphicDialog()
+        self.problem_condition_tab.signal_to_show_warning_graphic_dialog.connect(lambda: self.show_warning_graphic_dialog())
+
+    def show_warning_graphic_dialog(self):
+        self.warning_graphic_dialog.show()
+
 
     def on_graphic_method_report_received(self, report):
         self.graphic_tab.clear()

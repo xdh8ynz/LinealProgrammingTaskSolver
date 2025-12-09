@@ -1,6 +1,5 @@
 import copy
 import itertools
-from fractions import Fraction
 
 from PySide6.QtGui import QFont, Qt
 from PySide6.QtWidgets import QWidget, QVBoxLayout, QLabel, QTextEdit
@@ -34,7 +33,7 @@ class GraphicTab(QWidget):
         title.setReadOnly(True)
         self.main_layout.addWidget(title)
 
-        self.plot, self.area = plt.subplots(figsize=(12, 8))
+        self.plot, self.area = plt.subplots(figsize=(12, 9))
         self.canvas = FigureCanvasQTAgg(self.plot)
         self.area.grid(True, linestyle='--', alpha=0.7)
         self.navigation_tab = NavigationToolbar2QT(canvas=self.canvas)
