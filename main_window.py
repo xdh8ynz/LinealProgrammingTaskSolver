@@ -7,6 +7,8 @@ from PySide6.QtCore import Signal
 
 from AboutApplicationTab import AboutApplicationTab
 from exit_dialog import ExitDialog
+from graphic_method_backend import GraphicMethodBackend
+from graphic_tab import GraphicTab
 from input_base_dialog import InputBaseDialog
 from method import Method
 from simplex_method_backend import SimplexMethodSolver
@@ -60,6 +62,7 @@ class MainWindow(QMainWindow):
         self.problem_condition_tab.signal_to_base_simplex_method_step_by_step.connect(
             self.on_signal_to_solve_simplex_method_step_by_step)
         self.problem_condition_tab.signal_to_solve_simplex_base_method.connect(self.on_signal_to_solve_base_method)
+        self.problem_condition_tab.signal_to_solve_graphic_method.connect(self.on_signal_to_solve_graphic_method)
 
         self.simplex_method_solver.support_simplex_table_received.connect(self.add_new_simplex_table)
         self.simplex_method_solver.basis_found_in_artificial_method.connect(self.on_basis_found_in_artificial_method)
@@ -105,17 +108,27 @@ class MainWindow(QMainWindow):
         self.tabs.addTab(self.scroll_area_simplex_tables, "Симплекс метод")
         self.tabs.setTabEnabled(1, False)
 
+        self.graphic_method_backend = GraphicMethodBackend()
+        self.graphic_tab = GraphicTab()
+        self.scroll_area_graphic_tab = QScrollArea()
+        self.scroll_area_graphic_tab.setWidgetResizable(True)
+        self.scroll_area_graphic_tab.setWidget(self.graphic_tab)
+        self.tabs.addTab(self.scroll_area_graphic_tab, "Графический 2D метод")
+
         self.about_application_tab = AboutApplicationTab()
         self.scroll_area_about_page = QScrollArea()
         self.scroll_area_about_page.setWidgetResizable(True)
         self.scroll_area_about_page.setWidget(self.about_application_tab)
         self.tabs.addTab(self.scroll_area_about_page, "О приложении")
 
+
         self.input_basis_dialog = InputBaseDialog()
         self.input_basis_dialog.basis_is_selected.connect(self.on_basis_selected)
 
         self.exit_dialog = ExitDialog()
         self.exit_dialog.signal_to_close_app.connect(lambda: self.signal_to_close_app.emit())
+
+
 
     def show_exit_dialog(self):
         """
@@ -194,12 +207,34 @@ class MainWindow(QMainWindow):
         self.__all_simplex_tables = self.__all_simplex_tables[:-1]
         self.__simplex_table = self.__all_simplex_tables[-1]
 
+
     def on_report_received(self, report):
         """
         Обработка сигнала - получения результата в симплекс метода (ошибки)
         :param report: результат (сообщение об ошибке)
         """
         self.simplex_tab.add_report(report)
+
+    def on_signal_to_solve_graphic_method(self, function, limits, method):
+        print("графический метод")
+
+        result = self.graphic_method_backend.solve(function, limits, method)
+
+        if not result:
+            return
+
+        self.graphic_tab.function = result[0]
+        self.graphic_tab.limits =  result[1]
+        self.graphic_tab.basis = result[2]
+        self.graphic_tab.peaks = result[3]
+        self.graphic_tab.points = result[4]
+        self.graphic_tab.answer = result[5]
+
+        self.graphic_tab.clear()
+        self.graphic_tab.add_title()
+        self.graphic_tab.paint_graph()
+
+        self.tabs.setCurrentIndex(2)
 
     def on_signal_to_solve_artificial_base_method(self, function, limits, method):
         """
@@ -336,7 +371,6 @@ class MainWindow(QMainWindow):
         self.__simplex_table = copy.deepcopy(simplex_table)
         self.__all_simplex_tables.append(copy.deepcopy(simplex_table))
         self.__used_basis.append(copy.deepcopy(basis))
-        print("Добавили базис в таблицу", self.__used_basis)
         self.simplex_tab.add_table(copy.deepcopy(simplex_table), copy.deepcopy(basis))
 
     def on_basis_found_in_artificial_method(self, point):

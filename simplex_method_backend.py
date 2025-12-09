@@ -11,6 +11,7 @@ from supporting_functions import Helper
 MAXIMUM_NUMBER_OF_ITERATION = 10000
 
 
+# TODO: изменить обработку is_need_to_report
 class SimplexMethodSolver(QObject):
     """
     Класс, предназаченный для решения задач минимизиации / максимизации целевой функции классическим симплекс методом
@@ -203,7 +204,7 @@ class SimplexMethodSolver(QObject):
 
             SimplexMethodSolver.print_simplex_table(copy_simplex_table)
 
-    def check_simplex_method_is_finished(self, simplex_table, basis):
+    def check_simplex_method_is_finished(self, simplex_table, basis, is_need_to_report=True):
         """
         Реализует проверку корректности финальной таблицы, когда решение закончено
         :param simplex_table: симплекс-таблица
@@ -214,10 +215,14 @@ class SimplexMethodSolver(QObject):
         for i in range(0, len(simplex_table) - 1):
             if simplex_table[i][-1] < 0:
                 report = "В ходе решения получился отрицательный свободный член. Возможно, подобран неверный базис."
-                self.report_received.emit(report)
+
+                if is_need_to_report:
+                    self.report_received.emit(report)
 
                 report = "Попробуем заменить переменную, при которой отрицательный свободный член на другую"
-                self.report_received.emit(report)
+
+                if is_need_to_report:
+                    self.report_received.emit(report)
 
                 for j in range(0, len(simplex_table[i]) - 1):
                     if simplex_table[i][j] != 0:
@@ -229,12 +234,18 @@ class SimplexMethodSolver(QObject):
                             simplex_table = copy.deepcopy(new_simplex_table)
                             basis = copy.deepcopy(new_basis)
                             basis = SimplexMethodSolver.get_basis_simplex_table_in_the_right_order(simplex_table, basis)
-                            self.simplex_table_to_a_new_step_received.emit(simplex_table, basis)
+
+                            if is_need_to_report:
+                                self.simplex_table_to_a_new_step_received.emit(simplex_table, basis)
+
                             break
 
                 if simplex_table[i][-1] < 0:
                     report = "В таблице остался свободный отрицательный член. Функция неограничена"
-                    self.report_received.emit(report)
+
+                    if is_need_to_report:
+                        self.report_received.emit(report)
+
                     return []
 
         # Проверяем наличие отрицательных коэффициентов в функции
@@ -251,7 +262,7 @@ class SimplexMethodSolver(QObject):
 
         return []
 
-    def move_simplex_method(self, basis, simplex_table, used_basis):
+    def move_simplex_method(self, basis, simplex_table, used_basis, is_need_to_report=True):
         """
         Реализует шаг симплекс-метода
         :param basis: базис
@@ -270,10 +281,14 @@ class SimplexMethodSolver(QObject):
         for i in range(0, len(simplex_table) - 1):
             if simplex_table[i][-1] < 0:
                 report = "В ходе решения получился отрицательный свободный член. Возможно, подобран неверный базис."
-                self.report_received.emit(report)
+
+                if is_need_to_report:
+                    self.report_received.emit(report)
 
                 report = "Попробуем заменить переменную, при которой отрицательный свободный член на другую"
-                self.report_received.emit(report)
+
+                if is_need_to_report:
+                    self.report_received.emit(report)
 
                 for j in range(0, len(simplex_table[i]) - 1):
                     if simplex_table[i][j] != 0:
@@ -285,12 +300,18 @@ class SimplexMethodSolver(QObject):
                             simplex_table = copy.deepcopy(new_simplex_table)
                             basis = copy.deepcopy(new_basis)
                             basis = SimplexMethodSolver.get_basis_simplex_table_in_the_right_order(simplex_table, basis)
-                            self.simplex_table_to_a_new_step_received.emit(simplex_table, basis)
+
+                            if is_need_to_report:
+                                self.simplex_table_to_a_new_step_received.emit(simplex_table, basis)
+
                             break
 
                 if simplex_table[i][-1] < 0:
                     report = "В таблице остался свободный отрицательный член. Функция неограничена"
-                    self.report_received.emit(report)
+
+                    if is_need_to_report:
+                        self.report_received.emit(report)
+
                     return []
 
         # Проверяем наличие отрицательных коэффициентов в функции
@@ -357,7 +378,10 @@ class SimplexMethodSolver(QObject):
         # Не найдено для отрицательных столбцов переменных, которые выйдут из базиса => завершение задачи
         if not negative_index_column_with_in_basis:
             report = "В ходе решения не удалось найти для отрицательного столбца новую переменную, вместо которой она войдет в базис"
-            self.report_received.emit(report)
+
+            if is_need_to_report:
+                self.report_received.emit(report)
+
             print(report)
             return []
 
@@ -387,7 +411,8 @@ class SimplexMethodSolver(QObject):
             if copy_simplex_table == []:
                 continue
 
-            self.basis_found_in_move_simplex_method.emit(out_basis, in_basis)
+            if is_need_to_report:
+                self.basis_found_in_move_simplex_method.emit(out_basis, in_basis)
             print("Перешли к базиcy", tmp_basis)
 
             # В процессе перехода к новому базису, порядок может не соответствоть ожидаемому,
@@ -610,7 +635,7 @@ class SimplexMethodSolver(QObject):
         SimplexMethodSolver.print_answer(point, value_function)
         return basis
 
-    def implement_simplex_move(self, basis, simplex_table, basis_that_used=None):
+    def implement_simplex_move(self, basis, simplex_table, basis_that_used=None, is_need_to_report=True):
         """
         Реализует шаг симплекс метода
         :param basis: базис
@@ -620,10 +645,13 @@ class SimplexMethodSolver(QObject):
         """
         used_basis = copy.deepcopy(basis_that_used)
 
-        result_move = self.move_simplex_method(basis, simplex_table, used_basis)
+        result_move = self.move_simplex_method(basis, simplex_table, used_basis, is_need_to_report)
 
         if result_move == []:
-            self.simplex_table_to_a_new_step_received.emit(simplex_table, basis)
+
+            if is_need_to_report:
+                self.simplex_table_to_a_new_step_received.emit(simplex_table, basis)
+
             return []
 
         basis = result_move[1]
@@ -641,9 +669,11 @@ class SimplexMethodSolver(QObject):
             return []
 
         SimplexMethodSolver.print_simplex_table(simplex_table)
-        self.simplex_table_to_a_new_step_received.emit(simplex_table, basis)
 
-        result_check = self.check_simplex_method_is_finished(simplex_table, basis)
+        if is_need_to_report:
+            self.simplex_table_to_a_new_step_received.emit(simplex_table, basis)
+
+        result_check = self.check_simplex_method_is_finished(simplex_table, basis, is_need_to_report=True)
 
         if result_check != []:
             print(f"Подобран оптимальный базис: {basis}")
@@ -651,7 +681,7 @@ class SimplexMethodSolver(QObject):
 
         return [False, basis, simplex_table, used_basis]
 
-    def run_the_simplex_method_cycle(self, basis, simplex_table, basis_that_used=None):
+    def run_the_simplex_method_cycle(self, basis, simplex_table, basis_that_used=None, is_need_to_report=True):
         """
         Реализует выполнение итераций симплекс-метода
         :param basis: базис
@@ -669,7 +699,8 @@ class SimplexMethodSolver(QObject):
         for i in range(1, MAXIMUM_NUMBER_OF_ITERATION):
             print("Шаг симплекс метода", i)
 
-            result_implement_simplex_method = self.implement_simplex_move(basis, simplex_table, used_basis)
+            result_implement_simplex_method = self.implement_simplex_move(basis, simplex_table, used_basis,
+                                                                          is_need_to_report)
 
             if result_implement_simplex_method == []:
                 break
@@ -687,7 +718,7 @@ class SimplexMethodSolver(QObject):
 
         return []
 
-    def solve_base_simplex_method(self, function, limits, basis, method):
+    def solve_base_simplex_method(self, function, limits, basis, method, is_need_to_report=True):
         """
         Реализует решение классического симплекс метода
         :param function: коэффициенты целевой функции
@@ -711,15 +742,21 @@ class SimplexMethodSolver(QObject):
         # Ранг матрицы ограничений > количество переменных => задача некорректна
         if rank_matrix > len(limits[0]) - 1:
             report = "Ранг матрицы ограничений больше, чем количество переменных. Исходная задача некорректна"
-            self.report_received.emit(report)
+
+            if is_need_to_report:
+                self.report_received.emit(report)
+
             print(report)
-            return
+            return False
 
         if rank_matrix != len(basis):
             report = "Базис не соответсвует количеству ограничений"
-            self.report_received.emit(report)
+
+            if is_need_to_report:
+                self.report_received.emit(report)
+
             print(report)
-            return
+            return False
 
         # Формируем таблицу для исходной задачи
         simplex_table = SimplexMethodSolver.create_simplex_table(function, limits, pos_zero_row)
@@ -727,36 +764,55 @@ class SimplexMethodSolver(QObject):
         SimplexMethodSolver.print_simplex_table(simplex_table)
 
         if len(basis) != len(set(basis)):
-            self.simplex_table_to_a_new_step_received.emit(simplex_table, basis)
+
+            if is_need_to_report:
+                self.simplex_table_to_a_new_step_received.emit(simplex_table, basis)
+
             report = "Передан некорректный базис. В базис должны входить уникальные переменные"
-            self.report_received.emit(report)
-            return
+
+            if is_need_to_report:
+                self.report_received.emit(report)
+
+            return False
 
         simplex_table = self.go_to_base(basis, simplex_table)
         if not simplex_table:
             report = "Не удалось перейти к переданному базису"
-            self.report_received.emit(report)
+
+            if is_need_to_report:
+                self.report_received.emit(report)
+
             print(report)
-            return
+            return False
 
         basis = self.get_basis_simplex_table_in_the_right_order(simplex_table, basis)
 
-        self.simplex_table_to_a_new_step_received.emit(simplex_table, basis)
+        if is_need_to_report:
+            self.simplex_table_to_a_new_step_received.emit(simplex_table, basis)
 
-        result_simplex_cycle = self.run_the_simplex_method_cycle(basis, simplex_table, [copy.deepcopy(basis)])
+        result_simplex_cycle = self.run_the_simplex_method_cycle(basis, simplex_table, [copy.deepcopy(basis)],
+                                                                 is_need_to_report = is_need_to_report)
+
         if not result_simplex_cycle:
             report = "Функция неограничена"
-            self.report_received.emit(report)
+
+            if is_need_to_report:
+                self.report_received.emit(report)
+
             print(report)
-            return
+            return False
 
         basis = result_simplex_cycle[1]
         simplex_table = result_simplex_cycle[2]
 
         point = SimplexMethodSolver.get_point_answer(simplex_table, basis)
         value_function = SimplexMethodSolver.get_function_answer(simplex_table, method)
-        self.answer_on_simplex_method_received.emit(point, value_function)
+
+        if is_need_to_report:
+            self.answer_on_simplex_method_received.emit(point, value_function)
+
         SimplexMethodSolver.print_answer(point, value_function)
+        return True
 
     @staticmethod
     def create_simplex_table(function, limits, pos_zero_row=None):
@@ -923,7 +979,7 @@ class SimplexMethodSolver(QObject):
 
         self.implement_base_simplex_move_with_select_basis(basis, simplex_table, used_basis, method)
 
-    def check_answer_to_base_simplex_method(self, result_simplex_cycle, method):
+    def check_answer_to_base_simplex_method(self, result_simplex_cycle, method, is_need_to_report=True):
         """
         Реализует проверку ответа при завершении итераций на классическом симплекс-методе
         :param result_simplex_cycle: результат (базис, симплекс-таблица)
@@ -932,7 +988,10 @@ class SimplexMethodSolver(QObject):
         """
         if not result_simplex_cycle:
             report = "Функция неограничена"
-            self.report_received.emit(report)
+
+            if is_need_to_report:
+                self.report_received.emit(report)
+
             print(report)
             return []
 
@@ -947,11 +1006,14 @@ class SimplexMethodSolver(QObject):
 
         point = SimplexMethodSolver.get_point_answer(simplex_table, basis)
         value_function = SimplexMethodSolver.get_function_answer(simplex_table, method)
-        self.answer_on_simplex_method_received.emit(point, value_function)
+
+        if is_need_to_report:
+            self.answer_on_simplex_method_received.emit(point, value_function)
+
         SimplexMethodSolver.print_answer(point, value_function)
         return True
 
-    def check_answer_to_artificial_basis_method(self, result_simplex_cycle, simplex_table):
+    def check_answer_to_artificial_basis_method(self, result_simplex_cycle, simplex_table, is_need_to_report=True):
         """
         Реализует проверку ответа при завершении итераций на метода искусственого базиса
         :param result_simplex_cycle: результат (базис, вспомогательная симплекс-таблица)
@@ -960,7 +1022,10 @@ class SimplexMethodSolver(QObject):
         """
         if not result_simplex_cycle:
             report = "Функция неограничена"
-            self.report_received.emit(report)
+
+            if is_need_to_report:
+                self.report_received.emit(report)
+
             print(report)
             return []
 
@@ -982,7 +1047,10 @@ class SimplexMethodSolver(QObject):
 
             if basis[i] >= len(simplex_table[0]) - 1:
                 report = f"Базис содержит искуственную переменную: {basis[i] + 1}"
-                self.report_received.emit(report)
+
+                if is_need_to_report:
+                    self.report_received.emit(report)
+
                 print(report)
 
                 # Для i строки ищем ненулевой коэффициент в строке, он войдет в базис вместо искуственной переменной
@@ -997,17 +1065,23 @@ class SimplexMethodSolver(QObject):
                         tmp_table = self.go_to_base(tmp_basis, tmp_table)
                         if tmp_table == []:
                             report = f"Не удалось перейти к новому базису: {tmp_basis}"
-                            self.report_received.emit(report)
+
+                            if is_need_to_report:
+                                self.report_received.emit(report)
+
                             print(report)
                             continue
 
                         real_tmp_basis = self.get_basis_simplex_table_in_the_right_order(tmp_table, tmp_basis)
 
                         supporting_simplex_table = tmp_table
-                        self.simplex_table_to_a_new_step_received.emit(supporting_simplex_table, real_tmp_basis)
+
+                        if is_need_to_report:
+                            self.simplex_table_to_a_new_step_received.emit(supporting_simplex_table, real_tmp_basis)
 
                         result_simplex_cycle = self.run_the_simplex_method_cycle(real_tmp_basis,
-                                                                                 supporting_simplex_table)
+                                                                                 supporting_simplex_table,
+                                                                                 is_need_to_report)
 
                         if result_simplex_cycle != []:
                             basis = result_simplex_cycle[1]
@@ -1018,7 +1092,10 @@ class SimplexMethodSolver(QObject):
                 # Поверяем, что не осталось
                 if not variable_artificial_is_replaces:
                     report = "Функция неограничена"
-                    self.report_received.emit(report)
+
+                    if is_need_to_report:
+                        self.report_received.emit(report)
+
                     print(report)
                     return []
 
@@ -1029,13 +1106,19 @@ class SimplexMethodSolver(QObject):
         if supporting_simplex_table[-1][-1] < 0:
             # Значение функции отрицательно => функция неограничена
             report = "Функция неограничена"
-            self.report_received.emit(report)
+
+            if is_need_to_report:
+                self.report_received.emit(report)
+
             print(report)
             return []
         elif supporting_simplex_table[-1][-1] > 0:
             # Значение функции положительно => исходная система несовместна
             report = "Система несовместна"
-            self.report_received.emit(report)
+
+            if is_need_to_report:
+                self.report_received.emit(report)
+
             print(report)
             return []
 
@@ -1044,10 +1127,12 @@ class SimplexMethodSolver(QObject):
         for i in range(len(supporting_simplex_table) - 1):
             point[basis[i]] = supporting_simplex_table[i][-1]
 
-        self.basis_found_in_artificial_method.emit(point)
+        if is_need_to_report:
+            self.basis_found_in_artificial_method.emit(point)
+
         return basis
 
-    def solve_artificial_basis_method(self, function, limits, method):
+    def solve_artificial_basis_method(self, function, limits, method, is_need_to_report=True):
         """
         Реализует решение задачи минимизации/максимизации целевой функции методом искуственного базиса
         :param function: функция
@@ -1071,7 +1156,10 @@ class SimplexMethodSolver(QObject):
         # Ранг матрицы ограничений > количество переменных => задача некорректна
         if rank_matrix > len(limits[0]) - 1:
             report = "Ранг матрицы ограничений больше, чем количество переменных. Исходная задача некорректна"
-            self.report_received.emit(report)
+
+            if is_need_to_report:
+                self.report_received.emit(report)
+
             print(report)
             return []
 
@@ -1087,7 +1175,11 @@ class SimplexMethodSolver(QObject):
                                                                                        count_variables)
         print("Вспомогательная задача")
         SimplexMethodSolver.print_simplex_table(supporting_simplex_table)
-        self.support_simplex_table_received.emit(supporting_simplex_table, basis)
 
-        result_simplex_cycle = self.run_the_simplex_method_cycle(basis, supporting_simplex_table)
-        return self.check_answer_to_artificial_basis_method(result_simplex_cycle, simplex_table)
+        if is_need_to_report:
+            self.support_simplex_table_received.emit(supporting_simplex_table, basis)
+
+        result_simplex_cycle = self.run_the_simplex_method_cycle(basis, supporting_simplex_table,
+                                                                 is_need_to_report=is_need_to_report)
+        return self.check_answer_to_artificial_basis_method(result_simplex_cycle, simplex_table,
+                                                            is_need_to_report=is_need_to_report)
