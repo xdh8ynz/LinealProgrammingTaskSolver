@@ -115,12 +115,13 @@ class MainWindow(QMainWindow):
         self.scroll_area_graphic_tab.setWidget(self.graphic_tab)
         self.tabs.addTab(self.scroll_area_graphic_tab, "Графический 2D метод")
 
+        self.graphic_method_backend.report_received.connect(self.on_graphic_method_report_received)
+
         self.about_application_tab = AboutApplicationTab()
         self.scroll_area_about_page = QScrollArea()
         self.scroll_area_about_page.setWidgetResizable(True)
         self.scroll_area_about_page.setWidget(self.about_application_tab)
         self.tabs.addTab(self.scroll_area_about_page, "О приложении")
-
 
         self.input_basis_dialog = InputBaseDialog()
         self.input_basis_dialog.basis_is_selected.connect(self.on_basis_selected)
@@ -128,7 +129,12 @@ class MainWindow(QMainWindow):
         self.exit_dialog = ExitDialog()
         self.exit_dialog.signal_to_close_app.connect(lambda: self.signal_to_close_app.emit())
 
-
+    def on_graphic_method_report_received(self, report):
+        self.graphic_tab.clear()
+        self.graphic_tab.add_title()
+        self.graphic_tab.add_report(report)
+        if self.tabs.currentIndex() != 2:
+            self.tabs.setCurrentIndex(2)
 
     def show_exit_dialog(self):
         """
@@ -207,7 +213,6 @@ class MainWindow(QMainWindow):
         self.__all_simplex_tables = self.__all_simplex_tables[:-1]
         self.__simplex_table = self.__all_simplex_tables[-1]
 
-
     def on_report_received(self, report):
         """
         Обработка сигнала - получения результата в симплекс метода (ошибки)
@@ -224,7 +229,7 @@ class MainWindow(QMainWindow):
             return
 
         self.graphic_tab.function = result[0]
-        self.graphic_tab.limits =  result[1]
+        self.graphic_tab.limits = result[1]
         self.graphic_tab.basis = result[2]
         self.graphic_tab.peaks = result[3]
         self.graphic_tab.points = result[4]

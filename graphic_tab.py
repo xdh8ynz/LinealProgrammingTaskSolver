@@ -46,9 +46,12 @@ class GraphicTab(QWidget):
             if last_widget is not None:
                 last_widget.deleteLater()
 
-
-        self.canvas.deleteLater()
-        self.navigation_tab.deleteLater()
+        try:
+            self.canvas.deleteLater()
+            self.navigation_tab.deleteLater()
+        except RuntimeError:
+            # Объект был ранее удалён -> выбрасывается исключением
+            return
 
     def add_title(self):
         title = QLabel("Графический 2D метод")
@@ -143,6 +146,15 @@ class GraphicTab(QWidget):
         self.main_layout.addSpacing(self.height_space)
         self.main_layout.addWidget(answer_field)
         self.main_layout.addSpacing(self.height_space)
+
+    def add_report(self, report):
+        label_report = QLabel(report)
+        label_report.setAlignment(Qt.AlignmentFlag.AlignHCenter)
+        font = QFont()
+        font.setBold(True)
+        font.setPixelSize(self.font_size)
+        label_report.setFont(font)
+        self.main_layout.addWidget(label_report)
 
     def paint_graph(self):
 

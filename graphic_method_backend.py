@@ -1,9 +1,7 @@
 import copy
 from fractions import Fraction
 
-from PySide6.QtCore import QObject
-from PySide6.QtWidgets import QLabel
-
+from PySide6.QtCore import QObject, Signal
 from gauss_method import GaussMethod
 from method import Method
 from simplex_method_backend import SimplexMethodSolver
@@ -11,6 +9,8 @@ from supporting_functions import Helper
 
 
 class GraphicMethodBackend(QObject):
+    report_received = Signal(str)
+
     def __init__(self):
         super().__init__()
 
@@ -93,36 +93,15 @@ class GraphicMethodBackend(QObject):
         elif len(limits[0]) == 2:
             limits.append([Fraction(1, 1), Fraction(0, 1)])
 
-        print(
-            """
-            Список тестовых ограничений
-            """
-        )
-
-        Helper.print_matrix(limits)
-
         for i in range(len(limits)):
             for j in range(len(limits)):
                 if j == i:
                     continue
 
                 matrix = [copy.deepcopy(limits[i]), copy.deepcopy(limits[j])]
-
-                print("до")
-                Helper.print_matrix(matrix)
-
                 GaussMethod.implement_straight_stoke(matrix)
-
-                print("после прямого")
-                Helper.print_matrix(matrix)
-
                 GaussMethod.implement_reverse_stroke(matrix)
-                print("после обратного")
-                Helper.print_matrix(matrix)
-
                 point_potential = [matrix[0][-1], matrix[1][-1]]
-
-                print(point_potential)
 
                 if point_potential in peaks:
                     continue
@@ -198,19 +177,11 @@ class GraphicMethodBackend(QObject):
 
     def find_answer(self, old_basis, new_basis, new_limits, function, peaks, method):
         if method == Method.MINIMIZE:
-
             value_peak, value_func = self.find_minimum(function, peaks)
-
         else:
             value_peak, value_func = self.find_maximum(function, peaks)
 
-        print("Значение функции", value_func)
-        print("Точка", value_peak)
-
         point = self.get_point_answer(value_peak, old_basis, new_basis, new_limits)
-
-        print("Значение точки", point)
-
         return [point, value_func]
 
     # TODO: реализовать методы в Solver без комментариев и репортов
@@ -221,7 +192,6 @@ class GraphicMethodBackend(QObject):
                                                                     method, False)
 
         if basis == []:
-            print("На этапе искуственного базиса не удалось подобрать оптимальный базис")
             return False
 
         return simplex_method_solver.solve_base_simplex_method(copy.deepcopy(function), copy.deepcopy(limits),
@@ -241,12 +211,15 @@ class GraphicMethodBackend(QObject):
         # Ранг матрицы ограничений > количество переменных => задача некорректна
         if rank_matrix > len(limits[0]) - 1:
             report = "Ранг матрицы ограничений больше, чем количество переменных. Исходная задача некорректна"
-            # self.report_received.emit(report) // TODO: исправить
-            print(report)
+            self.report_received.emit(report)
             return
 
         if not self.check_function_is_limited(limits, function, method):
-            print("Функция неограничена")  # TODO: исправить
+            print("Проверка завершена")
+
+            report = "Функция неограничена"
+            print(report)
+            self.report_received.emit(report)
             return
 
         table = []
@@ -258,48 +231,34 @@ class GraphicMethodBackend(QObject):
                 table.append(limits[i])
 
         GaussMethod.implement_straight_stoke(table)
-
-        print("После прямого хода")
         Helper.print_matrix(table)
-
-        print("После обратного хода")
-
         GaussMethod.implement_reverse_stroke(table)
         Helper.print_matrix(table)
 
         basis = self.find_basis(table)
 
-        print("В базисе ", basis)
-
         new_function = self.change_function_to_basis(function, table, basis)
-
-        print("Новая функция", new_function)
-
         new_limits = self.change_limits_to_basis(table, basis)
-
-        print("Новые ограничений")
         Helper.print_matrix(new_limits)
-
         new_basis = self.find_basis_to_new_system(table, basis)
-        print("Базис для получившейся задачи", new_basis)
 
-        # TODO: добавить обработкуд
         if len(new_basis) > 2:
-            print("Ошибка")
+            report = "Не удалось свести задачу к двумерной или одномерной. Не решить задачу графическим 2D методом"
+            print(report)
+            self.report_received.emit(report)
             return []
 
         peaks = self.find_peaks(copy.deepcopy(new_limits))
-        print("Вершины многоугольника")
         Helper.print_matrix(peaks)
 
         points = self.find_points_in_polygon(new_limits, peaks)
-        print("Точки в области")
         Helper.print_matrix(points)
 
         answer = self.find_answer(basis, new_basis, new_limits, new_function, peaks, method)
 
         if not self.check_answer(answer[0], limits):
-            print("Нет решения")
+            report = "Не удалось найти точку, в которой достигается минимум/максимум целевой функции"
+            self.report_received.emit(report)
             return []
 
         return [new_function, new_limits, new_basis, peaks, points, answer]
