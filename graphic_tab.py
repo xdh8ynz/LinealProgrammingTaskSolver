@@ -143,9 +143,7 @@ class GraphicTab(QWidget):
         answer_field.setAlignment(Qt.AlignmentFlag.AlignHCenter | Qt.AlignmentFlag.AlignVCenter)
         answer_field.setReadOnly(True)
 
-        self.main_layout.addSpacing(self.height_space)
         self.main_layout.addWidget(answer_field)
-        self.main_layout.addSpacing(self.height_space)
 
     def add_report(self, report):
         label_report = QLabel(report)
