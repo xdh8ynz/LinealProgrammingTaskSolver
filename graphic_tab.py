@@ -12,8 +12,9 @@ from supporting_functions import Helper
 class GraphicTab(QWidget):
     font_size = 22
     margin_length = 10
-    free_coord = 10
+    free_coord = 1000
     height_space = 100
+    map_size = 66
 
     def __init__(self):
         super().__init__()
@@ -39,7 +40,6 @@ class GraphicTab(QWidget):
         self.navigation_tab = NavigationToolbar2QT(canvas=self.canvas)
         self.main_layout.addWidget(self.navigation_tab)
         self.main_layout.addWidget(self.canvas)
-
 
     def clear(self):
         for i in range(self.main_layout.count()):
@@ -93,10 +93,17 @@ class GraphicTab(QWidget):
         limit_for_lines = copy.deepcopy(self.limits)
 
         if len(self.limits[0]) == 3:
-            self.area.arrow(0, 0, 10, 0, head_width=0.15, head_length = 0.15, fc="#006400", ec="#006400")
-            self.area.arrow(0, 0, 0, 10, head_width=0.15, head_length=0.15, fc="#006400", ec="#006400")
+            self.area.arrow(0, 0, self.free_coord, 0, head_width=self.free_coord / self.map_size,
+                            head_length=self.free_coord / self.map_size,
+                            fc="#006400", ec="#006400")
+            self.area.arrow(0, 0, 0, self.free_coord, head_width=self.free_coord / self.map_size,
+                            head_length=self.free_coord
+                                        / self.map_size, fc="#006400",
+                            ec="#006400")
         elif len(self.limits[1]) == 2:
-            self.area.arrow(0, 0, 10, 0, head_width=0.15, head_length = 0.15, fc="#006400", ec="#006400")
+            self.area.arrow(0, 0, self.free_coord, 0, head_width=self.free_coord / self.map_size,
+                            head_length=self.free_coord / self.map_size,
+                            fc="#006400", ec="#006400")
 
         for i in range(len(self.limits)):
             x, y = self.get_points(limit_for_lines[i])
@@ -108,28 +115,23 @@ class GraphicTab(QWidget):
 
     def is_correct_area(self, first_limit, second_limit):
         for point in self.peaks:
-            if first_limit[0]*point[0] + first_limit[1]*point[1] < first_limit[2]:
+            if first_limit[0] * point[0] + first_limit[1] * point[1] < first_limit[2]:
                 return False
 
         for point in self.peaks:
-            if second_limit[0]*point[0] + second_limit[1]*point[1] < second_limit[2]:
+            if second_limit[0] * point[0] + second_limit[1] * point[1] < second_limit[2]:
                 return False
 
         return True
-
 
     # TODO: изменить границы
     def paint_polygon(self):
         x = [float(point[0]) for point in self.peaks]
         y = [float(point[1]) for point in self.peaks]
 
-
-        self.area.fill(x,y,  color="#70ff75")
+        self.area.fill(x, y, color="#70ff75")
 
         for perm in itertools.permutations(self.peaks):
-
-
-
             x = [float(point[0]) for point in perm]
             y = [float(point[1]) for point in perm]
 
@@ -181,7 +183,6 @@ class GraphicTab(QWidget):
         self.area.grid(True, linestyle='--', alpha=0.7)
         self.canvas = FigureCanvasQTAgg(self.plot)
         self.navigation_tab = NavigationToolbar2QT(canvas=self.canvas)
-
 
         self.main_layout.addWidget(self.navigation_tab)
         self.main_layout.addWidget(self.canvas)
