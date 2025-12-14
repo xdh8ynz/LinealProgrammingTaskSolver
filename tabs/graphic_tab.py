@@ -1,0 +1,211 @@
+import copy
+import itertools
+
+from PySide6.QtGui import QFont, Qt
+from PySide6.QtWidgets import QWidget, QVBoxLayout, QLabel, QTextEdit
+import matplotlib.pyplot as plt
+from matplotlib.backends.backend_qt import NavigationToolbar2QT
+from matplotlib.backends.backend_qtagg import FigureCanvasQTAgg
+from backend.supporting_functions import Helper
+
+
+class GraphicTab(QWidget):
+    """
+    Таб - решение задачи графическим способом
+    """
+    font_size = 22
+    margin_length = 10
+    free_coord = 1000
+    height_space = 100
+    map_size = 66
+
+    def __init__(self):
+        super().__init__()
+        self.main_layout = QVBoxLayout()
+        self.main_layout.setContentsMargins(self.margin_length, self.margin_length, self.margin_length,
+                                            self.margin_length)
+        self.setLayout(self.main_layout)
+
+        self.limits = []
+        self.function = []
+        self.basis = []
+        self.peaks = []
+        self.points = []
+        self.answer = []
+
+        title = QTextEdit("Графический двумерный метод")
+        title.setReadOnly(True)
+        self.main_layout.addWidget(title)
+
+        self.plot, self.area = plt.subplots(figsize=(12, 9))
+        self.canvas = FigureCanvasQTAgg(self.plot)
+        self.area.grid(True, linestyle='--', alpha=0.7)
+        self.navigation_tab = NavigationToolbar2QT(canvas=self.canvas)
+        self.main_layout.addWidget(self.navigation_tab)
+        self.main_layout.addWidget(self.canvas)
+
+    def clear(self):
+        """
+        Реализует очищение содержимого таба
+        """
+        for i in range(self.main_layout.count()):
+            last_widget = self.main_layout.itemAt(i).widget()
+            if last_widget is not None:
+                last_widget.deleteLater()
+
+        try:
+            self.canvas.deleteLater()
+            self.navigation_tab.deleteLater()
+        except RuntimeError:
+            # Объект был ранее удалён -> выбрасывается исключением
+            return
+
+    def add_title(self):
+        """
+        Реализует добавление заголовка для таба
+        """
+        title = QLabel("Графический 2D метод")
+        title.setAlignment(Qt.AlignmentFlag.AlignHCenter)
+        font = QFont()
+        font.setBold(True)
+        font.setPixelSize(self.font_size)
+        title.setFont(font)
+        self.main_layout.addWidget(title)
+
+    def get_points(self, limit):
+        """
+        Возвращает точки для отрисовки
+        :param limit: список ограничения
+        :return: точки для отрисовки
+        """
+        if len(limit) == 2:
+            return [limit[1] / limit[0], [0]]
+
+        a, b, c = limit[0], limit[1], limit[2]
+
+        if a == 0 and b == 0:
+            return [[], []]
+
+        if a == 0 and b != 0:
+            x = [0, self.free_coord]
+            y = [c / b, c / b]
+            return [x, y]
+
+        if a != 0 and b == 0:
+            x = [c / a, c / a]
+            y = [0, self.free_coord]
+            return [x, y]
+
+        if a != 0 and b != 0:
+            x = [0, self.free_coord]
+            y = [c / b, (c - self.free_coord * a) / b]
+            return [x, y]
+
+        return [[], []]
+
+    def paint_lines(self):
+        """
+        Реализует отрисовку прямых
+        """
+        limit_for_lines = copy.deepcopy(self.limits)
+
+        if len(self.limits[0]) == 3:
+            self.area.arrow(0, 0, self.free_coord, 0, head_width=self.free_coord / self.map_size,
+                            head_length=self.free_coord / self.map_size,
+                            fc="#006400", ec="#006400")
+            self.area.arrow(0, 0, 0, self.free_coord, head_width=self.free_coord / self.map_size,
+                            head_length=self.free_coord
+                                        / self.map_size, fc="#006400",
+                            ec="#006400")
+        elif len(self.limits[1]) == 2:
+            self.area.arrow(0, 0, self.free_coord, 0, head_width=self.free_coord / self.map_size,
+                            head_length=self.free_coord / self.map_size,
+                            fc="#006400", ec="#006400")
+
+        for i in range(len(self.limits)):
+            x, y = self.get_points(limit_for_lines[i])
+            self.area.plot(x, y)
+
+    def paint_points(self):
+        """
+        Реализует отрисовку вершин
+        """
+        for point in self.peaks:
+            self.area.scatter(point[0], point[1], marker='o')
+
+
+    def paint_polygon(self):
+        """
+        Закрашивает область-многоугольник
+        """
+        x = [float(point[0]) for point in self.peaks]
+        y = [float(point[1]) for point in self.peaks]
+
+        self.area.fill(x, y, color="#70ff75")
+
+        for perm in itertools.permutations(self.peaks):
+            x = [float(point[0]) for point in perm]
+            y = [float(point[1]) for point in perm]
+
+            self.area.fill(x, y, color="#70ff75")
+
+    def add_answer(self):
+        """
+        Добавляет ответ на задачу
+        """
+        point = self.answer[0]
+        function = self.answer[1]
+
+        answer_to_task = "f ("
+        for i in range(len(point)):
+            answer_to_task += str(point[i]) + " "
+        answer_to_task += f") = {str(function)}"
+
+        answer_field = QTextEdit(f"Ответ: {answer_to_task}")
+        font = QFont()
+        font.setBold(True)
+        font.setPixelSize(self.font_size)
+        answer_field.setFont(font)
+        answer_field.setAlignment(Qt.AlignmentFlag.AlignHCenter | Qt.AlignmentFlag.AlignVCenter)
+        answer_field.setReadOnly(True)
+
+        self.main_layout.addWidget(answer_field)
+
+    def add_report(self, report):
+        """
+        Добавляет отчет
+        :param report: отчет
+        """
+        label_report = QLabel(report)
+        label_report.setAlignment(Qt.AlignmentFlag.AlignHCenter)
+        font = QFont()
+        font.setBold(True)
+        font.setPixelSize(self.font_size)
+        label_report.setFont(font)
+        self.main_layout.addWidget(label_report)
+
+    def paint_graph(self):
+        print("Функция", self.function)
+
+        print("Ограничения")
+        Helper.print_matrix(self.limits)
+
+        print("Базис", self.basis)
+
+        self.plot, self.area = plt.subplots(figsize=(12, 8))
+        self.area.set_xlabel("x" + str(self.basis[0] + 1))
+
+        if len(self.basis) == 2:
+            self.area.set_ylabel("x" + str(self.basis[1] + 1))
+
+        self.area.grid(True, linestyle='--', alpha=0.7)
+        self.canvas = FigureCanvasQTAgg(self.plot)
+        self.navigation_tab = NavigationToolbar2QT(canvas=self.canvas)
+
+        self.main_layout.addWidget(self.navigation_tab)
+        self.main_layout.addWidget(self.canvas)
+
+        self.paint_lines()
+        self.paint_points()
+        self.paint_polygon()
+        self.add_answer()

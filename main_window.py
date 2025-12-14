@@ -5,17 +5,17 @@ from PySide6.QtWidgets import QVBoxLayout, QScrollArea, QTabWidget, QMainWindow,
     QStyle
 from PySide6.QtCore import Signal
 
-from AboutApplicationTab import AboutApplicationTab
-from exit_dialog import ExitDialog
-from graphic_method_backend import GraphicMethodBackend
-from graphic_tab import GraphicTab
-from input_base_dialog import InputBaseDialog
+from backend.graphic_method_backend import GraphicMethodBackend
+from tabs.AboutApplicationTab import AboutApplicationTab
+from dialogs.exit_dialog import ExitDialog
+from tabs.graphic_tab import GraphicTab
+from dialogs.input_base_dialog import InputBaseDialog
 from method import Method
-from simplex_method_backend import SimplexMethodSolver
-from simplex_tab import SimplexTab
-from supporting_functions import Helper
-from task_condition_tab import TaskConditionTab
-from warning_step_by_step_graphic_dialog import WarningStepByStepGraphicDialog
+from backend.simplex_method_backend import SimplexMethodSolver
+from tabs.simplex_tab import SimplexTab
+from backend.supporting_functions import Helper
+from tabs.task_condition_tab import TaskConditionTab
+from dialogs.warning_step_by_step_graphic_dialog import WarningStepByStepGraphicDialog
 
 
 class MainWindow(QMainWindow):
@@ -115,6 +115,7 @@ class MainWindow(QMainWindow):
         self.scroll_area_graphic_tab.setWidgetResizable(True)
         self.scroll_area_graphic_tab.setWidget(self.graphic_tab)
         self.tabs.addTab(self.scroll_area_graphic_tab, "Графический 2D метод")
+        self.tabs.setTabEnabled(2, False)
 
         self.graphic_method_backend.report_received.connect(self.on_graphic_method_report_received)
 
@@ -131,13 +132,20 @@ class MainWindow(QMainWindow):
         self.exit_dialog.signal_to_close_app.connect(lambda: self.signal_to_close_app.emit())
 
         self.warning_graphic_dialog = WarningStepByStepGraphicDialog()
-        self.problem_condition_tab.signal_to_show_warning_graphic_dialog.connect(lambda: self.show_warning_graphic_dialog())
+        self.problem_condition_tab.signal_to_show_warning_graphic_dialog.connect(
+            lambda: self.show_warning_graphic_dialog())
 
     def show_warning_graphic_dialog(self):
+        """
+        Открывает диалог-предупреждение для графического метода
+        """
         self.warning_graphic_dialog.show()
 
-
     def on_graphic_method_report_received(self, report):
+        """
+        Реализует добавление отчета для графического метода
+        :param report: репорт
+        """
         self.graphic_tab.clear()
         self.graphic_tab.add_title()
         self.graphic_tab.add_report(report)
@@ -229,8 +237,6 @@ class MainWindow(QMainWindow):
         self.simplex_tab.add_report(report)
 
     def on_signal_to_solve_graphic_method(self, function, limits, method):
-        print("графический метод")
-
         result = self.graphic_method_backend.solve(function, limits, method)
 
         if not result:
@@ -247,6 +253,7 @@ class MainWindow(QMainWindow):
         self.graphic_tab.add_title()
         self.graphic_tab.paint_graph()
 
+        self.tabs.setTabEnabled(2, True)
         self.tabs.setCurrentIndex(2)
 
     def on_signal_to_solve_artificial_base_method(self, function, limits, method):
