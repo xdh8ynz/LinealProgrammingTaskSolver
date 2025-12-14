@@ -51,6 +51,8 @@ class GraphicMethodBackend(QObject):
         for i in range(len(limits)):
             for j in range(len(limits[i])):
                 if j not in basis:
+                    if i >= len(basis):
+                        continue
                     mn = function[basis[i]]
                     if j < len(limits[i]) - 1:
                         function[j] += limits[i][j] * mn * (-1)
