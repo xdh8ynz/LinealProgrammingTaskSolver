@@ -138,6 +138,9 @@ class GraphicMethodBackend(QObject):
         count_var = len(new_basis) + len(new_limits)
         point = [Fraction(0, 1) for _ in range(count_var)]
 
+        if not peak:
+            return []
+
         for i in range(len(new_basis)):
             point[new_basis[i]] = peak[i]
 
@@ -242,7 +245,8 @@ class GraphicMethodBackend(QObject):
         answer = []
 
         if len(peaks) == 0:
-            return answer
+            self.report_received.emit("Не удалось свести задачу к двумерной")
+            return [answer, []]
 
         min_value = self.get_value_function_in_peak(function, peaks[0])
         point = peaks[0]
