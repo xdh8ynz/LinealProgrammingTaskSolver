@@ -7,7 +7,6 @@ from backend.supporting_functions import Helper
 from method import Method
 from fractions import Fraction
 
-
 MAXIMUM_NUMBER_OF_ITERATION = 10000
 
 
@@ -648,7 +647,7 @@ class SimplexMethodSolver(QObject):
         """
         used_basis = copy.deepcopy(basis_that_used)
 
-        result_move = self.move_simplex_method(basis, simplex_table, used_basis, is_need_to_report = is_need_to_report)
+        result_move = self.move_simplex_method(basis, simplex_table, used_basis, is_need_to_report=is_need_to_report)
 
         if result_move == []:
 
@@ -704,7 +703,7 @@ class SimplexMethodSolver(QObject):
             print("Шаг симплекс метода", i)
 
             result_implement_simplex_method = self.implement_simplex_move(basis, simplex_table, used_basis,
-                                                                          is_need_to_report = is_need_to_report)
+                                                                          is_need_to_report=is_need_to_report)
 
             if result_implement_simplex_method == []:
                 break
@@ -796,7 +795,7 @@ class SimplexMethodSolver(QObject):
             self.simplex_table_to_a_new_step_received.emit(simplex_table, basis)
 
         result_simplex_cycle = self.run_the_simplex_method_cycle(basis, simplex_table, [copy.deepcopy(basis)],
-                                                                 is_need_to_report = is_need_to_report)
+                                                                 is_need_to_report=is_need_to_report)
 
         if not result_simplex_cycle:
             report = "Функция неограничена"
@@ -904,6 +903,12 @@ class SimplexMethodSolver(QObject):
         rank_matrix, pos_zero_row = Helper.get_rang_matrix(limits)
         print("Ранг матрицы", rank_matrix)
         print("Позиции нулевых ограничений", pos_zero_row)
+
+        if not limits:
+            report = "В ходе решения не осталось уникальных ограничений. Не удалось решить задачу"
+            self.report_received.emit(report)
+            print(report)
+            return []
 
         # Ранг матрицы ограничений > количество переменных => задача некорректна
         if rank_matrix > len(limits[0]) - 1:
@@ -1088,7 +1093,7 @@ class SimplexMethodSolver(QObject):
 
                         result_simplex_cycle = self.run_the_simplex_method_cycle(real_tmp_basis,
                                                                                  supporting_simplex_table,
-                                                                                 is_need_to_report = is_need_to_report)
+                                                                                 is_need_to_report=is_need_to_report)
 
                         if result_simplex_cycle != []:
                             basis = result_simplex_cycle[1]
@@ -1160,6 +1165,16 @@ class SimplexMethodSolver(QObject):
         rank_matrix, pos_zero_row = Helper.get_rang_matrix(limits)
         print("Ранг матрицы", rank_matrix)
         print("Позиции нулевых ограничений", pos_zero_row)
+
+        # Нет ограничений => нечего решать
+        if not limits:
+            report = "В результате решения задачи не осталось уникальных ограничений. Нет решения"
+
+            if is_need_to_report:
+                self.report_received.emit(report)
+
+            print(report)
+            return []
 
         # Ранг матрицы ограничений > количество переменных => задача некорректна
         if rank_matrix > len(limits[0]) - 1:

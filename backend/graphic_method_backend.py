@@ -316,6 +316,11 @@ class GraphicMethodBackend(QObject):
         print("Ранг матрицы", rank_matrix)
         print("Позиции нулевых ограничений", pos_zero_row)
 
+        if not limits:
+            report = "Невозможно свести задачу к двумерной"
+            self.report_received.emit(report)
+            return []
+
         # Ранг матрицы ограничений > количество переменных => задача некорректна
         if rank_matrix > len(limits[0]) - 1:
             report = "Ранг матрицы ограничений больше, чем количество переменных. Исходная задача некорректна"
