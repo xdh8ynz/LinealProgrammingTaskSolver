@@ -108,9 +108,11 @@ class GraphicMethodBackend(QObject):
         point_is_peak = True
         for i in range(len(limits)):
             if (len(limits[0]) == 3) and (limits[i][0] * point[0] + limits[i][1] * point[1] < limits[i][2]):
+                print("ТОЧКА НЕ ПОДХОДИТ В ОГРАЧЕНИЕ", limits[i])
                 point_is_peak = False
                 break
             if (len(limits[0]) == 2) and (limits[i][0] * point[0] < limits[i][1]):
+                print("ТОЧКА НЕ ПОДХОДИТ В ОГРАЧЕНИЕ", limits[i])
                 point_is_peak = False
                 break
         return point_is_peak
@@ -213,6 +215,9 @@ class GraphicMethodBackend(QObject):
         """
         peaks = []
 
+        print("СПИСОК в find_peaks")
+        Helper.print_matrix(limits)
+
         if len(limits[0]) == 3:
             limits.append([Fraction(1, 1), Fraction(0, 1), Fraction(0, 1)])
             limits.append([Fraction(0, 1), Fraction(1, 1), Fraction(0, 1)])
@@ -228,6 +233,21 @@ class GraphicMethodBackend(QObject):
                 GaussMethod.implement_straight_stoke(matrix)
                 GaussMethod.implement_reverse_stroke(matrix)
                 point_potential = [matrix[0][-1], matrix[1][-1]]
+
+                print("ПОТЕНЦИАЛЬНАЯ ТОЧКА", point_potential)
+
+                if point_potential in peaks:
+                    continue
+
+                if self.is_point_in_polygon(point_potential, limits):
+                    peaks.append(point_potential)
+
+        if len(limits[0]) == 2:
+            for i in range(len(limits)):
+                matrix = [copy.deepcopy(limits[i])]
+                GaussMethod.implement_straight_stoke(matrix)
+                GaussMethod.implement_reverse_stroke(matrix)
+                point_potential = [matrix[0][-1], Fraction(0, 1)]
 
                 if point_potential in peaks:
                     continue
@@ -271,7 +291,7 @@ class GraphicMethodBackend(QObject):
         answer = []
 
         if len(peaks) == 0:
-            return answer
+            return [[], answer]
 
         max_value = self.get_value_function_in_peak(function, peaks[0])
         point = peaks[0]
@@ -366,6 +386,7 @@ class GraphicMethodBackend(QObject):
             return []
 
         peaks = self.find_peaks(copy.deepcopy(new_limits))
+        print("ПОЛУЧЕНЫ ВЕРШИНЫ", len(peaks))
         Helper.print_matrix(peaks)
 
         points = self.find_points_in_polygon(new_limits, peaks)

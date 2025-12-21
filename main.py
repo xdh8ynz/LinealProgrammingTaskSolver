@@ -7,6 +7,10 @@ from main_window import MainWindow
 
 # TODO: протестировать все№
 
+# TODO: добавить еще какой-нибудь способ для заливки графиков
+
+# TODO: разобраться почему не проходит 37 тест (график), 62, 63, 65, 69, 74 (после 77)
+
 if __name__ == "__main__":
     application = QApplication()
     main_window = MainWindow()
