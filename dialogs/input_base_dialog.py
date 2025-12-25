@@ -13,7 +13,7 @@ class InputBaseDialog(QDialog):
         Реализует инициализацию компонентов диалога
         """
         super().__init__()
-        self.setWindowTitle("Entering the basis")
+        self.setWindowTitle("Ввод базиса")
 
         main_layout = QVBoxLayout()
         self.setLayout(main_layout)

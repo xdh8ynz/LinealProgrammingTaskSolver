@@ -11,7 +11,7 @@ class ExitDialog(QDialog):
 
     def __init__(self):
         super().__init__()
-        self.setWindowTitle("Exit")
+        self.setWindowTitle("Выход")
         self.setModal(True)
         self.main_layout = QVBoxLayout()
         self.setLayout(self.main_layout)

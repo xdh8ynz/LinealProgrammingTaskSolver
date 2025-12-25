@@ -22,8 +22,6 @@ class TaskConditionTab(QWidget):
     height_space = 60
     button_width = 250
     space_between_buttons = 50
-    image_height = 550
-    image_width = 430
     space_after_image = 100
     font_size = 18
     signal_to_solve_artificial_base_method = Signal(list, list, Method)
@@ -62,7 +60,7 @@ class TaskConditionTab(QWidget):
         label_image = QLabel()
         image = QPixmap("resources/background.png")
         label_image.setPixmap(
-            image.scaled(self.image_height, self.image_width, Qt.AspectRatioMode.KeepAspectRatioByExpanding))
+            image.scaled(self.width//3, self.height//4 + self.height//25, Qt.AspectRatioMode.KeepAspectRatioByExpanding))
         condition_layout.addSpacing(self.space_after_image)
         condition_layout.addWidget(label_image)
         main_layout.addLayout(condition_layout)
