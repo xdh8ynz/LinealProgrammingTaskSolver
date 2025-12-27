@@ -1,4 +1,6 @@
 import copy
+import os
+import sys
 from fractions import Fraction
 
 from backend.gauss_method import GaussMethod
@@ -293,6 +295,20 @@ class Helper:
         return f"{count_variables} {count_limits}"
 
     @staticmethod
+    def get_absolute_path(file_path):
+        """
+        Возвращает абсолютный путь к файлу для пути, находящегося на 2 уровня ниже
+        :param file_path: относительный путь к файлу
+        :return: абсолютный путь к файлу
+        """
+        if getattr(sys, 'frozen', False):
+            base = getattr(sys, '_MEIPASS', os.path.dirname(sys.executable))
+        else:
+            base = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+        return os.path.join(base, file_path)
+
+    @staticmethod
     def write_task(file_path, function, limits, method):
         """
         Реализует запись условий задачи в файл
@@ -301,7 +317,7 @@ class Helper:
         :param limits: список ограничений
         :param method: метод (минимизировать, максимизировать)
         """
-        with open(file_path, 'w+', encoding='utf-8') as file:
+        with open(Helper.get_absolute_path(file_path), 'w+', encoding='utf-8') as file:
             file.write(Helper.get_size_task_to_str(len(limits[0]) - 1, len(limits)) + "\n")
             file.write(Helper.convert_function_to_str(function, method) + "\n")
             file.write(Helper.get_limits_to_str(limits))
@@ -312,7 +328,7 @@ class Helper:
         Очищает содержимое файла
         :param file_path: путь к файлу
         """
-        with open(file_path, 'r+', encoding='utf-8') as file:
+        with open(Helper.get_absolute_path(file_path), 'r+', encoding='utf-8') as file:
             file.truncate(0)
 
     @staticmethod
@@ -322,7 +338,7 @@ class Helper:
         :return: строка, содержащая данные о приложении
         """
         data = ""
-        with open("resources/about_application.html", 'r+', encoding='utf-8') as file:
+        with open(Helper.get_absolute_path("resources/about_application.html"), 'r+', encoding='utf-8') as file:
             for line in file:
                 data += line
         return data

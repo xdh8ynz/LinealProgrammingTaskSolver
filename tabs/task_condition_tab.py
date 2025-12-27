@@ -58,7 +58,7 @@ class TaskConditionTab(QWidget):
             lambda count_limits: self.condition_widget.change_count_limits(count_limits))
         condition_layout.addWidget(self.task_parameters)
         label_image = QLabel()
-        image = QPixmap("resources/background.png")
+        image = QPixmap(Helper.get_absolute_path("resources/background.png"))
         label_image.setPixmap(
             image.scaled(self.width//3, self.height//4 + self.height//25, Qt.AspectRatioMode.KeepAspectRatioByExpanding))
         condition_layout.addSpacing(self.space_after_image)

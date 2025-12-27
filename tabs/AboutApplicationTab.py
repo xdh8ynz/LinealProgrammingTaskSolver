@@ -80,7 +80,7 @@ class AboutApplicationTab(QWidget):
         self.graphic_method_layout.addWidget(detail_about_graphic_method)
         self.graphic_method_layout.addSpacing(self.space_small)
 
-        cat_pixmap = QPixmap("resources/sad_cat.png")
+        cat_pixmap = QPixmap(Helper.get_absolute_path("resources/sad_cat.png"))
         input_pic = QLabel()
         input_pic.setPixmap(
             cat_pixmap.scaled(self.height()//2, self.width()//2, Qt.AspectRatioMode.KeepAspectRatioByExpanding))
@@ -91,7 +91,7 @@ class AboutApplicationTab(QWidget):
         step_input_label.setFont(font_data)
         self.graphic_method_layout.addWidget(step_input_label)
         self.graphic_method_layout.addSpacing(self.space_small)
-        input_pixmap = QPixmap("resources/input_condition.png")
+        input_pixmap = QPixmap(Helper.get_absolute_path("resources/input_condition.png"))
         input_pic = QLabel()
         input_pic.setPixmap(
             input_pixmap.scaled(self.height()//2, self.width()//2, Qt.AspectRatioMode.KeepAspectRatioByExpanding))
@@ -103,7 +103,7 @@ class AboutApplicationTab(QWidget):
         self.graphic_method_layout.addWidget(step_solve_label)
         self.graphic_method_layout.addSpacing(self.space_small)
 
-        condition_pixmap = QPixmap("resources/condition_graphic_method.png")
+        condition_pixmap = QPixmap(Helper.get_absolute_path("resources/condition_graphic_method.png"))
         condition_pic = QLabel()
         condition_pic.setPixmap(
             condition_pixmap.scaled(self.height()//2, self.width()//2, Qt.AspectRatioMode.KeepAspectRatioByExpanding))
@@ -115,7 +115,7 @@ class AboutApplicationTab(QWidget):
         self.graphic_method_layout.addWidget(step_receive_solution_label)
         self.graphic_method_layout.addSpacing(self.space_small)
 
-        solution_pixmap = QPixmap("resources/solve_graphic_method.png")
+        solution_pixmap = QPixmap(Helper.get_absolute_path("resources/solve_graphic_method.png"))
         solution_pic = QLabel()
         solution_pic.setPixmap(solution_pixmap.scaled(self.height()//2, self.width()//2, Qt.AspectRatioMode.KeepAspectRatioByExpanding))
         self.graphic_method_layout.addWidget(solution_pic)
@@ -142,7 +142,7 @@ class AboutApplicationTab(QWidget):
         self.artificial_simplex_layout.addWidget(step_input_label)
         self.artificial_simplex_layout.addSpacing(self.space_small)
 
-        input_pixmap = QPixmap("resources/input_condition.png")
+        input_pixmap = QPixmap(Helper.get_absolute_path("resources/input_condition.png"))
         input_pic = QLabel()
         input_pic.setPixmap(
             input_pixmap.scaled(self.height()//2, self.width()//2, Qt.AspectRatioMode.KeepAspectRatioByExpanding))
@@ -154,7 +154,7 @@ class AboutApplicationTab(QWidget):
         self.artificial_simplex_layout.addWidget(step_solve_label)
         self.artificial_simplex_layout.addSpacing(self.space_small)
 
-        condition_pixmap = QPixmap("resources/artificial_conditions.png")
+        condition_pixmap = QPixmap(Helper.get_absolute_path("resources/artificial_conditions.png"))
         condition_pic = QLabel()
         condition_pic.setPixmap(
             condition_pixmap.scaled(self.height()//2, self.width()//2, Qt.AspectRatioMode.KeepAspectRatioByExpanding))
@@ -166,7 +166,7 @@ class AboutApplicationTab(QWidget):
         self.artificial_simplex_layout.addWidget(automatic_simplex_method_label)
         self.artificial_simplex_layout.addSpacing(self.space_small)
 
-        automatic_method_pixmap = QPixmap("resources/automatic_artificial_method.png")
+        automatic_method_pixmap = QPixmap(Helper.get_absolute_path("resources/automatic_artificial_method.png"))
         automatic_method_pic = QLabel()
         automatic_method_pic.setPixmap(
             automatic_method_pixmap.scaled(self.height()//2, self.width()//2, Qt.AspectRatioMode.KeepAspectRatioByExpanding))
@@ -178,7 +178,7 @@ class AboutApplicationTab(QWidget):
         self.artificial_simplex_layout.addWidget(step_by_step_method_label)
         self.artificial_simplex_layout.addSpacing(self.space_small)
 
-        step_by_step_pixmap = QPixmap("resources/step_by_step_artificial_method.png")
+        step_by_step_pixmap = QPixmap(Helper.get_absolute_path("resources/step_by_step_artificial_method.png"))
         step_by_step_pic = QLabel()
         step_by_step_pic.setPixmap(
             step_by_step_pixmap.scaled(self.height()//2, self.width()//2, Qt.AspectRatioMode.KeepAspectRatioByExpanding))
@@ -204,7 +204,7 @@ class AboutApplicationTab(QWidget):
         self.base_simplex_layout.addWidget(step_input_label)
         self.base_simplex_layout.addSpacing(self.space_small)
 
-        input_pixmap = QPixmap("resources/input_condition.png")
+        input_pixmap = QPixmap(Helper.get_absolute_path("resources/input_condition.png"))
         input_pic = QLabel()
         input_pic.setPixmap(
             input_pixmap.scaled(self.height()//2, self.width()//2, Qt.AspectRatioMode.KeepAspectRatioByExpanding))
@@ -216,7 +216,7 @@ class AboutApplicationTab(QWidget):
         self.base_simplex_layout.addWidget(step_solve_label)
         self.base_simplex_layout.addSpacing(self.space_small)
 
-        condition_pixmap = QPixmap("resources/base_method_condition.png")
+        condition_pixmap = QPixmap(Helper.get_absolute_path("resources/base_method_condition.png"))
         condition_pic = QLabel()
         condition_pic.setPixmap(
             condition_pixmap.scaled(self.height()//2, self.width()//2, Qt.AspectRatioMode.KeepAspectRatioByExpanding))
@@ -228,7 +228,7 @@ class AboutApplicationTab(QWidget):
         self.base_simplex_layout.addWidget(input_dialog_label)
         self.base_simplex_layout.addSpacing(self.space_small)
 
-        input_dialog_pixmap = QPixmap("resources/input_dialog.png")
+        input_dialog_pixmap = QPixmap(Helper.get_absolute_path("resources/input_dialog.png"))
         input_dialog_pic = QLabel()
         input_dialog_pic.setPixmap(
             input_dialog_pixmap.scaled(self.height()//2, self.width()//2, Qt.AspectRatioMode.KeepAspectRatioByExpanding))
@@ -240,7 +240,7 @@ class AboutApplicationTab(QWidget):
         self.base_simplex_layout.addWidget(automatic_simplex_method_label)
         self.base_simplex_layout.addSpacing(self.space_small)
 
-        automatic_method_pixmap = QPixmap("resources/automatic_base_simplex_method.png")
+        automatic_method_pixmap = QPixmap(Helper.get_absolute_path("resources/automatic_base_simplex_method.png"))
         automatic_method_pic = QLabel()
         automatic_method_pic.setPixmap(
             automatic_method_pixmap.scaled(self.height()//2, self.width()//2, Qt.AspectRatioMode.KeepAspectRatioByExpanding))
@@ -252,7 +252,7 @@ class AboutApplicationTab(QWidget):
         self.base_simplex_layout.addWidget(step_by_step_method_label)
         self.base_simplex_layout.addSpacing(self.space_small)
 
-        step_by_step_pixmap = QPixmap("resources/step_by_step_simplex.png")
+        step_by_step_pixmap = QPixmap(Helper.get_absolute_path("resources/step_by_step_simplex.png"))
         step_by_step_pic = QLabel()
         step_by_step_pic.setPixmap(
             step_by_step_pixmap.scaled(self.height()//2, self.width()//2, Qt.AspectRatioMode.KeepAspectRatioByExpanding))
