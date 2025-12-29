@@ -16,7 +16,7 @@ class GraphicTab(QWidget):
     """
     font_size = 22
     margin_length = 10
-    free_coord = 1000
+    free_coord = 100
     height_space = 100
     space_under_exit_button = 60
     map_size = 66

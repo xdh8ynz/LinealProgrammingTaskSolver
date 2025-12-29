@@ -1153,6 +1153,9 @@ class SimplexMethodSolver(QObject):
         :param is_need_to_report True, если требуется отчет об успешности операции, иначе False
         """
 
+        function_original = copy.deepcopy(function)
+        limits_original = copy.deepcopy(limits)
+
         # Задача максимизации -> приводим её к зададаче минимизации
         if method == Method.MAXIMIZE:
             for i in range(0, len(function)):
@@ -1202,7 +1205,19 @@ class SimplexMethodSolver(QObject):
         if is_need_to_report:
             self.support_simplex_table_received.emit(supporting_simplex_table, basis)
 
+        # Решение методом искуственного базиса
         result_simplex_cycle = self.run_the_simplex_method_cycle(basis, supporting_simplex_table,
                                                                  is_need_to_report=is_need_to_report)
-        return self.check_answer_to_artificial_basis_method(result_simplex_cycle, simplex_table,
-                                                            is_need_to_report=is_need_to_report)
+
+        # Формирование ответа (получен искуственный базис)
+        optimal_basis = self.check_answer_to_artificial_basis_method(result_simplex_cycle, simplex_table,
+                                                                     is_need_to_report=is_need_to_report)
+
+        print("ПОЛУЧЕН ОПТИМАЛЬНЫЙ БАЗИС", optimal_basis)
+
+        if optimal_basis == []:
+            return []
+
+        # Решение классической симплекс задачи с полученным базисом
+        return self.solve_base_simplex_method(function_original, limits_original, optimal_basis, method,
+                                              is_need_to_report=is_need_to_report)

@@ -1,3 +1,8 @@
+QWidget
+{
+    background-color: #FFFFFF;
+}
+
 QLabel {
     background-color: #FFFFFF;
 }

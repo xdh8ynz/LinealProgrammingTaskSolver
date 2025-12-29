@@ -184,13 +184,12 @@ class GraphicMethodBackend(QObject):
         """
         simplex_method_solver = SimplexMethodSolver()
 
-        basis = simplex_method_solver.solve_artificial_basis_method(copy.deepcopy(function), copy.deepcopy(limits),
+        result_artificial_basis_method = simplex_method_solver.solve_artificial_basis_method(copy.deepcopy(function), copy.deepcopy(limits),
                                                                     method, False)
-        if not basis:
+        if not result_artificial_basis_method:
             return False
 
-        return simplex_method_solver.solve_base_simplex_method(copy.deepcopy(function), copy.deepcopy(limits),
-                                                               copy.deepcopy(basis), method, False)
+        return True
 
     def find_points_in_polygon(self, limits, peaks):
         """
