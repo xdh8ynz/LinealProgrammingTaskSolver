@@ -564,7 +564,7 @@ class SimplexMethodSolver(QObject):
             point[basis[i]] = copy_simplex_table[i][-1]
 
         self.basis_found_in_artificial_method.emit(point)
-        return basis
+        return [True, basis]
 
     def implement_simplex_move_with_select_basis(self, new_basis, simplex_table, used_basis, method):
         """
@@ -932,7 +932,7 @@ class SimplexMethodSolver(QObject):
         SimplexMethodSolver.print_simplex_table(supporting_simplex_table)
         self.support_simplex_table_received.emit(supporting_simplex_table, basis)
 
-        return []
+        return basis
 
     def solve_simplex_method_step_by_step(self, function, limits, method, basis, used_basis):
         """

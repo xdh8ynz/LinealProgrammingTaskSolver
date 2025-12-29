@@ -23,6 +23,7 @@ class SimplexTab(QWidget):
     signal_to_move_prev_basis = Signal()
     signal_to_move_next_basis = Signal(list)
     signal_to_change_enabled_next_button = Signal(bool)
+    signal_to_change_enabled_prev_button = Signal(bool)
     signal_to_show_exit_dialog = Signal()
 
     def __init__(self):
@@ -35,6 +36,7 @@ class SimplexTab(QWidget):
         self.__size_basis = 0
         self.__select_row = -1
         self.__select_column = -1
+        self.__task_end = False
 
         self.main_layout = QVBoxLayout()
         self.main_layout.setContentsMargins(self.margin_length, self.margin_length, self.margin_length,
@@ -69,6 +71,11 @@ class SimplexTab(QWidget):
 
         self.__select_row = -1
         self.__select_column = -1
+
+        if self.__task_end:
+            self.signal_to_change_enabled_prev_button.emit(False)
+        else:
+            self.signal_to_change_enabled_prev_button.emit(True)
 
     def on_table_clicked(self, index):
         """
@@ -126,6 +133,11 @@ class SimplexTab(QWidget):
         simpex_table_view.setFocusPolicy(Qt.FocusPolicy.NoFocus)
         self.main_layout.addWidget(simpex_table_view, 1)
 
+    def previous_widget_is_answer(self):
+        count_widget = self.main_layout.count() - 1
+        previous_widget = self.main_layout.itemAt(count_widget - 1).widget()
+        return isinstance(previous_widget, QTextEdit) or isinstance(previous_widget, QLabel)
+
     def remove_last_table(self):
         """
         Реализует удаление последней таблицы в виджете
@@ -139,6 +151,10 @@ class SimplexTab(QWidget):
             return False
 
         last_widget = self.main_layout.itemAt(count_widget).widget()
+
+        if self.previous_widget_is_answer():
+            self.signal_to_change_enabled_prev_button.emit(False)
+            return False
 
         if isinstance(last_widget, QTableView):
             last_widget.deleteLater()
@@ -179,6 +195,7 @@ class SimplexTab(QWidget):
 
             if isinstance(last_widget, QTableView) or isinstance(last_widget, QTextEdit):
                 last_widget.deleteLater()
+
 
     def highlight_cell(self, row, column):
         """
@@ -243,7 +260,6 @@ class SimplexTab(QWidget):
         font.setPixelSize(20)
         answer.setFont(font)
         self.main_layout.addWidget(answer)
-        self.signal_to_change_enabled_next_button.emit(False)
 
     def add_answer_on_simplex_method(self, point, function):
         """
@@ -279,4 +295,9 @@ class SimplexTab(QWidget):
         font.setPixelSize(20)
         answer.setFont(font)
         self.main_layout.addWidget(answer)
+
         self.signal_to_change_enabled_next_button.emit(False)
+
+        if report == "Функция неограничена" or report == "Система несовместна":
+            self.__task_end = True
+            self.signal_to_change_enabled_prev_button.emit(False)

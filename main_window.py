@@ -103,6 +103,8 @@ class MainWindow(QMainWindow):
         self.simplex_tab.signal_to_move_prev_basis.connect(self.move_to_prev_basis)
         self.simplex_tab.signal_to_change_enabled_next_button.connect(
             lambda is_enabled: self.button_next.setEnabled(is_enabled))
+        self.simplex_tab.signal_to_change_enabled_prev_button.connect(
+            lambda is_enabled: self.button_previous.setEnabled(is_enabled))
         self.scroll_area_simplex_tables = QScrollArea()
         self.scroll_area_simplex_tables.setWidgetResizable(True)
         self.scroll_area_simplex_tables.setWidget(self.simplex_widget)
@@ -192,6 +194,7 @@ class MainWindow(QMainWindow):
         :param positions: позиция в базисе переменной, на который будет подобрана новая переменная в базис
         """
         if not positions:
+            # Автоматический подбор
             if self.__is_base_simplex_method:
                 result_move = self.simplex_method_solver.implement_simplex_move(self.__used_basis[-1],
                                                                                 self.__simplex_table,
@@ -201,11 +204,29 @@ class MainWindow(QMainWindow):
                 result_move = self.simplex_method_solver.implement_simplex_move(self.__used_basis[-1],
                                                                                 self.__simplex_table,
                                                                                 self.__used_basis)
-                self.simplex_method_solver.check_answer_to_artificial_basis_method(result_move,
-                                                                                   self.__start_simplex_table)
+                optimal_basis = self.simplex_method_solver.check_answer_to_artificial_basis_method(result_move,
+                                                                                                   self.__start_simplex_table)
+
+                # Если решение методом искуственного базиса не закончено => выход
+                if not optimal_basis:
+                    return
+
+                # Метод искуственного базиса закончен => переводим изначальную таблицу к базису, найденному
+                # на этом этапе
+                self.__used_basis = [optimal_basis]
+                self.simplex_method_solver.solve_simplex_method_step_by_step(copy.deepcopy(self.__function),
+                                                                             copy.deepcopy(self.__limits),
+                                                                             self.__method,
+                                                                             optimal_basis, self.__used_basis)
+                self.__is_base_simplex_method = True
         else:
+            # Решение с новым базисом
             row = positions[0]
             column = positions[1]
+
+            print("ИСПОЛЬЗОВАННЫЕ БАЗИСЫ", self.__used_basis)
+
+            print("ЭТО БАЗОВЫЙ СИМПЛЕКС МЕТОД", self.__is_base_simplex_method)
 
             basis = copy.deepcopy(self.__used_basis[-1])
             basis[row] = column
@@ -215,10 +236,30 @@ class MainWindow(QMainWindow):
                                                                                          self.__used_basis,
                                                                                          self.__method)
             else:
-                self.simplex_method_solver.implement_artificial_simplex_move_with_select_basis(basis,
-                                                                                               self.__simplex_table,
-                                                                                               self.__used_basis,
-                                                                                               self.__start_simplex_table)
+                result_move = self.simplex_method_solver.implement_artificial_simplex_move_with_select_basis(basis,
+                                                                                                               self.__simplex_table,
+                                                                                                               self.__used_basis,
+                                                                                                               self.__start_simplex_table)
+
+                if not result_move[0]:
+                    return
+
+                optimal_basis = result_move[1]
+
+                print("ОПТИМАЛЬНЫЙ БАЗИС", optimal_basis)
+
+                # Если решение методом искуственного базиса не закончено => выход
+                if not optimal_basis:
+                    return
+
+                # Метод искуственного базиса закончен => переводим изначальную таблицу к базису, найденному
+                # на этом этапе
+                self.__used_basis = [optimal_basis]
+                self.simplex_method_solver.solve_simplex_method_step_by_step(copy.deepcopy(self.__function),
+                                                                             copy.deepcopy(self.__limits),
+                                                                             self.__method,
+                                                                             optimal_basis, self.__used_basis)
+                self.__is_base_simplex_method = True
 
     def move_to_prev_basis(self):
         """
@@ -301,7 +342,9 @@ class MainWindow(QMainWindow):
         self.__all_simplex_tables = []
         self.simplex_tab.delete_all_widgets()
         self.add_buttons()
-        self.simplex_method_solver.solve_artificial_basis_method_step_by_step(function, limits, method)
+        basis = self.simplex_method_solver.solve_artificial_basis_method_step_by_step(copy.deepcopy(self.__function),
+                                                                              copy.deepcopy(self.__limits), method)
+        self.__used_basis.append(basis)
         self.tabs.setTabEnabled(1, True)
         self.tabs.setCurrentIndex(1)
 
