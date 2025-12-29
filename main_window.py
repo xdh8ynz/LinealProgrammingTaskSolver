@@ -221,8 +221,6 @@ class MainWindow(QMainWindow):
         """
         Реализует переход к предыдущему базису
         """
-        if len(self.__all_simplex_tables) == 1:
-            return
 
         if self.simplex_tab.main_layout.count() <= 5:
             return
