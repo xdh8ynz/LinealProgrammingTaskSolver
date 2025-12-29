@@ -1,16 +1,17 @@
 from PySide6.QtCore import Qt, Signal
 from PySide6.QtGui import QFont, QPixmap, QIcon
-from PySide6.QtWidgets import QWidget, QLabel, QVBoxLayout, QToolButton, QStyle
+from PySide6.QtWidgets import QWidget, QLabel, QVBoxLayout, QToolButton, QStyle, QTextBrowser
 
 from backend.supporting_functions import Helper
+
 
 class AboutApplicationTab(QWidget):
     """
     Компонент, реализующий страницу о приложении
     """
     font_title = 22
-    font_instruction_title = 20
-    font_instruction_data = 18
+    medium_font_size = 20
+    small_font_size = 18
     data_width = 900
     size_margin = 10
     space_large = 60
@@ -42,18 +43,57 @@ class AboutApplicationTab(QWidget):
         self.main_layout.addSpacing(self.space_medium)
 
         self.instruction_layout = QVBoxLayout()
+        self.instruction_layout.setContentsMargins(self.size_margin, self.size_margin, self.size_margin,
+                                                   self.size_margin
+                                                   )
         self.base_simplex_layout = QVBoxLayout()
         self.artificial_simplex_layout = QVBoxLayout()
         self.graphic_method_layout = QVBoxLayout()
         self.main_layout.addLayout(self.instruction_layout)
         self.add_instruction()
 
-        about_application_label = QLabel(Helper.get_about_application_data())
+        about_application_label = QLabel()
+        about_application_label.setOpenExternalLinks(True)
+        about_application_label.setText(Helper.get_about_application_data())
         about_application_label.setContentsMargins(self.size_margin, self.size_margin, self.size_margin,
                                                    self.size_margin)
         self.main_layout.addWidget(about_application_label)
 
+        self.data_about_author_layout = QVBoxLayout()
+        self.data_about_author_layout.setContentsMargins(self.size_margin, self.size_margin, self.size_margin,
+                                                         self.size_margin)
+        self.add_data_about_author()
+        self.main_layout.addSpacing(2 * self.size_margin)
+        self.main_layout.addLayout(self.data_about_author_layout)
+
         self.setLayout(self.main_layout)
+
+    def add_data_about_author(self):
+        title = QLabel("Автор")
+        title.setAlignment(Qt.AlignmentFlag.AlignHCenter)
+        title.setStyleSheet("color: #006400;")
+        font_title = QFont()
+        font_title.setBold(True)
+        font_title.setPixelSize(self.medium_font_size)
+        title.setFont(font_title)
+        self.data_about_author_layout.addWidget(title)
+        self.data_about_author_layout.addSpacing(self.space_small)
+
+        font_data = QFont()
+        font_data.setPixelSize(self.small_font_size)
+        author_label = QLabel("Короткова Мария, ИВТ-31 (2025-2026 год)")
+        author_label.setAlignment(Qt.AlignmentFlag.AlignHCenter)
+        author_label.setFont(font_data)
+        self.data_about_author_layout.addWidget(author_label)
+        self.data_about_author_layout.addSpacing(self.space_small)
+
+        cat_pixmap = QPixmap(Helper.get_absolute_path("resources/cat_with_laptop.jpg"))
+        cat_pic = QLabel()
+        cat_pic.setAlignment(Qt.AlignmentFlag.AlignHCenter)
+        cat_pic.setPixmap(
+            cat_pixmap.scaled(self.height() // 2, self.width() // 2, Qt.AspectRatioMode.KeepAspectRatioByExpanding))
+        self.data_about_author_layout.addWidget(cat_pic)
+        self.data_about_author_layout.addSpacing(self.space_medium)
 
     def add_instruction(self):
         self.instruction_layout.addSpacing(self.space_medium)
@@ -70,7 +110,7 @@ class AboutApplicationTab(QWidget):
         title.setStyleSheet("color: #006400;")
         font_title = QFont()
         font_title.setBold(True)
-        font_title.setPixelSize(self.font_instruction_title)
+        font_title.setPixelSize(self.medium_font_size)
         title.setFont(font_title)
         self.graphic_method_layout.addWidget(title)
         self.graphic_method_layout.addSpacing(self.space_large)
@@ -78,7 +118,7 @@ class AboutApplicationTab(QWidget):
         # TODO: изменить, если реализую 3D метод
 
         font_data = QFont()
-        font_data.setPixelSize(self.font_instruction_data)
+        font_data.setPixelSize(self.small_font_size)
 
         detail_about_graphic_method = QLabel(
             "К сожалению, приложение предоставляет возможность только для двумерного решения."
@@ -91,7 +131,7 @@ class AboutApplicationTab(QWidget):
         cat_pixmap = QPixmap(Helper.get_absolute_path("resources/sad_cat.png"))
         input_pic = QLabel()
         input_pic.setPixmap(
-            cat_pixmap.scaled(self.height()//2, self.width()//2, Qt.AspectRatioMode.KeepAspectRatioByExpanding))
+            cat_pixmap.scaled(self.height() // 2, self.width() // 2, Qt.AspectRatioMode.KeepAspectRatioByExpanding))
         self.graphic_method_layout.addWidget(input_pic)
         self.graphic_method_layout.addSpacing(self.space_medium)
 
@@ -102,7 +142,7 @@ class AboutApplicationTab(QWidget):
         input_pixmap = QPixmap(Helper.get_absolute_path("resources/input_condition.png"))
         input_pic = QLabel()
         input_pic.setPixmap(
-            input_pixmap.scaled(self.height()//2, self.width()//2, Qt.AspectRatioMode.KeepAspectRatioByExpanding))
+            input_pixmap.scaled(self.height() // 2, self.width() // 2, Qt.AspectRatioMode.KeepAspectRatioByExpanding))
         self.graphic_method_layout.addWidget(input_pic)
         self.graphic_method_layout.addSpacing(self.space_medium)
 
@@ -114,7 +154,8 @@ class AboutApplicationTab(QWidget):
         condition_pixmap = QPixmap(Helper.get_absolute_path("resources/condition_graphic_method.png"))
         condition_pic = QLabel()
         condition_pic.setPixmap(
-            condition_pixmap.scaled(self.height()//2, self.width()//2, Qt.AspectRatioMode.KeepAspectRatioByExpanding))
+            condition_pixmap.scaled(self.height() // 2, self.width() // 2,
+                                    Qt.AspectRatioMode.KeepAspectRatioByExpanding))
         self.graphic_method_layout.addWidget(condition_pic)
         self.graphic_method_layout.addSpacing(self.space_medium)
 
@@ -125,15 +166,14 @@ class AboutApplicationTab(QWidget):
 
         solution_pixmap = QPixmap(Helper.get_absolute_path("resources/solve_graphic_method.png"))
         solution_pic = QLabel()
-        solution_pic.setPixmap(solution_pixmap.scaled(self.height()//2, self.width()//2, Qt.AspectRatioMode.KeepAspectRatioByExpanding))
+        solution_pic.setPixmap(solution_pixmap.scaled(self.height() // 2, self.width() // 2,
+                                                      Qt.AspectRatioMode.KeepAspectRatioByExpanding))
         self.graphic_method_layout.addWidget(solution_pic)
         self.graphic_method_layout.addSpacing(self.space_medium)
 
-
-
     def add_artificial_method_instruction(self):
         font_title = QFont()
-        font_title.setPixelSize(self.font_instruction_title)
+        font_title.setPixelSize(self.medium_font_size)
         font_title.setBold(True)
         title = QLabel("Как решить задачу методом искуственного базиса?")
         title.setAlignment(Qt.AlignmentFlag.AlignHCenter)
@@ -143,7 +183,7 @@ class AboutApplicationTab(QWidget):
         self.artificial_simplex_layout.addSpacing(self.space_large)
 
         font_data = QFont()
-        font_data.setPixelSize(self.font_instruction_data)
+        font_data.setPixelSize(self.small_font_size)
 
         step_input_label = QLabel("Шаг 1. Ввод условий")
         step_input_label.setFont(font_data)
@@ -153,7 +193,7 @@ class AboutApplicationTab(QWidget):
         input_pixmap = QPixmap(Helper.get_absolute_path("resources/input_condition.png"))
         input_pic = QLabel()
         input_pic.setPixmap(
-            input_pixmap.scaled(self.height()//2, self.width()//2, Qt.AspectRatioMode.KeepAspectRatioByExpanding))
+            input_pixmap.scaled(self.height() // 2, self.width() // 2, Qt.AspectRatioMode.KeepAspectRatioByExpanding))
         self.artificial_simplex_layout.addWidget(input_pic)
         self.artificial_simplex_layout.addSpacing(self.space_medium)
 
@@ -165,7 +205,8 @@ class AboutApplicationTab(QWidget):
         condition_pixmap = QPixmap(Helper.get_absolute_path("resources/artificial_conditions.png"))
         condition_pic = QLabel()
         condition_pic.setPixmap(
-            condition_pixmap.scaled(self.height()//2, self.width()//2, Qt.AspectRatioMode.KeepAspectRatioByExpanding))
+            condition_pixmap.scaled(self.height() // 2, self.width() // 2,
+                                    Qt.AspectRatioMode.KeepAspectRatioByExpanding))
         self.artificial_simplex_layout.addWidget(condition_pic)
         self.artificial_simplex_layout.addSpacing(self.space_medium)
 
@@ -177,7 +218,8 @@ class AboutApplicationTab(QWidget):
         automatic_method_pixmap = QPixmap(Helper.get_absolute_path("resources/automatic_artificial_method.png"))
         automatic_method_pic = QLabel()
         automatic_method_pic.setPixmap(
-            automatic_method_pixmap.scaled(self.height()//2, self.width()//2, Qt.AspectRatioMode.KeepAspectRatioByExpanding))
+            automatic_method_pixmap.scaled(self.height() // 2, self.width() // 2,
+                                           Qt.AspectRatioMode.KeepAspectRatioByExpanding))
         self.artificial_simplex_layout.addWidget(automatic_method_pic)
         self.artificial_simplex_layout.addSpacing(self.space_medium)
 
@@ -189,7 +231,8 @@ class AboutApplicationTab(QWidget):
         step_by_step_pixmap = QPixmap(Helper.get_absolute_path("resources/step_by_step_artificial_method.png"))
         step_by_step_pic = QLabel()
         step_by_step_pic.setPixmap(
-            step_by_step_pixmap.scaled(self.height()//2, self.width()//2, Qt.AspectRatioMode.KeepAspectRatioByExpanding))
+            step_by_step_pixmap.scaled(self.height() // 2, self.width() // 2,
+                                       Qt.AspectRatioMode.KeepAspectRatioByExpanding))
         self.artificial_simplex_layout.addWidget(step_by_step_pic)
         self.artificial_simplex_layout.addSpacing(self.space_medium)
 
@@ -201,11 +244,11 @@ class AboutApplicationTab(QWidget):
         self.base_simplex_layout.addSpacing(self.space_large)
         font_title = QFont()
         font_title.setBold(True)
-        font_title.setPixelSize(self.font_instruction_title)
+        font_title.setPixelSize(self.medium_font_size)
         title.setFont(font_title)
 
         font_data = QFont()
-        font_data.setPixelSize(self.font_instruction_data)
+        font_data.setPixelSize(self.small_font_size)
 
         step_input_label = QLabel("Шаг 1. Ввод условий")
         step_input_label.setFont(font_data)
@@ -215,7 +258,7 @@ class AboutApplicationTab(QWidget):
         input_pixmap = QPixmap(Helper.get_absolute_path("resources/input_condition.png"))
         input_pic = QLabel()
         input_pic.setPixmap(
-            input_pixmap.scaled(self.height()//2, self.width()//2, Qt.AspectRatioMode.KeepAspectRatioByExpanding))
+            input_pixmap.scaled(self.height() // 2, self.width() // 2, Qt.AspectRatioMode.KeepAspectRatioByExpanding))
         self.base_simplex_layout.addWidget(input_pic)
         self.base_simplex_layout.addSpacing(self.space_medium)
 
@@ -227,7 +270,8 @@ class AboutApplicationTab(QWidget):
         condition_pixmap = QPixmap(Helper.get_absolute_path("resources/base_method_condition.png"))
         condition_pic = QLabel()
         condition_pic.setPixmap(
-            condition_pixmap.scaled(self.height()//2, self.width()//2, Qt.AspectRatioMode.KeepAspectRatioByExpanding))
+            condition_pixmap.scaled(self.height() // 2, self.width() // 2,
+                                    Qt.AspectRatioMode.KeepAspectRatioByExpanding))
         self.base_simplex_layout.addWidget(condition_pic)
         self.base_simplex_layout.addSpacing(self.space_medium)
 
@@ -239,7 +283,8 @@ class AboutApplicationTab(QWidget):
         input_dialog_pixmap = QPixmap(Helper.get_absolute_path("resources/input_dialog.png"))
         input_dialog_pic = QLabel()
         input_dialog_pic.setPixmap(
-            input_dialog_pixmap.scaled(self.height()//2, self.width()//2, Qt.AspectRatioMode.KeepAspectRatioByExpanding))
+            input_dialog_pixmap.scaled(self.height() // 2, self.width() // 2,
+                                       Qt.AspectRatioMode.KeepAspectRatioByExpanding))
         self.base_simplex_layout.addWidget(input_dialog_pic)
         self.base_simplex_layout.addSpacing(self.space_medium)
 
@@ -251,7 +296,8 @@ class AboutApplicationTab(QWidget):
         automatic_method_pixmap = QPixmap(Helper.get_absolute_path("resources/automatic_base_simplex_method.png"))
         automatic_method_pic = QLabel()
         automatic_method_pic.setPixmap(
-            automatic_method_pixmap.scaled(self.height()//2, self.width()//2, Qt.AspectRatioMode.KeepAspectRatioByExpanding))
+            automatic_method_pixmap.scaled(self.height() // 2, self.width() // 2,
+                                           Qt.AspectRatioMode.KeepAspectRatioByExpanding))
         self.base_simplex_layout.addWidget(automatic_method_pic)
         self.base_simplex_layout.addSpacing(self.space_medium)
 
@@ -263,6 +309,7 @@ class AboutApplicationTab(QWidget):
         step_by_step_pixmap = QPixmap(Helper.get_absolute_path("resources/step_by_step_simplex.png"))
         step_by_step_pic = QLabel()
         step_by_step_pic.setPixmap(
-            step_by_step_pixmap.scaled(self.height()//2, self.width()//2, Qt.AspectRatioMode.KeepAspectRatioByExpanding))
+            step_by_step_pixmap.scaled(self.height() // 2, self.width() // 2,
+                                       Qt.AspectRatioMode.KeepAspectRatioByExpanding))
         self.base_simplex_layout.addWidget(step_by_step_pic)
         self.base_simplex_layout.addSpacing(self.space_medium)
