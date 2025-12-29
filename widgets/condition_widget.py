@@ -1,8 +1,8 @@
 from PySide6.QtGui import QFont, Qt
 from PySide6.QtWidgets import QWidget, QVBoxLayout, QLabel, QTableView, QFrame
 
-from models.function_model import FunctionModel
-from models.limits_model import LimitsModel
+from models_data.function_model import FunctionModel
+from models_data.limits_model import LimitsModel
 
 
 class ConditionWidget(QWidget):

@@ -14,7 +14,7 @@ if __name__ == "__main__":
     application = QApplication()
     main_window = MainWindow()
     main_window.setWindowTitle("Laboratory_MO")
-    main_window.setWindowIcon(QIcon(Helper.get_absolute_path("resources/icon_app.png")))
+    main_window.setWindowIcon(QIcon("resources/icon_app.png"))
 
     with open(Helper.get_absolute_path("resources/style.qss"), "r") as file:
         main_window.setStyleSheet(file.read())

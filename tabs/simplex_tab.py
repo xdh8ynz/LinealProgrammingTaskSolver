@@ -4,7 +4,7 @@ from PySide6.QtCore import QItemSelectionModel, Qt, Signal
 from PySide6.QtGui import QFont
 from PySide6.QtWidgets import QTextEdit, QWidget, QVBoxLayout, QLabel, QTableView
 
-from models.simplex_table_model import SimplexTableModel
+from models_data.simplex_table_model import SimplexTableModel
 
 
 class SimplexTab(QWidget):

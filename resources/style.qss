@@ -25,9 +25,11 @@ QTableView{
 }
 
 QTableView::item::hover{
+    color: black;
     background-color: #70ff75;
 }
 
 QTableView::item::selected{
+    color: black;
     background-color: #70ff75;
 }
