@@ -118,8 +118,9 @@ class MainWindow(QMainWindow):
         self.scroll_area_graphic_tab.setWidget(self.graphic_tab)
         self.tabs.addTab(self.scroll_area_graphic_tab, "Графический 2D метод")
         self.tabs.setTabEnabled(2, False)
-
         self.graphic_method_backend.report_received.connect(self.on_graphic_method_report_received)
+
+        self.graphic_tab.signal_to_show_exit_dialog.connect(self.show_exit_dialog)
 
         self.about_application_tab = AboutApplicationTab()
         self.scroll_area_about_page = QScrollArea()
@@ -253,6 +254,7 @@ class MainWindow(QMainWindow):
         self.graphic_tab.answer = result[5]
 
         self.graphic_tab.clear()
+        self.graphic_tab.add_exit_button()
         self.graphic_tab.add_title()
         self.graphic_tab.paint_graph()
 

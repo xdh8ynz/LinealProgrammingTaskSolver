@@ -1,8 +1,9 @@
 import copy
 import itertools
 
-from PySide6.QtGui import QFont, Qt
-from PySide6.QtWidgets import QWidget, QVBoxLayout, QLabel, QTextEdit
+from PySide6.QtCore import Signal
+from PySide6.QtGui import QFont, Qt, QIcon
+from PySide6.QtWidgets import QWidget, QVBoxLayout, QLabel, QTextEdit, QToolButton, QStyle
 import matplotlib.pyplot as plt
 from matplotlib.backends.backend_qt import NavigationToolbar2QT
 from matplotlib.backends.backend_qtagg import FigureCanvasQTAgg
@@ -17,13 +18,15 @@ class GraphicTab(QWidget):
     margin_length = 10
     free_coord = 1000
     height_space = 100
+    space_under_exit_button = 60
     map_size = 66
+    medium_space = 35
+
+    signal_to_show_exit_dialog = Signal()
 
     def __init__(self):
         super().__init__()
         self.main_layout = QVBoxLayout()
-        self.main_layout.setContentsMargins(self.margin_length, self.margin_length, self.margin_length,
-                                            self.margin_length)
         self.setLayout(self.main_layout)
 
         self.limits = []
@@ -32,6 +35,13 @@ class GraphicTab(QWidget):
         self.peaks = []
         self.points = []
         self.answer = []
+
+        button_exit = QToolButton()
+        button_exit.setIcon(QIcon(self.style().standardIcon(QStyle.StandardPixmap.SP_BrowserStop)))
+        button_exit.setToolTip("Выход")
+        self.main_layout.addWidget(button_exit, 0, Qt.AlignmentFlag.AlignRight)
+        self.main_layout.addSpacing(self.space_under_exit_button // 3)
+        button_exit.clicked.connect(lambda _: self.signal_to_show_exit_dialog.emit())
 
         title = QTextEdit("Графический двумерный метод")
         title.setReadOnly(True)
@@ -59,6 +69,17 @@ class GraphicTab(QWidget):
         except RuntimeError:
             # Объект был ранее удалён -> выбрасывается исключением
             return
+
+    def add_exit_button(self):
+        """
+        Реализует добавление кнопки выхода из приложения
+        """
+        button_exit = QToolButton()
+        button_exit.setIcon(QIcon(self.style().standardIcon(QStyle.StandardPixmap.SP_BrowserStop)))
+        button_exit.setToolTip("Выход")
+        self.main_layout.addWidget(button_exit, 0, Qt.AlignmentFlag.AlignRight)
+        button_exit.clicked.connect(lambda _: self.signal_to_show_exit_dialog.emit())
+
 
     def add_title(self):
         """
@@ -132,7 +153,6 @@ class GraphicTab(QWidget):
         """
         for point in self.peaks:
             self.area.scatter(point[0], point[1], marker='o')
-
 
     def paint_polygon(self):
         """
