@@ -85,7 +85,7 @@ class TaskConditionTab(QWidget):
         line_buttons_layout.addWidget(button_read_in_file)
         button_write_in_file = QPushButton("Записать в файл")
         button_write_in_file.setFont(font_button)
-        button_write_in_file.setIcon(QIcon.fromTheme(QIcon.ThemeIcon.NThemeIcons.FolderVisiting))
+        button_write_in_file.setIcon(QIcon.fromTheme(QIcon.ThemeIcon.NThemeIcons.FolderOpen))
         button_write_in_file.setFixedWidth(self.button_width)
         line_buttons_layout.addWidget(button_write_in_file)
         button_clear = QPushButton("Очистить")
