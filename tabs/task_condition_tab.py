@@ -114,7 +114,7 @@ class TaskConditionTab(QWidget):
         limits = self.condition_widget.get_limits()
         method = Method.MINIMIZE if self.task_parameters.problem_optimization_box.currentIndex() == 0 else Method.MAXIMIZE
 
-        file_path, _ = QFileDialog.getOpenFileName(filter="(*.txt)")
+        file_path, _ = QFileDialog.getSaveFileName(filter="(*.txt)")
 
         if file_path == "":
             return

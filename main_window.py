@@ -109,6 +109,8 @@ class MainWindow(QMainWindow):
         self.tabs.addTab(self.scroll_area_simplex_tables, "Симплекс метод")
         self.tabs.setTabEnabled(1, False)
 
+        self.simplex_tab.signal_to_show_exit_dialog.connect(self.show_exit_dialog)
+
         self.graphic_method_backend = GraphicMethodBackend()
         self.graphic_tab = GraphicTab()
         self.scroll_area_graphic_tab = QScrollArea()
@@ -219,10 +221,13 @@ class MainWindow(QMainWindow):
         """
         Реализует переход к предыдущему базису
         """
-        if not self.simplex_tab.remove_last_table():
+        if len(self.__all_simplex_tables) == 1:
             return
 
-        if len(self.__all_simplex_tables) == 1:
+        if self.simplex_tab.main_layout.count() <= 5:
+            return
+
+        if not self.simplex_tab.remove_last_table():
             return
 
         self.__used_basis = self.__used_basis[:-1]

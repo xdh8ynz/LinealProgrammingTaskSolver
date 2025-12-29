@@ -1,8 +1,8 @@
 import warnings
 
 from PySide6.QtCore import QItemSelectionModel, Qt, Signal
-from PySide6.QtGui import QFont
-from PySide6.QtWidgets import QTextEdit, QWidget, QVBoxLayout, QLabel, QTableView
+from PySide6.QtGui import QFont, QIcon
+from PySide6.QtWidgets import QTextEdit, QWidget, QVBoxLayout, QLabel, QTableView, QToolButton, QStyle
 
 from models_data.simplex_table_model import SimplexTableModel
 
@@ -13,14 +13,17 @@ class SimplexTab(QWidget):
     """
 
     height_table = 200
-    signal_to_move_prev_basis = Signal()
-    signal_to_move_next_basis = Signal(list)
-    signal_to_change_enabled_next_button = Signal(bool)
     large_space = 50
     medium_space = 35
     small_space = 20
     margin_length = 10
     font_size = 22
+    height_space = 60
+
+    signal_to_move_prev_basis = Signal()
+    signal_to_move_next_basis = Signal(list)
+    signal_to_change_enabled_next_button = Signal(bool)
+    signal_to_show_exit_dialog = Signal()
 
     def __init__(self):
         """
@@ -37,6 +40,14 @@ class SimplexTab(QWidget):
         self.main_layout.setContentsMargins(self.margin_length, self.margin_length, self.margin_length,
                                             self.margin_length)
         self.main_layout.setSpacing(self.medium_space)
+
+        button_exit = QToolButton()
+        button_exit.setIcon(QIcon(self.style().standardIcon(QStyle.StandardPixmap.SP_BrowserStop)))
+        button_exit.setToolTip("Выход")
+        self.main_layout.addWidget(button_exit, 0, Qt.AlignmentFlag.AlignRight)
+        self.main_layout.addSpacing(self.height_space // 3)
+        button_exit.clicked.connect(lambda _: self.signal_to_show_exit_dialog.emit())
+
         title = QLabel("Симплекс метод")
         title.setAlignment(Qt.AlignmentFlag.AlignHCenter)
         font_title = QFont()
