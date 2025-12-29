@@ -6,7 +6,7 @@ from PySide6.QtWidgets import QVBoxLayout, QScrollArea, QTabWidget, QMainWindow,
 from PySide6.QtCore import Signal
 
 from backend.graphic_method_backend import GraphicMethodBackend
-from tabs.AboutApplicationTab import AboutApplicationTab
+from tabs.about_application_tab import AboutApplicationTab
 from dialogs.exit_dialog import ExitDialog
 from tabs.graphic_tab import GraphicTab
 from dialogs.input_base_dialog import InputBaseDialog
@@ -127,6 +127,8 @@ class MainWindow(QMainWindow):
         self.scroll_area_about_page.setWidgetResizable(True)
         self.scroll_area_about_page.setWidget(self.about_application_tab)
         self.tabs.addTab(self.scroll_area_about_page, "О приложении")
+
+        self.about_application_tab.signal_to_show_exit_dialog.connect(self.show_exit_dialog)
 
         self.input_basis_dialog = InputBaseDialog()
         self.input_basis_dialog.basis_is_selected.connect(self.on_basis_selected)

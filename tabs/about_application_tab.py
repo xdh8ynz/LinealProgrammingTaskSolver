@@ -1,10 +1,8 @@
-from PySide6.QtCore import Qt
-from PySide6.QtGui import QFont, QPixmap
-from PySide6.QtWidgets import QWidget, QLabel, QVBoxLayout
+from PySide6.QtCore import Qt, Signal
+from PySide6.QtGui import QFont, QPixmap, QIcon
+from PySide6.QtWidgets import QWidget, QLabel, QVBoxLayout, QToolButton, QStyle
 
 from backend.supporting_functions import Helper
-
-# TODO: изменить форматирование
 
 class AboutApplicationTab(QWidget):
     """
@@ -18,11 +16,21 @@ class AboutApplicationTab(QWidget):
     space_large = 60
     space_medium = 30
     space_small = 20
+    height_space = 60
+
+    signal_to_show_exit_dialog = Signal()
 
     def __init__(self):
         super().__init__()
         self.main_layout = QVBoxLayout()
         self.main_layout.setContentsMargins(self.size_margin, self.size_margin, self.size_margin, self.size_margin)
+
+        button_exit = QToolButton()
+        button_exit.setIcon(QIcon(self.style().standardIcon(QStyle.StandardPixmap.SP_BrowserStop)))
+        button_exit.setToolTip("Выход")
+        self.main_layout.addWidget(button_exit, 0, Qt.AlignmentFlag.AlignRight)
+        self.main_layout.addSpacing(self.height_space // 3)
+        button_exit.clicked.connect(lambda _: self.signal_to_show_exit_dialog.emit())
 
         title = QLabel("О приложении")
         title.setAlignment(Qt.AlignmentFlag.AlignHCenter)
