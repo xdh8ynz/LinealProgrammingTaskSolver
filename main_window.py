@@ -345,6 +345,7 @@ class MainWindow(QMainWindow):
         basis = self.simplex_method_solver.solve_artificial_basis_method_step_by_step(copy.deepcopy(self.__function),
                                                                               copy.deepcopy(self.__limits), method)
         self.__used_basis.append(basis)
+        self.simplex_tab.task_end = False
         self.tabs.setTabEnabled(1, True)
         self.tabs.setCurrentIndex(1)
 

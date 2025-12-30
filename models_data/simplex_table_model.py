@@ -41,6 +41,10 @@ class SimplexTableModel(QAbstractTableModel):
         return True
 
     def get_available_position_cell(self):
+        """
+        Реализует поиск списка доступных ячеек (позиция - строка столбец)
+        :return: список доступых ячеек (позиция - строка столбец)
+        """
         positions = []
         for j in range(0, len(self.__table[0]) - 1):
             if j in self.__basis:

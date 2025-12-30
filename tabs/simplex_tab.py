@@ -36,7 +36,7 @@ class SimplexTab(QWidget):
         self.__size_basis = 0
         self.__select_row = -1
         self.__select_column = -1
-        self.__task_end = False
+        self.task_end = False
 
         self.main_layout = QVBoxLayout()
         self.main_layout.setContentsMargins(self.margin_length, self.margin_length, self.margin_length,
@@ -72,7 +72,7 @@ class SimplexTab(QWidget):
         self.__select_row = -1
         self.__select_column = -1
 
-        if self.__task_end:
+        if self.task_end:
             self.signal_to_change_enabled_prev_button.emit(False)
         else:
             self.signal_to_change_enabled_prev_button.emit(True)
@@ -288,6 +288,7 @@ class SimplexTab(QWidget):
         answer_field.setFont(font)
         self.main_layout.addWidget(answer_field)
         self.signal_to_change_enabled_next_button.emit(False)
+        self.task_end = True
 
     def add_report(self, report):
         """
@@ -306,5 +307,5 @@ class SimplexTab(QWidget):
         self.signal_to_change_enabled_next_button.emit(False)
 
         if report == "Функция неограничена" or report == "Система несовместна":
-            self.__task_end = True
+            self.task_end = True
             self.signal_to_change_enabled_prev_button.emit(False)
