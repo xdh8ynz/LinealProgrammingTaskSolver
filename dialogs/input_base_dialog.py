@@ -4,7 +4,7 @@ from PySide6.QtWidgets import QDialog, QVBoxLayout, QLabel, QLineEdit, QPushButt
 
 class InputBaseDialog(QDialog):
     """
-    Диалог, предназначенный для ввода базиса
+    Диалог, предназначенный для ввода базиса (симплекс метод)
     """
     basis_is_selected = Signal(list)
 
@@ -20,7 +20,7 @@ class InputBaseDialog(QDialog):
         self.__count_variables_in_basis = 3
         self.__count_variables_in_task = 3
 
-        title = QLabel("Выберите индексы переменных через пробел, которые войдут в базис: ")
+        title = QLabel("Выберите индексы переменных, начиная с 1, через пробел, которые войдут в базис: ")
         main_layout.addWidget(title)
 
         self.base_input = QLineEdit()
@@ -29,7 +29,7 @@ class InputBaseDialog(QDialog):
 
         button_layout = QHBoxLayout()
         main_layout.addLayout(button_layout)
-        self.button_ok = QPushButton("Применить")
+        self.button_ok = QPushButton("Решать")
         self.button_ok.setEnabled(False)
         button_layout.addWidget(self.button_ok)
         button_cancel = QPushButton("Отменить")

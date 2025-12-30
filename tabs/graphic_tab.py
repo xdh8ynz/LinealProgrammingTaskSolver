@@ -205,12 +205,12 @@ class GraphicTab(QWidget):
         self.main_layout.addWidget(label_report)
 
     def paint_graph(self):
-        print("Функция", self.function)
+        print("Функция в табе", self.function)
 
-        print("Ограничения")
+        print("Ограничения в табе")
         Helper.print_matrix(self.limits)
 
-        print("Базис", self.basis)
+        print("Базис в табе", self.basis)
 
         self.plot, self.area = plt.subplots(figsize=(12, 8))
         self.area.set_xlabel("x" + str(self.basis[0] + 1))

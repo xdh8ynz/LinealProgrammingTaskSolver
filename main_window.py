@@ -237,9 +237,9 @@ class MainWindow(QMainWindow):
                                                                                          self.__method)
             else:
                 result_move = self.simplex_method_solver.implement_artificial_simplex_move_with_select_basis(basis,
-                                                                                                               self.__simplex_table,
-                                                                                                               self.__used_basis,
-                                                                                                               self.__start_simplex_table)
+                                                                                                             self.__simplex_table,
+                                                                                                             self.__used_basis,
+                                                                                                             self.__start_simplex_table)
 
                 if not result_move[0]:
                     return
@@ -284,25 +284,18 @@ class MainWindow(QMainWindow):
         self.simplex_tab.add_report(report)
 
     def on_signal_to_solve_graphic_method(self, function, limits, method):
-        result = self.graphic_method_backend.solve(function, limits, method)
+        self.__function = function
+        self.__limits = limits
+        self.__method = method
 
-        if not result:
-            return
+        count_variables_in_task = len(limits[0]) - 1
+        count_variables_in_basis = Helper.get_rang_matrix(copy.deepcopy(limits))[0]
 
-        self.graphic_tab.function = result[0]
-        self.graphic_tab.limits = result[1]
-        self.graphic_tab.basis = result[2]
-        self.graphic_tab.peaks = result[3]
-        self.graphic_tab.points = result[4]
-        self.graphic_tab.answer = result[5]
+        self.input_basis_dialog.update_count_variables_in_basis(count_variables_in_basis)
+        self.input_basis_dialog.update_count_variables_in_task(count_variables_in_task)
+        self.input_basis_dialog.clear_basis_line()
 
-        self.graphic_tab.clear()
-        self.graphic_tab.add_exit_button()
-        self.graphic_tab.add_title()
-        self.graphic_tab.paint_graph()
-
-        self.tabs.setTabEnabled(2, True)
-        self.tabs.setCurrentIndex(2)
+        self.input_basis_dialog.open()
 
     def on_signal_to_solve_artificial_base_method(self, function, limits, method):
         """
@@ -343,7 +336,8 @@ class MainWindow(QMainWindow):
         self.simplex_tab.delete_all_widgets()
         self.add_buttons()
         basis = self.simplex_method_solver.solve_artificial_basis_method_step_by_step(copy.deepcopy(self.__function),
-                                                                              copy.deepcopy(self.__limits), method)
+                                                                                      copy.deepcopy(self.__limits),
+                                                                                      method)
         self.__used_basis.append(basis)
         self.simplex_tab.task_end = False
         self.tabs.setTabEnabled(1, True)
@@ -418,20 +412,57 @@ class MainWindow(QMainWindow):
         Обработка сигнала - получение базиса
         :param basis: базис
         """
-        self.simplex_tab.delete_all_widgets()
-        self.tabs.setTabEnabled(1, True)
 
-        if self.__is_automatic_solve:
-            self.remove_buttons()
-            self.tabs.setCurrentIndex(1)
-            self.__used_basis = [basis]
-            self.simplex_method_solver.solve_base_simplex_method(self.__function, self.__limits, basis, self.__method)
-        else:
-            self.add_buttons()
-            self.tabs.setCurrentIndex(1)
-            self.__used_basis = [basis]
-            self.simplex_method_solver.solve_simplex_method_step_by_step(self.__function, self.__limits, self.__method,
-                                                                         basis, self.__used_basis)
+        method_solve = self.problem_condition_tab.task_parameters.method_solve_box.currentIndex()
+
+        match method_solve:
+            case 0:
+                return
+            case 1:
+                self.simplex_tab.delete_all_widgets()
+                self.tabs.setTabEnabled(1, True)
+
+                if self.__is_automatic_solve:
+                    self.remove_buttons()
+                    self.tabs.setCurrentIndex(1)
+                    self.__used_basis = [basis]
+                    self.simplex_method_solver.solve_base_simplex_method(self.__function, self.__limits, basis,
+                                                                         self.__method)
+                else:
+                    self.add_buttons()
+                    self.tabs.setCurrentIndex(1)
+                    self.__used_basis = [basis]
+                    self.simplex_method_solver.solve_simplex_method_step_by_step(self.__function, self.__limits,
+                                                                                 self.__method,
+                                                                                 basis, self.__used_basis)
+                return
+            case 2:
+
+                real_basis = []
+                for i in range(len(self.__function) - 1):
+                    if not i in basis:
+                        real_basis.append(i)
+
+                result = self.graphic_method_backend.solve(copy.deepcopy(self.__function), copy.deepcopy(self.__limits),
+                                                           copy.deepcopy(self.__method), real_basis)
+
+                if not result:
+                    return
+
+                self.graphic_tab.function = result[0]
+                self.graphic_tab.limits = result[1]
+                self.graphic_tab.basis = result[2]
+                self.graphic_tab.peaks = result[3]
+                self.graphic_tab.points = result[4]
+                self.graphic_tab.answer = result[5]
+
+                self.graphic_tab.clear()
+                self.graphic_tab.add_exit_button()
+                self.graphic_tab.add_title()
+                self.graphic_tab.paint_graph()
+
+                self.tabs.setTabEnabled(2, True)
+                self.tabs.setCurrentIndex(2)
 
     def add_new_simplex_table(self, simplex_table, basis):
         """

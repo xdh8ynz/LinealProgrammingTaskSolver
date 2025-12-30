@@ -184,8 +184,9 @@ class GraphicMethodBackend(QObject):
         """
         simplex_method_solver = SimplexMethodSolver()
 
-        result_artificial_basis_method = simplex_method_solver.solve_artificial_basis_method(copy.deepcopy(function), copy.deepcopy(limits),
-                                                                    method, False)
+        result_artificial_basis_method = simplex_method_solver.solve_artificial_basis_method(copy.deepcopy(function),
+                                                                                             copy.deepcopy(limits),
+                                                                                             method, False)
         if not result_artificial_basis_method:
             return False
 
@@ -322,7 +323,7 @@ class GraphicMethodBackend(QObject):
         point = self.get_point_answer(value_peak, old_basis, new_basis, new_limits)
         return [point, value_func]
 
-    def solve(self, function, limits, method):
+    def solve(self, function, limits, method, basis):
         """
         Решает исходную задачу графическим методом
         :param function: целевая функция
@@ -358,25 +359,31 @@ class GraphicMethodBackend(QObject):
             self.report_received.emit(report)
             return []
 
-        table = []
-        for i in range(0, len(limits)):
-            if limits[i][-1] < 0:
-                for j in range(0, len(limits[i])):
-                    limits[i][j] *= -1
-            if i not in pos_zero_row:
-                table.append(limits[i])
+        simplex_table = SimplexMethodSolver.create_simplex_table(copy.deepcopy(function), copy.deepcopy(limits),
+                                                                 pos_zero_row)
+        simplex_table = SimplexMethodSolver.go_to_base(copy.deepcopy(basis), copy.deepcopy(simplex_table))
 
-        GaussMethod.implement_straight_stoke(table)
-        Helper.print_matrix(table)
-        GaussMethod.implement_reverse_stroke(table)
-        Helper.print_matrix(table)
+        # TODO: добавить репорт
+        if not simplex_table:
+            report = "Не получилось перейти к базису. Вероятно, решения не существует"
+            print(report)
+            self.report_received.emit(report)
+            return []
 
-        basis = self.find_basis(table)
+        print("ТАБЛИЦА ПОСЛЕ ПЕРЕХОДА К НОВОМУ БАЗИСУ")
+        Helper.print_matrix(simplex_table)
 
-        new_function = self.change_function_to_basis(function, table, basis)
-        new_limits = self.change_limits_to_basis(table, basis)
+        basis = self.find_basis(copy.deepcopy(simplex_table[0:-1]))
+
+        new_function = self.change_function_to_basis(function, copy.deepcopy(simplex_table[0:-1]), basis)
+        print("НОВАЯ ФУНКЦИЯ", new_function)
+
+        new_limits = self.change_limits_to_basis(copy.deepcopy(simplex_table[0:-1]), basis)
+        print("НОВЫЕ ОГРАНИЧЕНИЯ", new_limits)
         Helper.print_matrix(new_limits)
-        new_basis = self.find_basis_to_new_system(table, basis)
+
+        new_basis = self.find_basis_to_new_system(copy.deepcopy(simplex_table[0:-1]), basis)
+        print("НОВЫЙ БАЗИС", new_basis)
 
         if len(new_basis) > 2:
             report = "Не удалось свести задачу к двумерной или одномерной. Не решить задачу графическим 2D методом"
@@ -387,11 +394,15 @@ class GraphicMethodBackend(QObject):
         peaks = self.find_peaks(copy.deepcopy(new_limits))
         print("ПОЛУЧЕНЫ ВЕРШИНЫ", len(peaks))
         Helper.print_matrix(peaks)
+        print("ВЫВОД ВЕРШИН ЗАКОНЧЕН")
 
         points = self.find_points_in_polygon(new_limits, peaks)
+        print("ПОЛУЧЕНЫ ТОЧКИ В ОБЛАСТИ")
         Helper.print_matrix(points)
+        print("ВЫВОД ТОЧЕК В ОБЛАСТИ ЗАКОНЧЕН")
 
         answer = self.find_answer(basis, new_basis, new_limits, new_function, peaks, method)
+        print("ОТВЕТ", answer)
 
         if not self.check_answer(answer[0], limits):
             report = "Не удалось найти точку, в которой достигается минимум/максимум целевой функции"
