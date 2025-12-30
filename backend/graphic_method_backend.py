@@ -452,7 +452,7 @@ class GraphicMethodBackend(QObject):
         print("ОТВЕТ", answer_classic)
 
         if not self.check_answer(answer_classic[0], limits):
-            report = "Не удалось найти точку, в которой достигается минимум/максимум целевой функции"
+            report = "Не удалось решить задачу с переданным базисом"
             self.report_received.emit(report)
             return []
 

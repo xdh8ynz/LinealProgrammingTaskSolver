@@ -437,14 +437,8 @@ class MainWindow(QMainWindow):
                                                                                  basis, self.__used_basis)
                 return
             case 2:
-
-                real_basis = []
-                for i in range(len(self.__function) - 1):
-                    if not i in basis:
-                        real_basis.append(i)
-
                 result = self.graphic_method_backend.solve(copy.deepcopy(self.__function), copy.deepcopy(self.__limits),
-                                                           copy.deepcopy(self.__method), real_basis)
+                                                           copy.deepcopy(self.__method), basis)
 
                 if not result:
                     return
