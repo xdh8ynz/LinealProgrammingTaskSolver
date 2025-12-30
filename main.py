@@ -10,7 +10,7 @@ from main_window import MainWindow
 
 # TODO: протестировать все (особенно пошаговый)
 
-# TODO: протестировать графический способ весь (все тесты)п
+# TODO: протестировать графический способ весь (все тесты)
 
 if __name__ == "__main__":
     application = QApplication()

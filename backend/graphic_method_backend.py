@@ -130,16 +130,16 @@ class GraphicMethodBackend(QObject):
         return function[0] * peak[0] + function[1]
 
     @staticmethod
-    def get_point_answer(peak, old_basis, new_basis, new_limits):
+    def get_point_answer(peak, old_basis, new_basis, new_limits, count_var):
         """
         Возвращает точку, являющуюся ответом
         :param peak: вершина
         :param old_basis: старый базис
         :param new_basis: новый базис
         :param new_limits: новые ограничения
+        :param count_var кол-во переменных
         :return: точку, являющуюся ответом (ту, в которой достигается минимум/максимум)
         """
-        count_var = len(new_basis) + len(new_limits)
         point = [Fraction(0, 1) for _ in range(count_var)]
 
         if not peak:
@@ -304,7 +304,7 @@ class GraphicMethodBackend(QObject):
 
         return [point, max_value]
 
-    def find_answer(self, old_basis, new_basis, new_limits, function, peaks, method):
+    def find_answer(self, old_basis, new_basis, new_limits, function, peaks, method, count_var):
         """
         Возвращает ответ на поставленную задачу (графический метод)
         :param old_basis: старый базис
@@ -313,6 +313,7 @@ class GraphicMethodBackend(QObject):
         :param function: целевая функция
         :param peaks: вершины
         :param method: метод (минимизировать, максимизировать)
+        :param count_var кол-во переменных
         :return:
         """
         if method == Method.MINIMIZE:
@@ -320,7 +321,7 @@ class GraphicMethodBackend(QObject):
         else:
             value_peak, value_func = self.find_maximum(function, peaks)
 
-        point = self.get_point_answer(value_peak, old_basis, new_basis, new_limits)
+        point = self.get_point_answer(value_peak, old_basis, new_basis, new_limits, count_var)
         return [point, value_func]
 
     def solve(self, function, limits, method, basis):
@@ -359,6 +360,8 @@ class GraphicMethodBackend(QObject):
             print(report)
             self.report_received.emit(report)
             return []
+
+        count_var = len(limits[0]) - 1
 
         simplex_table = SimplexMethodSolver.create_simplex_table(copy.deepcopy(function), copy.deepcopy(limits),
                                                                  pos_zero_row)
@@ -402,7 +405,7 @@ class GraphicMethodBackend(QObject):
         Helper.print_matrix(points)
         print("ВЫВОД ТОЧЕК В ОБЛАСТИ ЗАКОНЧЕН")
 
-        answer = self.find_answer(basis, new_basis, new_limits, new_function, peaks, method)
+        answer = self.find_answer(basis, new_basis, new_limits, new_function, peaks, method, count_var)
         print("ОТВЕТ", answer)
 
         if not self.check_answer(answer[0], limits):
