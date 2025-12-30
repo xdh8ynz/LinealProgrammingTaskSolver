@@ -34,7 +34,8 @@ class GraphicTab(QWidget):
         self.basis = []
         self.peaks = []
         self.points = []
-        self.answer = []
+        self.classic_answer = []
+        self.integer_answer = []
 
         button_exit = QToolButton()
         button_exit.setIcon(QIcon(self.style().standardIcon(QStyle.StandardPixmap.SP_BrowserStop)))
@@ -79,7 +80,6 @@ class GraphicTab(QWidget):
         button_exit.setToolTip("Выход")
         self.main_layout.addWidget(button_exit, 0, Qt.AlignmentFlag.AlignRight)
         button_exit.clicked.connect(lambda _: self.signal_to_show_exit_dialog.emit())
-
 
     def add_title(self):
         """
@@ -173,8 +173,8 @@ class GraphicTab(QWidget):
         """
         Добавляет ответ на задачу
         """
-        point = self.answer[0]
-        function = self.answer[1]
+        point = self.classic_answer[0]
+        function = self.classic_answer[1]
 
         answer_to_task = "f ("
         for i in range(len(point)):
@@ -182,6 +182,31 @@ class GraphicTab(QWidget):
         answer_to_task += f") = {str(function)}"
 
         answer_field = QTextEdit(f"Ответ: {answer_to_task}")
+        font = QFont()
+        font.setBold(True)
+        font.setPixelSize(self.font_size)
+        answer_field.setFont(font)
+        answer_field.setAlignment(Qt.AlignmentFlag.AlignHCenter | Qt.AlignmentFlag.AlignVCenter)
+        answer_field.setReadOnly(True)
+
+        self.main_layout.addWidget(answer_field)
+
+    def add_integer_answer(self):
+        if len(self.integer_answer) != 2:
+            report = "Нет решения целочисленной задачи"
+            print(report)
+            self.add_report(report)
+            return
+
+        point = self.integer_answer[0]
+        function = self.integer_answer[1]
+
+        answer_to_task = "f ("
+        for i in range(len(point)):
+            answer_to_task += str(point[i]) + " "
+        answer_to_task += f") = {str(function)}"
+
+        answer_field = QTextEdit(f"Ответ на целочисленную задачу: {answer_to_task}")
         font = QFont()
         font.setBold(True)
         font.setPixelSize(self.font_size)
@@ -229,3 +254,4 @@ class GraphicTab(QWidget):
         self.paint_points()
         self.paint_polygon()
         self.add_answer()
+        self.add_integer_answer()

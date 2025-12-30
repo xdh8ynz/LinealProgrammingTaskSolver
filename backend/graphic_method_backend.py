@@ -108,11 +108,9 @@ class GraphicMethodBackend(QObject):
         point_is_peak = True
         for i in range(len(limits)):
             if (len(limits[0]) == 3) and (limits[i][0] * point[0] + limits[i][1] * point[1] < limits[i][2]):
-                print("ТОЧКА НЕ ПОДХОДИТ В ОГРАЧЕНИЕ", limits[i])
                 point_is_peak = False
                 break
             if (len(limits[0]) == 2) and (limits[i][0] * point[0] < limits[i][1]):
-                print("ТОЧКА НЕ ПОДХОДИТ В ОГРАЧЕНИЕ", limits[i])
                 point_is_peak = False
                 break
         return point_is_peak
@@ -304,9 +302,9 @@ class GraphicMethodBackend(QObject):
 
         return [point, max_value]
 
-    def find_answer(self, old_basis, new_basis, new_limits, function, peaks, method, count_var):
+    def find_answer_classic(self, old_basis, new_basis, new_limits, function, peaks, method, count_var):
         """
-        Возвращает ответ на поставленную задачу (графический метод)
+        Возвращает ответ на поставленную задачу (графический метод классический)
         :param old_basis: старый базис
         :param new_basis: новый базис
         :param new_limits: список ограничений
@@ -323,6 +321,45 @@ class GraphicMethodBackend(QObject):
 
         point = self.get_point_answer(value_peak, old_basis, new_basis, new_limits, count_var)
         return [point, value_func]
+
+    def find_answer_integer(self, peaks, old_basis, new_basis, new_limits, function, method, count_var):
+        """
+        Реализует поиск ответа на целочисленную графическую задачу
+        :param peaks: вершины в многоугольнике
+        :param old_basis: старый базис
+        :param new_basis: новый базис
+        :param new_limits: новые ограничения
+        :param function: функция
+        :param method: метод
+        :param count_var: кол-во переменных
+        :return: ответ (точка, решения)
+        """
+        points = []
+
+        Helper.print_matrix([function])
+        Helper.print_matrix(new_limits)
+
+        min_x = min([peak[0] for peak in peaks])
+        max_x = max([(peak[0]) for peak in peaks])
+
+        min_y = min([(peak[1]) for peak in peaks])
+        max_y = max([(peak[1]) for peak in peaks])
+
+        for x in range(int(min_x) - 1, int(max_x) + 1):
+            for y in range(int(min_y) - 1, int(max_y) + 1):
+                point = [Fraction(x, 1), Fraction(y, 1)]
+
+                point_ans = self.get_point_answer(point, old_basis, new_basis, new_limits, count_var)
+
+                is_int_point = True
+                for i in range(len(point_ans)):
+                    if point_ans[i].denominator != 1 or point_ans[i] < 0:
+                        is_int_point = False
+
+                if is_int_point and self.is_point_in_polygon(point, new_limits):
+                    points.append(point)
+
+        return self.find_answer_classic(old_basis, new_basis, new_limits, function, points, method, count_var)
 
     def solve(self, function, limits, method, basis):
         """
@@ -404,12 +441,14 @@ class GraphicMethodBackend(QObject):
         Helper.print_matrix(points)
         print("ВЫВОД ТОЧЕК В ОБЛАСТИ ЗАКОНЧЕН")
 
-        answer = self.find_answer(basis, new_basis, new_limits, new_function, peaks, method, count_var)
-        print("ОТВЕТ", answer)
+        answer_classic = self.find_answer_classic(basis, new_basis, new_limits, new_function, peaks, method, count_var)
+        print("ОТВЕТ", answer_classic)
 
-        if not self.check_answer(answer[0], limits):
+        if not self.check_answer(answer_classic[0], limits):
             report = "Не удалось найти точку, в которой достигается минимум/максимум целевой функции"
             self.report_received.emit(report)
             return []
 
-        return [new_function, new_limits, new_basis, peaks, points, answer]
+        answer_integer = self.find_answer_integer(peaks, basis, new_basis, new_limits, new_function, method, count_var)
+
+        return [new_function, new_limits, new_basis, peaks, points, answer_classic, answer_integer]

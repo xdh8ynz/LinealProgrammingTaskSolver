@@ -454,7 +454,8 @@ class MainWindow(QMainWindow):
                 self.graphic_tab.basis = result[2]
                 self.graphic_tab.peaks = result[3]
                 self.graphic_tab.points = result[4]
-                self.graphic_tab.answer = result[5]
+                self.graphic_tab.classic_answer = result[5]
+                self.graphic_tab.integer_answer = result[6]
 
                 self.graphic_tab.clear()
                 self.graphic_tab.add_exit_button()
