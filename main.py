@@ -8,7 +8,7 @@ from main_window import MainWindow
 
 # TODO: добавить еще какой-нибудь способ для заливки графиков
 
-# TODO: протестировать все
+# TODO: протестировать все (особенно пошаговый)
 
 if __name__ == "__main__":
     application = QApplication()

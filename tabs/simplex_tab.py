@@ -85,14 +85,22 @@ class SimplexTab(QWidget):
         row = index.row()
         column = index.column()
 
-        if column >= self.__size_task or row == self.__size_basis - 1:
+        count_widgets = self.main_layout.count() - 1
+        last_table = self.main_layout.itemAt(count_widgets).widget()
+        if not isinstance(last_table, QTableView):
+            return
+
+        model = last_table.model()
+        if not isinstance(model, SimplexTableModel):
+            return
+
+        position_cell_available = model.get_available_position_cell()
+        if [row, column] not in position_cell_available:
             return
 
         self.remove_highlight_by_index(self.main_layout.count() - 1)
-
         self.__select_row = row
         self.__select_column = column
-
         self.highlight_cell(row, column)
 
     def get_count_table(self):
@@ -195,7 +203,6 @@ class SimplexTab(QWidget):
 
             if isinstance(last_widget, QTableView) or isinstance(last_widget, QTextEdit):
                 last_widget.deleteLater()
-
 
     def highlight_cell(self, row, column):
         """

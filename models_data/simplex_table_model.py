@@ -1,5 +1,5 @@
 from PySide6.QtCore import QAbstractTableModel
-from PySide6.QtGui import Qt
+from PySide6.QtGui import Qt, QColor
 
 
 class SimplexTableModel(QAbstractTableModel):
@@ -40,6 +40,25 @@ class SimplexTableModel(QAbstractTableModel):
             return False
         return True
 
+    def get_available_position_cell(self):
+        positions = []
+        for j in range(0, len(self.__table[0]) - 1):
+            if j in self.__basis:
+                continue
+            if self.__table[-1][j] >= 0:
+                continue
+            elements_with_position_in_row = []
+            for i in range(0, len(self.__table) - 1):
+                if self.__table[i][-1] > 0 and self.__table[i][j] > 0:
+                    ratio = self.__table[i][-1] / self.__table[i][j]
+                    elements_with_position_in_row.append([ratio, i])
+            elements_with_position_in_row = sorted(elements_with_position_in_row,
+                                                   key=lambda element_with_position: element_with_position[0])
+            if elements_with_position_in_row:
+                positions.append([elements_with_position_in_row[0][1], j])
+
+        return positions
+
     def data(self, index, role=Qt.ItemDataRole.DisplayRole):
         """
         Возвращает данные, содержащиеся в модели по переданному индексу
@@ -54,6 +73,14 @@ class SimplexTableModel(QAbstractTableModel):
             return str(self.__table[index.row()][index.column()])
         elif role == Qt.ItemDataRole.EditRole:
             return self.__table[index.row()][index.column()]
+        elif role == Qt.ItemDataRole.BackgroundRole:
+            position_available_cell = self.get_available_position_cell()
+            row = index.row()
+            column = index.column()
+            if [row, column] in position_available_cell:
+                return QColor("#FFD700")
+            else:
+                return QColor("#FFFFFF")
 
         return None
 
