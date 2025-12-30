@@ -367,9 +367,8 @@ class GraphicMethodBackend(QObject):
                                                                  pos_zero_row)
         simplex_table = SimplexMethodSolver.go_to_base(copy.deepcopy(basis), copy.deepcopy(simplex_table))
 
-        # TODO: добавить репорт
         if not simplex_table:
-            report = "Не получилось перейти к базису. Вероятно, решения не существует"
+            report = "Не получилось перейти к базису"
             print(report)
             self.report_received.emit(report)
             return []
