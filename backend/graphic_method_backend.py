@@ -410,7 +410,7 @@ class GraphicMethodBackend(QObject):
             self.report_received.emit(report)
             return []
 
-        for i in range(len(simplex_table)):
+        for i in range(len(simplex_table) - 1):
             if simplex_table[i][-1] < 0:
                 report = "После перехода к базису оказался отрицательный свободный член. Не удалось перейти к переданному базису"
                 print(report)
