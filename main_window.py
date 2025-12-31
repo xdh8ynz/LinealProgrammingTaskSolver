@@ -131,7 +131,7 @@ class MainWindow(QMainWindow):
         self.scroll_area_graphic_tab_3d.setWidgetResizable(True)
         self.scroll_area_graphic_tab_3d.setWidget(self.graphic_tab_3d)
         self.tabs.addTab(self.scroll_area_graphic_tab_3d, "Графический 3D метод")
-        # self.tabs.setTabEnabled(3, False) TODO: изменитьз
+        self.tabs.setTabEnabled(3, False)
 
         self.graphic_tab_3d.signal_to_show_exit_dialog.connect(self.show_exit_dialog)
 
@@ -182,8 +182,8 @@ class MainWindow(QMainWindow):
                 return
             case 3:
                 self.graphic_tab_3d.clear()
-                self.graphic_tab_3d.add_title()
                 self.graphic_tab_3d.add_exit_button()
+                self.graphic_tab_3d.add_title()
                 self.graphic_tab_3d.add_report(report)
                 if self.tabs.currentIndex() != 3:
                     self.tabs.setCurrentIndex(3)
@@ -511,7 +511,7 @@ class MainWindow(QMainWindow):
                 self.tabs.setCurrentIndex(2)
 
             case 3:
-                # TODO: Графический 3D метод
+                # Графический 3D метод
                 result = self.graphic_method_backend.solve_3d(copy.deepcopy(self.__function), copy.deepcopy(self.__limits),
                                                               copy.deepcopy(self.__method), basis)
 

@@ -68,7 +68,6 @@ class GraphicTab2D(QWidget):
             self.canvas.deleteLater()
             self.navigation_tab.deleteLater()
         except RuntimeError:
-            # Объект был ранее удалён -> выбрасывается исключением
             return
 
     def add_exit_button(self):
@@ -186,7 +185,7 @@ class GraphicTab2D(QWidget):
         font.setBold(True)
         font.setPixelSize(self.font_size)
         answer_field.setFont(font)
-        answer_field.setAlignment(Qt.AlignmentFlag.AlignHCenter | Qt.AlignmentFlag.AlignVCenter)
+        answer_field.setAlignment(Qt.AlignmentFlag.AlignHCenter)
         answer_field.setReadOnly(True)
 
         self.main_layout.addWidget(answer_field)
@@ -211,7 +210,7 @@ class GraphicTab2D(QWidget):
         font.setBold(True)
         font.setPixelSize(self.font_size)
         answer_field.setFont(font)
-        answer_field.setAlignment(Qt.AlignmentFlag.AlignHCenter | Qt.AlignmentFlag.AlignVCenter)
+        answer_field.setAlignment(Qt.AlignmentFlag.AlignHCenter)
         answer_field.setReadOnly(True)
 
         self.main_layout.addWidget(answer_field)

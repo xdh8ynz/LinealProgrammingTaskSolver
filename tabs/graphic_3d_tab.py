@@ -29,28 +29,21 @@ class GraphicTab3D(QWidget):
         self.main_layout = QVBoxLayout()
         self.setLayout(self.main_layout)
 
-        button_exit = QToolButton()
-        button_exit.setIcon(QIcon(self.style().standardIcon(QStyle.StandardPixmap.SP_BrowserStop)))
-        button_exit.setToolTip("Выход")
-        self.main_layout.addWidget(button_exit, 0, Qt.AlignmentFlag.AlignRight)
-        self.main_layout.addSpacing(self.space_under_exit_button // 3)
-        button_exit.clicked.connect(lambda _: self.signal_to_show_exit_dialog.emit())
-
         self.font_title = QFont()
         self.font_title.setBold(True)
         self.font_title.setPixelSize(self.font_size)
 
-        self.add_title()
         self.fig, self.ax = plt.subplots(subplot_kw={'projection': '3d'}, figsize=(24, 16))
         self.canvas = FigureCanvasQTAgg(self.fig)
         self.navigation_tab = NavigationToolbar2QT(canvas=self.canvas)
-        self.main_layout.addWidget(self.navigation_tab)
-        self.main_layout.addWidget(self.canvas)
+
 
     def add_title(self):
-        title = QTextEdit("Графический трехмерный метод")
+        """
+        Реализует добавление заголовка для таба
+        """
+        title = QLabel("Графический 3D метод")
         title.setAlignment(Qt.AlignmentFlag.AlignHCenter)
-        title.setReadOnly(True)
         title.setFont(self.font_title)
         self.main_layout.addWidget(title)
 
@@ -67,7 +60,6 @@ class GraphicTab3D(QWidget):
             self.canvas.deleteLater()
             self.navigation_tab.deleteLater()
         except RuntimeError:
-            # Объект был ранее удалён -> выбрасывается исключением
             return
 
     def add_report(self, report):
@@ -82,6 +74,7 @@ class GraphicTab3D(QWidget):
         font.setPixelSize(self.font_size)
         label_report.setFont(font)
         self.main_layout.addWidget(label_report)
+
 
     def add_exit_button(self):
         """
@@ -110,7 +103,7 @@ class GraphicTab3D(QWidget):
         font.setBold(True)
         font.setPixelSize(self.font_size)
         answer_field.setFont(font)
-        answer_field.setAlignment(Qt.AlignmentFlag.AlignHCenter | Qt.AlignmentFlag.AlignVCenter)
+        answer_field.setAlignment(Qt.AlignmentFlag.AlignHCenter)
         answer_field.setReadOnly(True)
 
         self.main_layout.addWidget(answer_field)
@@ -135,7 +128,7 @@ class GraphicTab3D(QWidget):
         font.setBold(True)
         font.setPixelSize(self.font_size)
         answer_field.setFont(font)
-        answer_field.setAlignment(Qt.AlignmentFlag.AlignHCenter | Qt.AlignmentFlag.AlignVCenter)
+        answer_field.setAlignment(Qt.AlignmentFlag.AlignHCenter)
         answer_field.setReadOnly(True)
 
         self.main_layout.addWidget(answer_field)
@@ -226,6 +219,18 @@ class GraphicTab3D(QWidget):
         for i in range(len(self.limits)):
             self.paint_plane(self.limits[i], self.get_color(i))
 
+    def paint_asix(self):
+        if len(self.basis) != 3:
+            return
+
+        if not isinstance(self.ax, Axes3D):
+            return
+
+        self.ax.set_xlabel("x" + str(self.basis[0] + 1))
+        self.ax.set_ylabel("x" + str(self.basis[1] + 1))
+        self.ax.set_zlabel("x" + str(self.basis[2] + 1))
+
+
     def paint_graph(self):
         self.fig, self.ax = plt.subplots(subplot_kw={'projection': '3d'}, figsize=(24, 16))
         self.canvas = FigureCanvasQTAgg(self.fig)
@@ -233,6 +238,7 @@ class GraphicTab3D(QWidget):
         self.main_layout.addWidget(self.navigation_tab)
         self.main_layout.addWidget(self.canvas)
 
+        self.paint_asix()
         self.paint_planes()
         self.add_answer()
         self.add_integer_answer()
