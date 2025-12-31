@@ -59,7 +59,9 @@ class SimplexTableModel(QAbstractTableModel):
             elements_with_position_in_row = sorted(elements_with_position_in_row,
                                                    key=lambda element_with_position: element_with_position[0])
             if elements_with_position_in_row:
-                positions.append([elements_with_position_in_row[0][1], j])
+                for k in range(0, len(elements_with_position_in_row)):
+                    if elements_with_position_in_row[k][0] == elements_with_position_in_row[0][0]:
+                        positions.append([elements_with_position_in_row[k][1], j])
 
         return positions
 
