@@ -158,8 +158,8 @@ class GraphicTab3D(QWidget):
             return
 
         if a != 0 and b == 0 and c == 0:
-            y = numpy.linspace(0, self.max_free_coord, 100)
-            z = numpy.linspace(0, self.max_free_coord, 100)
+            y = numpy.linspace(-self.max_free_coord, self.max_free_coord, 100)
+            z = numpy.linspace(-self.max_free_coord, self.max_free_coord, 100)
             y_grid, z_grid = numpy.meshgrid(y, z)
             x_grid = numpy.full_like(y_grid, d / a)
 
@@ -167,48 +167,48 @@ class GraphicTab3D(QWidget):
             return
 
         if a == 0 and b != 0 and c == 0:
-            x = numpy.linspace(0, self.max_free_coord, 100)
-            z = numpy.linspace(0, self.max_free_coord, 100)
+            x = numpy.linspace(-self.max_free_coord, self.max_free_coord, 100)
+            z = numpy.linspace(-self.max_free_coord, self.max_free_coord, 100)
             x_grid, z_grid = numpy.meshgrid(x, z)
             y_grid = numpy.full_like(x_grid, d / b)
             self.ax.plot_surface(x_grid, y_grid, z_grid, alpha=self.transparency, cmap=color)
             return
 
         if a == 0 and b == 0 and c != 0:
-            x = numpy.linspace(0, self.max_free_coord, 100)
-            y = numpy.linspace(0, self.max_free_coord, 100)
+            x = numpy.linspace(-self.max_free_coord, self.max_free_coord, 100)
+            y = numpy.linspace(-self.max_free_coord, self.max_free_coord, 100)
             x_grid, y_grid = numpy.meshgrid(x, y)
             z_grid = numpy.full_like(y_grid, d / c)
             self.ax.plot_surface(x_grid, y_grid, z_grid, alpha=self.transparency, cmap=color)
             return
 
         if a != 0 and b != 0 and c == 0:
-            x = numpy.linspace(0, self.max_free_coord, 100)
-            z = numpy.linspace(0, self.max_free_coord, 100)
+            x = numpy.linspace(-self.max_free_coord, self.max_free_coord, 100)
+            z = numpy.linspace(-self.max_free_coord, self.max_free_coord, 100)
             x_grid, z_grid = numpy.meshgrid(x, z)
             y_grid = (d - x_grid * a) / b
             self.ax.plot_surface(x_grid, y_grid, z_grid, alpha=self.transparency, cmap=color)
             return
 
         if a != 0 and b == 0 and c != 0:
-            x = numpy.linspace(0, self.max_free_coord, 100)
-            y = numpy.linspace(0, self.max_free_coord, 100)
+            x = numpy.linspace(-self.max_free_coord, self.max_free_coord, 100)
+            y = numpy.linspace(-self.max_free_coord, self.max_free_coord, 100)
             x_grid, y_grid = numpy.meshgrid(x, y)
             z_grid = (d - x_grid * a) / c
             self.ax.plot_surface(x_grid, y_grid, z_grid, alpha=self.transparency, cmap=color)
             return
 
         if a == 0 and b != 0 and c != 0:
-            x = numpy.linspace(0, self.max_free_coord, 100)
-            y = numpy.linspace(0, self.max_free_coord, 100)
+            x = numpy.linspace(-self.max_free_coord, self.max_free_coord, 100)
+            y = numpy.linspace(-self.max_free_coord, self.max_free_coord, 100)
             x_grid, y_grid = numpy.meshgrid(x, y)
-            z_grid = (d - x_grid * a) / c
+            z_grid = (d - b * y_grid) / c
             self.ax.plot_surface(x_grid, y_grid, z_grid, alpha=self.transparency, cmap=color)
             return
 
         if a != 0 and b != 0 and c != 0:
-            x = numpy.linspace(0, self.max_free_coord, 100)
-            y = numpy.linspace(0, self.max_free_coord, 100)
+            x = numpy.linspace(-self.max_free_coord, self.max_free_coord, 100)
+            y = numpy.linspace(-self.max_free_coord, self.max_free_coord, 100)
             x_grid, y_grid = numpy.meshgrid(x, y)
             z_grid = (d - a * x_grid - b * y_grid) / c
             self.ax.plot_surface(x_grid, y_grid, z_grid, alpha=self.transparency, cmap=color)
