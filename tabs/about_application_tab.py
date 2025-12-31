@@ -48,7 +48,8 @@ class AboutApplicationTab(QWidget):
                                                    )
         self.base_simplex_layout = QVBoxLayout()
         self.artificial_simplex_layout = QVBoxLayout()
-        self.graphic_method_layout = QVBoxLayout()
+        self.graphic_2d_method_layout = QVBoxLayout()
+        self.graphic_3d_method_layout = QVBoxLayout()
         self.main_layout.addLayout(self.instruction_layout)
         self.add_instruction()
 
@@ -99,77 +100,138 @@ class AboutApplicationTab(QWidget):
         self.instruction_layout.addSpacing(self.space_medium)
         self.add_base_simplex_method_instruction()
         self.add_artificial_method_instruction()
-        self.add_graphic_method_instruction()
+        self.add_graphic_method_instruction_2d()
+        self.add_graphic_method_instruction_3d()
         self.instruction_layout.addLayout(self.base_simplex_layout)
         self.instruction_layout.addLayout(self.artificial_simplex_layout)
-        self.instruction_layout.addLayout(self.graphic_method_layout)
+        self.instruction_layout.addLayout(self.graphic_2d_method_layout)
+        self.instruction_layout.addLayout(self.graphic_3d_method_layout)
 
-    def add_graphic_method_instruction(self):
-        title = QLabel("Как решить задачу графическим методом?")
+    def add_graphic_method_instruction_3d(self):
+        title = QLabel("Как решить задачу графическим 3D методом?")
         title.setAlignment(Qt.AlignmentFlag.AlignHCenter)
         title.setStyleSheet("color: #006400;")
         font_title = QFont()
         font_title.setBold(True)
         font_title.setPixelSize(self.medium_font_size)
         title.setFont(font_title)
-        self.graphic_method_layout.addWidget(title)
-        self.graphic_method_layout.addSpacing(self.space_large)
-
-        # TODO: изменить, если реализую 3D метод
+        self.graphic_3d_method_layout.addWidget(title)
+        self.graphic_3d_method_layout.addSpacing(self.space_large)
 
         font_data = QFont()
         font_data.setPixelSize(self.small_font_size)
 
-        detail_about_graphic_method = QLabel(
-            "К сожалению, приложение предоставляет возможность только для двумерного решения."
-            " Иначе говоря, вы можете получить графическое решение только для той задачи, которую можно свести к двумерной")
-        detail_about_graphic_method.setWordWrap(True)
-        detail_about_graphic_method.setFont(font_data)
-        self.graphic_method_layout.addWidget(detail_about_graphic_method)
-        self.graphic_method_layout.addSpacing(self.space_small)
-
-        cat_pixmap = QPixmap(Helper.get_absolute_path("resources/sad_cat.png"))
-        input_pic = QLabel()
-        input_pic.setPixmap(
-            cat_pixmap.scaled(self.height() // 2, self.width() // 2, Qt.AspectRatioMode.KeepAspectRatioByExpanding))
-        self.graphic_method_layout.addWidget(input_pic)
-        self.graphic_method_layout.addSpacing(self.space_medium)
-
         step_input_label = QLabel("Шаг 1. Ввод условий")
         step_input_label.setFont(font_data)
-        self.graphic_method_layout.addWidget(step_input_label)
-        self.graphic_method_layout.addSpacing(self.space_small)
+        self.graphic_3d_method_layout.addWidget(step_input_label)
+        self.graphic_3d_method_layout.addSpacing(self.space_small)
         input_pixmap = QPixmap(Helper.get_absolute_path("resources/input_condition.png"))
         input_pic = QLabel()
         input_pic.setPixmap(
             input_pixmap.scaled(self.height() // 2, self.width() // 2, Qt.AspectRatioMode.KeepAspectRatioByExpanding))
-        self.graphic_method_layout.addWidget(input_pic)
-        self.graphic_method_layout.addSpacing(self.space_medium)
+        self.graphic_3d_method_layout.addWidget(input_pic)
+        self.graphic_3d_method_layout.addSpacing(self.space_medium)
 
         step_solve_label = QLabel("Шаг 2. Выбор варианта решения")
         step_solve_label.setFont(font_data)
-        self.graphic_method_layout.addWidget(step_solve_label)
-        self.graphic_method_layout.addSpacing(self.space_small)
+        self.graphic_3d_method_layout.addWidget(step_solve_label)
+        self.graphic_3d_method_layout.addSpacing(self.space_small)
 
-        condition_pixmap = QPixmap(Helper.get_absolute_path("resources/condition_graphic_method.png"))
+        condition_pixmap = QPixmap(Helper.get_absolute_path("resources/condition_graphic_method_3d.png"))
         condition_pic = QLabel()
         condition_pic.setPixmap(
             condition_pixmap.scaled(self.height() // 2, self.width() // 2,
                                     Qt.AspectRatioMode.KeepAspectRatioByExpanding))
-        self.graphic_method_layout.addWidget(condition_pic)
-        self.graphic_method_layout.addSpacing(self.space_medium)
+        self.graphic_3d_method_layout.addWidget(condition_pic)
+        self.graphic_3d_method_layout.addSpacing(self.space_medium)
 
-        step_receive_solution_label = QLabel("Шаг 3. Получение решения")
+        input_dialog_label = QLabel("Шаг 3. Ввод базиса")
+        input_dialog_label.setFont(font_data)
+        self.graphic_3d_method_layout.addWidget(input_dialog_label)
+        self.graphic_3d_method_layout.addSpacing(self.space_small)
+
+        input_dialog_pixmap = QPixmap(Helper.get_absolute_path("resources/input_dialog.png"))
+        input_dialog_pic = QLabel()
+        input_dialog_pic.setPixmap(
+            input_dialog_pixmap.scaled(self.height() // 2, self.width() // 2,
+                                       Qt.AspectRatioMode.KeepAspectRatioByExpanding))
+        self.graphic_3d_method_layout.addWidget(input_dialog_pic)
+        self.graphic_3d_method_layout.addSpacing(self.space_medium)
+
+        step_receive_solution_label = QLabel("Шаг 4. Получение решения")
         step_receive_solution_label.setFont(font_data)
-        self.graphic_method_layout.addWidget(step_receive_solution_label)
-        self.graphic_method_layout.addSpacing(self.space_small)
+        self.graphic_3d_method_layout.addWidget(step_receive_solution_label)
+        self.graphic_3d_method_layout.addSpacing(self.space_small)
 
-        solution_pixmap = QPixmap(Helper.get_absolute_path("resources/solve_graphic_method.png"))
+        solution_pixmap = QPixmap(Helper.get_absolute_path("resources/solve_graphic_method_3d.png"))
         solution_pic = QLabel()
         solution_pic.setPixmap(solution_pixmap.scaled(self.height() // 2, self.width() // 2,
                                                       Qt.AspectRatioMode.KeepAspectRatioByExpanding))
-        self.graphic_method_layout.addWidget(solution_pic)
-        self.graphic_method_layout.addSpacing(self.space_medium)
+        self.graphic_3d_method_layout.addWidget(solution_pic)
+        self.graphic_3d_method_layout.addSpacing(self.space_medium)
+
+    def add_graphic_method_instruction_2d(self):
+        title = QLabel("Как решить задачу графическим 2D методом?")
+        title.setAlignment(Qt.AlignmentFlag.AlignHCenter)
+        title.setStyleSheet("color: #006400;")
+        font_title = QFont()
+        font_title.setBold(True)
+        font_title.setPixelSize(self.medium_font_size)
+        title.setFont(font_title)
+        self.graphic_2d_method_layout.addWidget(title)
+        self.graphic_2d_method_layout.addSpacing(self.space_large)
+
+        font_data = QFont()
+        font_data.setPixelSize(self.small_font_size)
+
+        step_input_label = QLabel("Шаг 1. Ввод условий")
+        step_input_label.setFont(font_data)
+        self.graphic_2d_method_layout.addWidget(step_input_label)
+        self.graphic_2d_method_layout.addSpacing(self.space_small)
+        input_pixmap = QPixmap(Helper.get_absolute_path("resources/input_condition.png"))
+        input_pic = QLabel()
+        input_pic.setPixmap(
+            input_pixmap.scaled(self.height() // 2, self.width() // 2, Qt.AspectRatioMode.KeepAspectRatioByExpanding))
+        self.graphic_2d_method_layout.addWidget(input_pic)
+        self.graphic_2d_method_layout.addSpacing(self.space_medium)
+
+        step_solve_label = QLabel("Шаг 2. Выбор варианта решения")
+        step_solve_label.setFont(font_data)
+        self.graphic_2d_method_layout.addWidget(step_solve_label)
+        self.graphic_2d_method_layout.addSpacing(self.space_small)
+
+        condition_pixmap = QPixmap(Helper.get_absolute_path("resources/condition_graphic_method_2d.png"))
+        condition_pic = QLabel()
+        condition_pic.setPixmap(
+            condition_pixmap.scaled(self.height() // 2, self.width() // 2,
+                                    Qt.AspectRatioMode.KeepAspectRatioByExpanding))
+        self.graphic_2d_method_layout.addWidget(condition_pic)
+        self.graphic_2d_method_layout.addSpacing(self.space_medium)
+
+        input_dialog_label = QLabel("Шаг 3. Ввод базиса")
+        input_dialog_label.setFont(font_data)
+        self.graphic_2d_method_layout.addWidget(input_dialog_label)
+        self.graphic_2d_method_layout.addSpacing(self.space_small)
+
+        input_dialog_pixmap = QPixmap(Helper.get_absolute_path("resources/input_dialog.png"))
+        input_dialog_pic = QLabel()
+        input_dialog_pic.setPixmap(
+            input_dialog_pixmap.scaled(self.height() // 2, self.width() // 2,
+                                       Qt.AspectRatioMode.KeepAspectRatioByExpanding))
+        self.graphic_2d_method_layout.addWidget(input_dialog_pic)
+        self.graphic_2d_method_layout.addSpacing(self.space_medium)
+
+        step_receive_solution_label = QLabel("Шаг 4. Получение решения")
+        step_receive_solution_label.setFont(font_data)
+        self.graphic_2d_method_layout.addWidget(step_receive_solution_label)
+        self.graphic_2d_method_layout.addSpacing(self.space_small)
+
+        solution_pixmap = QPixmap(Helper.get_absolute_path("resources/solve_graphic_method_2d.png"))
+        solution_pic = QLabel()
+        solution_pic.setPixmap(solution_pixmap.scaled(self.height() // 2, self.width() // 2,
+                                                      Qt.AspectRatioMode.KeepAspectRatioByExpanding))
+        self.graphic_2d_method_layout.addWidget(solution_pic)
+        self.graphic_2d_method_layout.addSpacing(self.space_medium)
 
     def add_artificial_method_instruction(self):
         font_title = QFont()
