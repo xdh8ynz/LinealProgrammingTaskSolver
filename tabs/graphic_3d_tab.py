@@ -119,7 +119,7 @@ class GraphicTab3D(QWidget):
             self.add_report(report)
             return
 
-        if not self.integer_answer[0] or not self.integer_answer[1]:
+        if not self.integer_answer[0]:
             report = "Нет решения целочисленной задачи"
             print(report)
             self.add_report(report)
