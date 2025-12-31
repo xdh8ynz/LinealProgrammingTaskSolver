@@ -215,6 +215,14 @@ class GraphicMethodBackend(QObject):
         return points
 
     def find_peaks_3d(self, limits, old_basis, new_basis, count_var):
+        """
+        Реализует поиск вершин для графического 3D метода
+        :param limits: список ограничения
+        :param old_basis: исходный базис
+        :param new_basis: базис текущий
+        :param count_var: количество переменных в исходной задаче
+        :return: список вершин
+        """
         peaks = []
 
         if len(limits[0]) != 4:
@@ -261,8 +269,11 @@ class GraphicMethodBackend(QObject):
 
     def find_peaks_2d(self, limits, old_basis, new_basis, count_var):
         """
-        Возвращает список вершин многоугольника, заданного ограничениями
+        Возвращает список вершин многоугольника для двумерного способа, заданного ограничениями
         :param limits: список ограничений
+        :param old_basis: исходный базис
+        :param new_basis: текущий базис
+        :param count_var количество переменных в исходной задаче
         :return: список вершин
         """
         peaks = []
@@ -373,7 +384,7 @@ class GraphicMethodBackend(QObject):
         :param peaks: вершины
         :param method: метод (минимизировать, максимизировать)
         :param count_var кол-во переменных
-        :return:
+        :return: точку и значение функции
         """
 
         print(method)
@@ -387,6 +398,17 @@ class GraphicMethodBackend(QObject):
         return [point, value_func]
 
     def find_answer_integer_3d(self, peaks, old_basis, new_basis, new_limits, function, method, count_var):
+        """
+        Реализует поиск решений для целочисленной задачи для трехмерного способа
+        :param peaks: список вершнин
+        :param old_basis: базис исходной задачи
+        :param new_basis: новый базис
+        :param new_limits: список ограничений
+        :param function: целевая функция
+        :param method: метод (минизировать, максимизировать)
+        :param count_var: количество переменных в исходной задаче
+        :return: точку и значение функции
+        """
         points = []
         min_x = min([peak[0] for peak in peaks])
         max_x = max([(peak[0]) for peak in peaks])
@@ -454,6 +476,14 @@ class GraphicMethodBackend(QObject):
         return self.find_answer_classic(old_basis, new_basis, new_limits, function, points, method, count_var)
 
     def solve_3d(self, function, limits, method, basis):
+        """
+        Реализует решение графической задачи для трехмерного метода
+        :param function: целевая функция
+        :param limits: список ограничений
+        :param method: метод
+        :param basis: базис
+        :return: функцию, ограничения, новый базис, ответ на классическую задачу и на целочисленную
+        """
         # Удаляем нулевые строки из матрицы, если такие есть
         limits = Helper.delete_zero_rows_from_matrix(limits)
 
@@ -463,8 +493,6 @@ class GraphicMethodBackend(QObject):
         print("Позиции нулевых ограничений", pos_zero_row)
 
         print("метод", method)
-
-        # TODO: добавить обработку сигнала
 
         if not limits:
             report = "Невозможно свести задачу к трехмерной"

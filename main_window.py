@@ -315,6 +315,12 @@ class MainWindow(QMainWindow):
         self.simplex_tab.add_report(report)
 
     def on_signal_to_solve_graphic_3d_method(self, function, limits, method):
+        """
+        Реализует ообработку сигнала - начало решения графической 3D задачи
+        :param function: целевая функция
+        :param limits: список ограничений
+        :param method: метод (минимизировать, максимизировать)
+        """
         self.__function = function
         self.__limits = limits
         self.__method = method
@@ -333,6 +339,12 @@ class MainWindow(QMainWindow):
         self.input_basis_dialog.open()
 
     def on_signal_to_solve_graphic_2d_method(self, function, limits, method):
+        """
+        Реализует обработку сигнала - начало решения графической 2D задачи
+        :param function: уелевая функция
+        :param limits: список ограничений
+        :param method: метод (минизировать, максимизировать)
+        """
         self.__function = function
         self.__limits = limits
         self.__method = method
@@ -466,9 +478,10 @@ class MainWindow(QMainWindow):
 
         match method_solve:
             case 0:
+                # Метод искусственного базиса
                 return
             case 1:
-                # Симплекс метод
+                # Симплекс метод классический
                 self.simplex_tab.delete_all_widgets()
                 self.tabs.setTabEnabled(1, True)
 
@@ -511,7 +524,7 @@ class MainWindow(QMainWindow):
                 self.tabs.setCurrentIndex(2)
 
             case 3:
-                # Графический 3D метод
+                # Графический 3D методаз
                 result = self.graphic_method_backend.solve_3d(copy.deepcopy(self.__function), copy.deepcopy(self.__limits),
                                                               copy.deepcopy(self.__method), basis)
 

@@ -1,6 +1,6 @@
 from PySide6.QtCore import Qt, Signal
 from PySide6.QtGui import QFont, QPixmap, QIcon
-from PySide6.QtWidgets import QWidget, QLabel, QVBoxLayout, QToolButton, QStyle, QTextBrowser
+from PySide6.QtWidgets import QWidget, QLabel, QVBoxLayout, QToolButton, QStyle
 
 from backend.supporting_functions import Helper
 
@@ -70,6 +70,9 @@ class AboutApplicationTab(QWidget):
         self.setLayout(self.main_layout)
 
     def add_data_about_author(self):
+        """
+        Реализует добавление информации об авторе
+        """
         title = QLabel("Автор")
         title.setAlignment(Qt.AlignmentFlag.AlignHCenter)
         title.setStyleSheet("color: #006400;")
@@ -97,6 +100,10 @@ class AboutApplicationTab(QWidget):
         self.data_about_author_layout.addSpacing(self.space_medium)
 
     def add_instruction(self):
+        """
+        Реализует добавление всех инструкций (метод искуственного
+        базиса, классический симплекс метод, графический 2D и 3D способы)
+        """
         self.instruction_layout.addSpacing(self.space_medium)
         self.add_base_simplex_method_instruction()
         self.add_artificial_method_instruction()
@@ -108,6 +115,9 @@ class AboutApplicationTab(QWidget):
         self.instruction_layout.addLayout(self.graphic_3d_method_layout)
 
     def add_graphic_method_instruction_3d(self):
+        """
+        Реализует создание инструкции по решению графическим 3D методом
+        """
         title = QLabel("Как решить задачу графическим 3D методом?")
         title.setAlignment(Qt.AlignmentFlag.AlignHCenter)
         title.setStyleSheet("color: #006400;")
@@ -171,6 +181,9 @@ class AboutApplicationTab(QWidget):
         self.graphic_3d_method_layout.addSpacing(self.space_medium)
 
     def add_graphic_method_instruction_2d(self):
+        """
+        Реализует создание инструкции по решению графическим 2D методом
+        """
         title = QLabel("Как решить задачу графическим 2D методом?")
         title.setAlignment(Qt.AlignmentFlag.AlignHCenter)
         title.setStyleSheet("color: #006400;")
@@ -234,6 +247,9 @@ class AboutApplicationTab(QWidget):
         self.graphic_2d_method_layout.addSpacing(self.space_medium)
 
     def add_artificial_method_instruction(self):
+        """
+        Реализует создание инструкции по решению методом искуственного базиса
+        """
         font_title = QFont()
         font_title.setPixelSize(self.medium_font_size)
         font_title.setBold(True)
@@ -299,6 +315,9 @@ class AboutApplicationTab(QWidget):
         self.artificial_simplex_layout.addSpacing(self.space_medium)
 
     def add_base_simplex_method_instruction(self):
+        """
+        Реализует создание инструкции по решению классическим симплекс методом
+        """
         title = QLabel("Как решить задачу классическим симплекс-методом?")
         title.setAlignment(Qt.AlignmentFlag.AlignHCenter)
         title.setStyleSheet("color: #006400;")

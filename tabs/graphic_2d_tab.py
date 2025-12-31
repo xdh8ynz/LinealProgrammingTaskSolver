@@ -7,12 +7,11 @@ from PySide6.QtWidgets import QWidget, QVBoxLayout, QLabel, QTextEdit, QToolButt
 import matplotlib.pyplot as plt
 from matplotlib.backends.backend_qt import NavigationToolbar2QT
 from matplotlib.backends.backend_qtagg import FigureCanvasQTAgg
-from backend.supporting_functions import Helper
 
 
 class GraphicTab2D(QWidget):
     """
-    Таб - решение задачи графическим способом
+    Таб - решение задачи графическим 2D способом
     """
     font_size = 22
     margin_length = 10
@@ -170,7 +169,7 @@ class GraphicTab2D(QWidget):
 
     def add_answer(self):
         """
-        Добавляет ответ на задачу
+        Добавляет ответ на классическую задачу
         """
         point = self.classic_answer[0]
         function = self.classic_answer[1]
@@ -191,6 +190,9 @@ class GraphicTab2D(QWidget):
         self.main_layout.addWidget(answer_field)
 
     def add_integer_answer(self):
+        """
+        Добавляет ответ на целочисленную задачу
+        """
         if len(self.integer_answer) != 2:
             report = "Нет решения целочисленной задачи"
             print(report)
@@ -229,12 +231,9 @@ class GraphicTab2D(QWidget):
         self.main_layout.addWidget(label_report)
 
     def paint_graph(self):
-        print("Функция в табе", self.function)
-
-        print("Ограничения в табе")
-        Helper.print_matrix(self.limits)
-
-        print("Базис в табе", self.basis)
+        """
+        Реализует построение 2D графика
+        """
 
         self.plot, self.area = plt.subplots(figsize=(12, 8))
         self.area.set_xlabel("x" + str(self.basis[0] + 1))

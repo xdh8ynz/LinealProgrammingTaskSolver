@@ -9,6 +9,9 @@ from mpl_toolkits.mplot3d import Axes3D
 
 
 class GraphicTab3D(QWidget):
+    """
+    Таб - решение задачи графическим 3D способом
+    """
     space_under_exit_button = 60
     font_size = 22
     max_free_coord = 100
@@ -36,7 +39,6 @@ class GraphicTab3D(QWidget):
         self.fig, self.ax = plt.subplots(subplot_kw={'projection': '3d'}, figsize=(24, 16))
         self.canvas = FigureCanvasQTAgg(self.fig)
         self.navigation_tab = NavigationToolbar2QT(canvas=self.canvas)
-
 
     def add_title(self):
         """
@@ -75,7 +77,6 @@ class GraphicTab3D(QWidget):
         label_report.setFont(font)
         self.main_layout.addWidget(label_report)
 
-
     def add_exit_button(self):
         """
         Реализует добавление кнопки выхода из приложения
@@ -88,7 +89,7 @@ class GraphicTab3D(QWidget):
 
     def add_answer(self):
         """
-        Добавляет ответ на задачу
+        Добавляет ответ на классическую задачу
         """
         point = self.classic_answer[0]
         function = self.classic_answer[1]
@@ -109,6 +110,9 @@ class GraphicTab3D(QWidget):
         self.main_layout.addWidget(answer_field)
 
     def add_integer_answer(self):
+        """
+        Добавляет ответ на целочисленную задачу
+        """
         if len(self.integer_answer) != 2:
             report = "Нет решения целочисленной задачи"
             print(report)
@@ -134,6 +138,11 @@ class GraphicTab3D(QWidget):
         self.main_layout.addWidget(answer_field)
 
     def paint_plane(self, limit, color):
+        """
+        Реализует добавление плоскостей на график по переданному ограничению
+        :param limit: ограничение
+        :param color: цвет
+        """
         if len(limit) != 4:
             return
 
@@ -207,6 +216,11 @@ class GraphicTab3D(QWidget):
 
     @staticmethod
     def get_color(position):
+        """
+        Возвращает цвет по позиции
+        :param position: позиция
+        :return: название цвета
+        """
         colors = ['summer', 'autumn', 'hot', 'winter', 'spring', 'pink', 'cool', 'Wistia', 'copper', 'gist_heat',
                   'binary', 'gist_yarg', 'gist_gray', 'copper', 'gray', 'bone']
 
@@ -216,10 +230,16 @@ class GraphicTab3D(QWidget):
         return colors[position]
 
     def paint_planes(self):
+        """
+        Реализует отрисовку плоскостей для всех ограничений
+        """
         for i in range(len(self.limits)):
             self.paint_plane(self.limits[i], self.get_color(i))
 
     def paint_asix(self):
+        """
+        Реализует добавление названий осей
+        """
         if len(self.basis) != 3:
             return
 
@@ -230,8 +250,11 @@ class GraphicTab3D(QWidget):
         self.ax.set_ylabel("x" + str(self.basis[1] + 1))
         self.ax.set_zlabel("x" + str(self.basis[2] + 1))
 
-
     def paint_graph(self):
+        """
+        Реализует построение 3D графика
+        """
+
         self.fig, self.ax = plt.subplots(subplot_kw={'projection': '3d'}, figsize=(24, 16))
         self.canvas = FigureCanvasQTAgg(self.fig)
         self.navigation_tab = NavigationToolbar2QT(canvas=self.canvas)
