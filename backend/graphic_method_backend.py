@@ -18,28 +18,6 @@ class GraphicMethodBackend(QObject):
         super().__init__()
 
     @staticmethod
-    def find_basis(table):
-        """
-        Реализует поиск базиса по матрице
-        :param table: таблицы (двумерный массив)
-        :return: базис переданной таблицы
-        """
-        basis = []
-        for i in range(len(table[0]) - 1):
-            for j in range(0, len(table)):
-                if table[j][i] == 1:
-                    cnt_zero = 0
-                    for k in range(0, j):
-                        if table[k][i] == 0:
-                            cnt_zero += 1
-                    for k in range(j + 1, len(table)):
-                        if table[k][i] == 0:
-                            cnt_zero += 1
-                    if cnt_zero == len(table) - 1:
-                        basis.append(i)
-        return basis
-
-    @staticmethod
     def change_function_to_basis(function, limits, basis):
         """
         Реализует перевод функции к переданному базису
