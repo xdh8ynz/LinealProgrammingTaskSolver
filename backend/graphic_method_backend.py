@@ -515,6 +515,7 @@ class GraphicMethodBackend(QObject):
 
         simplex_table = SimplexMethodSolver.create_simplex_table(copy.deepcopy(function), copy.deepcopy(limits),
                                                                  pos_zero_row)
+
         simplex_table = SimplexMethodSolver.go_to_base(copy.deepcopy(basis), copy.deepcopy(simplex_table))
 
         if not simplex_table:
@@ -533,7 +534,7 @@ class GraphicMethodBackend(QObject):
         print("ТАБЛИЦА ПОСЛЕ ПЕРЕХОДА К НОВОМУ БАЗИСУ")
         Helper.print_matrix(simplex_table)
 
-        basis = self.find_basis(copy.deepcopy(simplex_table[0:-1]))
+        basis = SimplexMethodSolver.get_basis_simplex_table_in_the_right_order(simplex_table, basis)
 
         new_function = self.change_function_to_basis(function, copy.deepcopy(simplex_table[0:-1]), basis)
         print("НОВАЯ ФУНКЦИЯ")
@@ -634,7 +635,8 @@ class GraphicMethodBackend(QObject):
         print("ТАБЛИЦА ПОСЛЕ ПЕРЕХОДА К НОВОМУ БАЗИСУ")
         Helper.print_matrix(simplex_table)
 
-        basis = self.find_basis(copy.deepcopy(simplex_table[0:-1]))
+        basis = SimplexMethodSolver.get_basis_simplex_table_in_the_right_order(simplex_table, basis)
+
 
         new_function = self.change_function_to_basis(function, copy.deepcopy(simplex_table[0:-1]), basis)
         print("НОВАЯ ФУНКЦИЯ", new_function)
