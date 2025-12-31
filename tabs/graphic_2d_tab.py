@@ -10,7 +10,7 @@ from matplotlib.backends.backend_qtagg import FigureCanvasQTAgg
 from backend.supporting_functions import Helper
 
 
-class GraphicTab(QWidget):
+class GraphicTab2D(QWidget):
     """
     Таб - решение задачи графическим способом
     """

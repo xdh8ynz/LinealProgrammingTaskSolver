@@ -8,10 +8,11 @@ from PySide6.QtCore import Signal
 from backend.graphic_method_backend import GraphicMethodBackend
 from tabs.about_application_tab import AboutApplicationTab
 from dialogs.exit_dialog import ExitDialog
-from tabs.graphic_tab import GraphicTab
+from tabs.graphic_2d_tab import GraphicTab2D
 from dialogs.input_base_dialog import InputBaseDialog
 from method import Method
 from backend.simplex_method_backend import SimplexMethodSolver
+from tabs.graphic_3d_tab import GraphicTab3D
 from tabs.simplex_tab import SimplexTab
 from backend.supporting_functions import Helper
 from tabs.task_condition_tab import TaskConditionTab
@@ -63,7 +64,8 @@ class MainWindow(QMainWindow):
         self.problem_condition_tab.signal_to_base_simplex_method_step_by_step.connect(
             self.on_signal_to_solve_simplex_method_step_by_step)
         self.problem_condition_tab.signal_to_solve_simplex_base_method.connect(self.on_signal_to_solve_base_method)
-        self.problem_condition_tab.signal_to_solve_graphic_method.connect(self.on_signal_to_solve_graphic_method)
+        self.problem_condition_tab.signal_to_solve_graphic_2d_method.connect(self.on_signal_to_solve_graphic_2d_method)
+        self.problem_condition_tab.signal_to_solve_graphic_3d_method.connect(self.on_signal_to_solve_graphic_3d_method)
 
         self.simplex_method_solver.support_simplex_table_received.connect(self.add_new_simplex_table)
         self.simplex_method_solver.basis_found_in_artificial_method.connect(self.on_basis_found_in_artificial_method)
@@ -114,15 +116,24 @@ class MainWindow(QMainWindow):
         self.simplex_tab.signal_to_show_exit_dialog.connect(self.show_exit_dialog)
 
         self.graphic_method_backend = GraphicMethodBackend()
-        self.graphic_tab = GraphicTab()
-        self.scroll_area_graphic_tab = QScrollArea()
-        self.scroll_area_graphic_tab.setWidgetResizable(True)
-        self.scroll_area_graphic_tab.setWidget(self.graphic_tab)
-        self.tabs.addTab(self.scroll_area_graphic_tab, "Графический 2D метод")
+        self.graphic_tab_2d = GraphicTab2D()
+        self.scroll_area_graphic_tab_2d = QScrollArea()
+        self.scroll_area_graphic_tab_2d.setWidgetResizable(True)
+        self.scroll_area_graphic_tab_2d.setWidget(self.graphic_tab_2d)
+        self.tabs.addTab(self.scroll_area_graphic_tab_2d, "Графический 2D метод")
         self.tabs.setTabEnabled(2, False)
         self.graphic_method_backend.report_received.connect(self.on_graphic_method_report_received)
 
-        self.graphic_tab.signal_to_show_exit_dialog.connect(self.show_exit_dialog)
+        self.graphic_tab_2d.signal_to_show_exit_dialog.connect(self.show_exit_dialog)
+
+        self.graphic_tab_3d = GraphicTab3D()
+        self.scroll_area_graphic_tab_3d = QScrollArea()
+        self.scroll_area_graphic_tab_3d.setWidgetResizable(True)
+        self.scroll_area_graphic_tab_3d.setWidget(self.graphic_tab_3d)
+        self.tabs.addTab(self.scroll_area_graphic_tab_3d, "Графический 3D метод")
+        # self.tabs.setTabEnabled(3, False) TODO: изменитьз
+
+        self.graphic_tab_3d.signal_to_show_exit_dialog.connect(self.show_exit_dialog)
 
         self.about_application_tab = AboutApplicationTab()
         self.scroll_area_about_page = QScrollArea()
@@ -153,11 +164,31 @@ class MainWindow(QMainWindow):
         Реализует добавление отчета для графического метода
         :param report: репорт
         """
-        self.graphic_tab.clear()
-        self.graphic_tab.add_title()
-        self.graphic_tab.add_report(report)
-        if self.tabs.currentIndex() != 2:
-            self.tabs.setCurrentIndex(2)
+        method_solve = self.problem_condition_tab.task_parameters.method_solve_box.currentIndex()
+
+        match method_solve:
+            case 0:
+                return
+            case 1:
+                return
+            case 2:
+                self.graphic_tab_2d.clear()
+                self.graphic_tab_2d.add_exit_button()
+                self.graphic_tab_2d.add_title()
+                self.graphic_tab_2d.add_report(report)
+                if self.tabs.currentIndex() != 2:
+                    self.tabs.setCurrentIndex(2)
+                    self.tabs.setTabEnabled(2, True)
+                return
+            case 3:
+                self.graphic_tab_3d.clear()
+                self.graphic_tab_3d.add_title()
+                self.graphic_tab_3d.add_exit_button()
+                self.graphic_tab_3d.add_report(report)
+                if self.tabs.currentIndex() != 3:
+                    self.tabs.setCurrentIndex(3)
+                    self.tabs.setTabEnabled(3, True)
+                return
 
     def show_exit_dialog(self):
         """
@@ -283,7 +314,25 @@ class MainWindow(QMainWindow):
         """
         self.simplex_tab.add_report(report)
 
-    def on_signal_to_solve_graphic_method(self, function, limits, method):
+    def on_signal_to_solve_graphic_3d_method(self, function, limits, method):
+        self.__function = function
+        self.__limits = limits
+        self.__method = method
+
+        print("НАЧАЛО РЕШЕНИЯ 3Д МЕТОДА")
+        Helper.print_matrix([self.__function])
+        Helper.print_matrix(self.__limits)
+
+        count_variables_in_task = len(limits[0]) - 1
+        count_variables_in_basis = Helper.get_rang_matrix(copy.deepcopy(limits))[0]
+
+        self.input_basis_dialog.update_count_variables_in_basis(count_variables_in_basis)
+        self.input_basis_dialog.update_count_variables_in_task(count_variables_in_task)
+        self.input_basis_dialog.clear_basis_line()
+
+        self.input_basis_dialog.open()
+
+    def on_signal_to_solve_graphic_2d_method(self, function, limits, method):
         self.__function = function
         self.__limits = limits
         self.__method = method
@@ -419,6 +468,7 @@ class MainWindow(QMainWindow):
             case 0:
                 return
             case 1:
+                # Симплекс метод
                 self.simplex_tab.delete_all_widgets()
                 self.tabs.setTabEnabled(1, True)
 
@@ -437,27 +487,56 @@ class MainWindow(QMainWindow):
                                                                                  basis, self.__used_basis)
                 return
             case 2:
-                result = self.graphic_method_backend.solve(copy.deepcopy(self.__function), copy.deepcopy(self.__limits),
-                                                           copy.deepcopy(self.__method), basis)
+                # Графический 2D метод
+                result = self.graphic_method_backend.solve_2d(copy.deepcopy(self.__function), copy.deepcopy(self.__limits),
+                                                              copy.deepcopy(self.__method), basis)
 
                 if not result:
                     return
 
-                self.graphic_tab.function = result[0]
-                self.graphic_tab.limits = result[1]
-                self.graphic_tab.basis = result[2]
-                self.graphic_tab.peaks = result[3]
-                self.graphic_tab.points = result[4]
-                self.graphic_tab.classic_answer = result[5]
-                self.graphic_tab.integer_answer = result[6]
+                self.graphic_tab_2d.function = result[0]
+                self.graphic_tab_2d.limits = result[1]
+                self.graphic_tab_2d.basis = result[2]
+                self.graphic_tab_2d.peaks = result[3]
+                self.graphic_tab_2d.points = result[4]
+                self.graphic_tab_2d.classic_answer = result[5]
+                self.graphic_tab_2d.integer_answer = result[6]
 
-                self.graphic_tab.clear()
-                self.graphic_tab.add_exit_button()
-                self.graphic_tab.add_title()
-                self.graphic_tab.paint_graph()
+                self.graphic_tab_2d.clear()
+                self.graphic_tab_2d.add_exit_button()
+                self.graphic_tab_2d.add_title()
+                self.graphic_tab_2d.paint_graph()
 
                 self.tabs.setTabEnabled(2, True)
                 self.tabs.setCurrentIndex(2)
+
+            case 3:
+                # TODO: Графический 3D метод
+                result = self.graphic_method_backend.solve_3d(copy.deepcopy(self.__function), copy.deepcopy(self.__limits),
+                                                              copy.deepcopy(self.__method), basis)
+
+                if not result:
+                    return
+
+                self.graphic_tab_3d.function = result[0]
+                self.graphic_tab_3d.limits = result[1]
+                self.graphic_tab_3d.basis = result[2]
+                self.graphic_tab_3d.peaks = result[3]
+                self.graphic_tab_3d.classic_answer = result[4]
+                self.graphic_tab_3d.integer_answer = result[5]
+
+                self.graphic_tab_3d.clear()
+                self.graphic_tab_3d.add_exit_button()
+                self.graphic_tab_3d.add_title()
+                self.graphic_tab_3d.paint_graph()
+
+                self.tabs.setTabEnabled(3, True)
+                self.tabs.setCurrentIndex(3)
+
+
+
+
+
 
     def add_new_simplex_table(self, simplex_table, basis):
         """

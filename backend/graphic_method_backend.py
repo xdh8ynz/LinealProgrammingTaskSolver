@@ -107,6 +107,10 @@ class GraphicMethodBackend(QObject):
         """
         point_is_peak = True
         for i in range(len(limits)):
+            if (len(limits[0]) == 4) and (
+                    limits[i][0] * point[0] + limits[i][1] * point[1] + limits[i][2] * point[2] < limits[i][3]):
+                point_is_peak = False
+                break
             if (len(limits[0]) == 3) and (limits[i][0] * point[0] + limits[i][1] * point[1] < limits[i][2]):
                 point_is_peak = False
                 break
@@ -123,6 +127,8 @@ class GraphicMethodBackend(QObject):
         :param peak: вершина
         :return: значение функции в вершине
         """
+        if len(function) == 4:
+            return function[0]*peak[0] + function[1]*peak[1] + function[2]*peak[2] + function[3]
         if len(function) == 3:
             return function[0] * peak[0] + function[1] * peak[1] + function[2]
         return function[0] * peak[0] + function[1]
@@ -146,8 +152,11 @@ class GraphicMethodBackend(QObject):
         for i in range(len(new_basis)):
             point[new_basis[i]] = peak[i]
 
+
         for i in range(len(old_basis)):
-            if len(new_limits[0]) == 3:
+            if len(new_limits[0]) == 4:
+                point[old_basis[i]] = new_limits[i][0] * peak[0] + new_limits[i][1] * peak[1] + new_limits[i][2] * peak[2] + new_limits[i][3] * -1
+            elif len(new_limits[0]) == 3:
                 point[old_basis[i]] = new_limits[i][0] * peak[0] + new_limits[i][1] * peak[1] + new_limits[i][2] * -1
             elif len(new_limits[0]) == 2:
                 point[old_basis[i]] = new_limits[i][0] * peak[0] + new_limits[i][1] * -1
@@ -205,7 +214,52 @@ class GraphicMethodBackend(QObject):
                         points.append([i, j])
         return points
 
-    def find_peaks(self, limits):
+    def find_peaks_3d(self, limits, old_basis, new_basis, count_var):
+        peaks = []
+
+        if len(limits[0]) != 4:
+            return []
+
+        limits.append([Fraction(1, 1), Fraction(0, 1), Fraction(0, 1), Fraction(0, 1)])
+        limits.append([Fraction(0, 1), Fraction(1, 1), Fraction(0, 1), Fraction(0, 1)])
+        limits.append([Fraction(0, 1), Fraction(0, 1), Fraction(1, 1), Fraction(0, 1)])
+
+        for i in range(len(limits)):
+            for j in range(len(limits)):
+                if i == j:
+                    continue
+                for k in range(len(limits)):
+                    if k == i or k == j:
+                        continue
+
+                    matrix = [copy.deepcopy(limits[i]), copy.deepcopy(limits[j]), copy.deepcopy(limits[k])]
+                    GaussMethod.implement_straight_stoke(matrix)
+                    GaussMethod.implement_reverse_stroke(matrix)
+                    point_potential = [matrix[0][-1], matrix[1][-1], matrix[2][-1]]
+                    print("ПОТЕНЦИАЛЬНАЯ ТОЧКА", point_potential)
+
+                    if point_potential in peaks:
+                        continue
+
+                    point_ans = self.get_point_answer(copy.deepcopy(point_potential), old_basis, new_basis, copy.deepcopy(limits),
+                                                      count_var)
+
+                    print("ТОЧКА ОТВЕТ", point_ans)
+
+                    if not isinstance(point_ans, list):
+                        continue
+
+                    is_positive_point = True
+                    for coord in point_ans:
+                        if coord < 0:
+                            is_positive_point = False
+
+                    if is_positive_point and self.is_point_in_polygon(point_potential, limits):
+                        peaks.append(point_potential)
+
+        return peaks
+
+    def find_peaks_2d(self, limits, old_basis, new_basis, count_var):
         """
         Возвращает список вершин многоугольника, заданного ограничениями
         :param limits: список ограничений
@@ -237,7 +291,14 @@ class GraphicMethodBackend(QObject):
                 if point_potential in peaks:
                     continue
 
-                if self.is_point_in_polygon(point_potential, limits):
+                point_ans = self.get_point_answer(copy.deepcopy(point_potential), old_basis, new_basis, limits, count_var)
+
+                is_positive_point = True
+                for coord in point_ans:
+                    if coord < 0:
+                        is_positive_point = False
+
+                if is_positive_point and self.is_point_in_polygon(point_potential, limits):
                     peaks.append(point_potential)
 
         if len(limits[0]) == 2:
@@ -265,7 +326,7 @@ class GraphicMethodBackend(QObject):
         answer = []
 
         if len(peaks) == 0:
-            self.report_received.emit("Не удалось свести задачу к двумерной")
+            self.report_received.emit("Не удалось свести задачу к двумерной") # TODO: переделать
             return [answer, []]
 
         min_value = self.get_value_function_in_peak(function, peaks[0])
@@ -314,6 +375,9 @@ class GraphicMethodBackend(QObject):
         :param count_var кол-во переменных
         :return:
         """
+
+        print(method)
+
         if method == Method.MINIMIZE:
             value_peak, value_func = self.find_minimum(function, peaks)
         else:
@@ -322,7 +386,35 @@ class GraphicMethodBackend(QObject):
         point = self.get_point_answer(value_peak, old_basis, new_basis, new_limits, count_var)
         return [point, value_func]
 
-    def find_answer_integer(self, peaks, old_basis, new_basis, new_limits, function, method, count_var):
+    def find_answer_integer_3d(self, peaks, old_basis, new_basis, new_limits, function, method, count_var):
+        points = []
+        min_x = min([peak[0] for peak in peaks])
+        max_x = max([(peak[0]) for peak in peaks])
+
+        min_y = min([(peak[1]) for peak in peaks])
+        max_y = max([(peak[1]) for peak in peaks])
+
+        min_z = min([(peak[2]) for peak in peaks])
+        max_z = max([(peak[2]) for peak in peaks])
+
+        for x in range(int(min_x) - 1, int(max_x) + 1):
+            for y in range(int(min_y) - 1, int(max_y) + 1):
+                for z in range(int(min_z) - 1, int(max_z) + 1):
+                    point = [Fraction(x, 1), Fraction(y, 1), Fraction(z, 1)]
+
+                    point_ans = self.get_point_answer(point, old_basis, new_basis, new_limits, count_var)
+
+                    is_int_point = True
+                    for i in range(len(point_ans)):
+                        if point_ans[i].denominator != 1 or point_ans[i] < 0:
+                            is_int_point = False
+
+                    if is_int_point and self.is_point_in_polygon(point, new_limits):
+                        points.append(point)
+
+        return self.find_answer_classic(old_basis, new_basis, new_limits, function, points, method, count_var)
+
+    def find_answer_integer_2d(self, peaks, old_basis, new_basis, new_limits, function, method, count_var):
         """
         Реализует поиск ответа на целочисленную графическую задачу
         :param peaks: вершины в многоугольнике
@@ -361,7 +453,99 @@ class GraphicMethodBackend(QObject):
 
         return self.find_answer_classic(old_basis, new_basis, new_limits, function, points, method, count_var)
 
-    def solve(self, function, limits, method, basis):
+    def solve_3d(self, function, limits, method, basis):
+        # Удаляем нулевые строки из матрицы, если такие есть
+        limits = Helper.delete_zero_rows_from_matrix(limits)
+
+        # Расчитываем ранг матрицы ограничений
+        rank_matrix, pos_zero_row = Helper.get_rang_matrix(limits)
+        print("Ранг матрицы", rank_matrix)
+        print("Позиции нулевых ограничений", pos_zero_row)
+
+        print("метод", method)
+
+        # TODO: добавить обработку сигнала
+
+        if not limits:
+            report = "Невозможно свести задачу к трехмерной"
+            self.report_received.emit(report)
+            return []
+
+        # Ранг матрицы ограничений > количество переменных => задача некорректна
+        if rank_matrix > len(limits[0]) - 1:
+            report = "Ранг матрицы ограничений больше, чем количество переменных. Исходная задача некорректна"
+            self.report_received.emit(report)
+            return []
+
+        if not self.check_function_is_limited(limits, function, method):
+            report = "Функция неограничена"
+            print(report)
+            self.report_received.emit(report)
+            return []
+
+        count_var = len(limits[0]) - 1
+
+        simplex_table = SimplexMethodSolver.create_simplex_table(copy.deepcopy(function), copy.deepcopy(limits),
+                                                                 pos_zero_row)
+        simplex_table = SimplexMethodSolver.go_to_base(copy.deepcopy(basis), copy.deepcopy(simplex_table))
+
+        if not simplex_table:
+            report = "Не получилось перейти к базису"
+            print(report)
+            self.report_received.emit(report)
+            return []
+
+        for i in range(len(simplex_table) - 1):
+            if simplex_table[i][-1] < 0:
+                report = "После перехода к базису оказался отрицательный свободный член. Не удалось перейти к переданному базису"
+                print(report)
+                self.report_received.emit(report)
+                return []
+
+        print("ТАБЛИЦА ПОСЛЕ ПЕРЕХОДА К НОВОМУ БАЗИСУ")
+        Helper.print_matrix(simplex_table)
+
+        basis = self.find_basis(copy.deepcopy(simplex_table[0:-1]))
+
+        new_function = self.change_function_to_basis(function, copy.deepcopy(simplex_table[0:-1]), basis)
+        print("НОВАЯ ФУНКЦИЯ")
+        Helper.print_matrix([new_function])
+
+        new_limits = self.change_limits_to_basis(copy.deepcopy(simplex_table[0:-1]), basis)
+        print("НОВЫЕ ОГРАНИЧЕНИЯ")
+        Helper.print_matrix(new_limits)
+
+        new_basis = self.find_basis_to_new_system(copy.deepcopy(simplex_table[0:-1]), basis)
+        print("НОВЫЙ БАЗИС", new_basis)
+        print("НОВЫЙ БАЗИС", new_basis)
+
+        if len(new_basis) != 3:
+            report = "Не удалось свести задачу к трехмерной. Не решить задачу графическим 3D методом"
+            print(report)
+            self.report_received.emit(report)
+            return []
+
+        peaks = self.find_peaks_3d(copy.deepcopy(new_limits), basis, new_basis, count_var)
+        print("ПОЛУЧЕНЫ ВЕРШИНЫ", len(peaks))
+        Helper.print_matrix(peaks)
+        print("ВЫВОД ВЕРШИН ЗАКОНЧЕН")
+
+        answer_classic = self.find_answer_classic(basis, new_basis, new_limits, new_function, peaks, method, count_var)
+        print("ОТВЕТ", answer_classic)
+
+        if not self.check_answer(answer_classic[0], limits):
+            report = "Не удалось решить задачу с переданным базисом"
+            print(report)
+            self.report_received.emit(report)
+            return []
+
+        answer_integer = self.find_answer_integer_3d(peaks, basis, new_basis, new_limits, new_function, method, count_var)
+
+        print("ОТВЕТ НА ЦЕЛОЧИСЛЕННУЮ ЗАДАЧУ", answer_integer)
+
+        return [new_function, new_limits, new_basis, peaks, answer_classic, answer_integer]
+
+    def solve_2d(self, function, limits, method, basis):
         """
         Решает исходную задачу графическим методом
         :param function: целевая функция
@@ -380,6 +564,8 @@ class GraphicMethodBackend(QObject):
         rank_matrix, pos_zero_row = Helper.get_rang_matrix(limits)
         print("Ранг матрицы", rank_matrix)
         print("Позиции нулевых ограничений", pos_zero_row)
+
+        print("метод", method)
 
         if not limits:
             report = "Невозможно свести задачу к двумерной"
@@ -438,7 +624,7 @@ class GraphicMethodBackend(QObject):
             self.report_received.emit(report)
             return []
 
-        peaks = self.find_peaks(copy.deepcopy(new_limits))
+        peaks = self.find_peaks_2d(copy.deepcopy(new_limits), basis, new_basis, count_var)
         print("ПОЛУЧЕНЫ ВЕРШИНЫ", len(peaks))
         Helper.print_matrix(peaks)
         print("ВЫВОД ВЕРШИН ЗАКОНЧЕН")
@@ -456,6 +642,6 @@ class GraphicMethodBackend(QObject):
             self.report_received.emit(report)
             return []
 
-        answer_integer = self.find_answer_integer(peaks, basis, new_basis, new_limits, new_function, method, count_var)
+        answer_integer = self.find_answer_integer_2d(peaks, basis, new_basis, new_limits, new_function, method, count_var)
 
         return [new_function, new_limits, new_basis, peaks, points, answer_classic, answer_integer]

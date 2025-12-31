@@ -28,7 +28,8 @@ class TaskConditionTab(QWidget):
     signal_to_solve_simplex_base_method = Signal(list, list, Method)
     signal_to_solve_artificial_method_step_by_step = Signal(list, list, Method)
     signal_to_base_simplex_method_step_by_step = Signal(list, list, Method)
-    signal_to_solve_graphic_method = Signal(list, list, Method)
+    signal_to_solve_graphic_2d_method = Signal(list, list, Method)
+    signal_to_solve_graphic_3d_method = Signal(list, list, Method)
     signal_to_show_warning_graphic_dialog = Signal()
     signal_to_show_exit_dialog = Signal()
 
@@ -183,7 +184,13 @@ class TaskConditionTab(QWidget):
             self.signal_to_base_simplex_method_step_by_step.emit(self.condition_widget.get_function(),
                                                                  self.condition_widget.get_limits(), method)
         elif type_task == 2 and method_task == 0:
-            self.signal_to_solve_graphic_method.emit(self.condition_widget.get_function(),
-                                                     self.condition_widget.get_limits(), method)
+            self.signal_to_solve_graphic_2d_method.emit(self.condition_widget.get_function(),
+                                                        self.condition_widget.get_limits(), method)
         elif type_task == 2 and method_task == 1:
+            self.signal_to_show_warning_graphic_dialog.emit()
+
+        elif type_task == 3 and method_task == 0:
+            self.signal_to_solve_graphic_3d_method.emit(self.condition_widget.get_function(),
+                                                        self.condition_widget.get_limits(), method)
+        elif type_task == 3 and method_task == 1:
             self.signal_to_show_warning_graphic_dialog.emit()

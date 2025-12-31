@@ -83,7 +83,9 @@ class TaskParameters(QWidget):
         method_solve_layout.addSpacing(self.height_small_space)
         self.method_solve_box = QComboBox()
         self.method_solve_box.setFont(font_parameters)
-        self.method_solve_box.addItems(["Метод искусственного базиса", "Базовый симплекс метод", "Графический двумерный метод"])
+        self.method_solve_box.addItems(
+            ["Метод искусственного базиса", "Базовый симплекс метод", "Графический двумерный метод",
+             "Графический трехмерный метод"])
         self.method_solve_box.setFixedWidth(self.width_combo_box)
         method_solve_layout.addWidget(self.method_solve_box)
         main_layout.addLayout(method_solve_layout)
