@@ -53,7 +53,7 @@ class SimplexTableModel(QAbstractTableModel):
                 continue
             elements_with_position_in_row = []
             for i in range(0, len(self.__table) - 1):
-                if self.__table[i][-1] > 0 and self.__table[i][j] > 0:
+                if self.__table[i][-1] >= 0 and self.__table[i][j] > 0:
                     ratio = self.__table[i][-1] / self.__table[i][j]
                     elements_with_position_in_row.append([ratio, i])
             elements_with_position_in_row = sorted(elements_with_position_in_row,
