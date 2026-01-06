@@ -1,4 +1,5 @@
 import copy
+from fractions import Fraction
 
 from PySide6.QtGui import QIcon, QFont
 from PySide6.QtWidgets import QVBoxLayout, QScrollArea, QTabWidget, QMainWindow, QHBoxLayout, QPushButton, QWidget, \
@@ -39,6 +40,7 @@ class MainWindow(QMainWindow):
 
         self.__function = []
         self.__limits = []
+        self.__free_coefficient = Fraction(0, 1)
         self.__used_basis = []
         self.__simplex_table = []
         self.__start_simplex_table = []
@@ -230,7 +232,7 @@ class MainWindow(QMainWindow):
                 result_move = self.simplex_method_solver.implement_simplex_move(self.__used_basis[-1],
                                                                                 self.__simplex_table,
                                                                                 self.__used_basis)
-                self.simplex_method_solver.check_answer_to_base_simplex_method(result_move, self.__method)
+                self.simplex_method_solver.check_answer_to_base_simplex_method(result_move, self.__method, self.__free_coefficient)
             else:
                 result_move = self.simplex_method_solver.implement_simplex_move(self.__used_basis[-1],
                                                                                 self.__simplex_table,
@@ -265,7 +267,7 @@ class MainWindow(QMainWindow):
             if self.__is_base_simplex_method:
                 self.simplex_method_solver.implement_base_simplex_move_with_select_basis(basis, self.__simplex_table,
                                                                                          self.__used_basis,
-                                                                                         self.__method)
+                                                                                         self.__method, self.__free_coefficient)
             else:
                 result_move = self.simplex_method_solver.implement_artificial_simplex_move_with_select_basis(basis,
                                                                                                              self.__simplex_table,
@@ -370,6 +372,7 @@ class MainWindow(QMainWindow):
         self.__function = function
         self.__limits = limits
         self.__method = method
+        self.__free_coefficient = function[-1]
         self.__used_basis = []
         self.__all_simplex_tables = []
         self.__start_simplex_table = []
@@ -389,6 +392,7 @@ class MainWindow(QMainWindow):
         self.__is_automatic_solve = False
         self.__is_base_simplex_method = False
         self.__function = function
+        self.__free_coefficient = function[-1]
         self.__limits = limits
         self.__method = method
         self.__used_basis = []
@@ -418,6 +422,7 @@ class MainWindow(QMainWindow):
 
         self.__function = function
         self.__limits = limits
+        self.__free_coefficient = function[-1]
         self.__method = method
         self.__used_basis = []
         self.__start_simplex_table = []
@@ -445,6 +450,7 @@ class MainWindow(QMainWindow):
         self.tabs.setTabEnabled(1, True)
 
         self.__function = function
+        self.__free_coefficient = function[-1]
         self.__limits = limits
         self.__method = method
         self.__used_basis = []
