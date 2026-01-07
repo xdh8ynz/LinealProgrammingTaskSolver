@@ -475,6 +475,7 @@ class MainWindow(QMainWindow):
                     self.simplex_method_solver.solve_base_simplex_method(self.__function, self.__limits, basis,
                                                                          self.__method)
                 else:
+                    self.simplex_tab.task_end = False
                     self.add_buttons()
                     self.tabs.setCurrentIndex(1)
                     self.__used_basis = [basis]
