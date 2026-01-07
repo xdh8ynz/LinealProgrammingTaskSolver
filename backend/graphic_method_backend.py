@@ -366,13 +366,14 @@ class GraphicMethodBackend(QObject):
         point = self.get_point_answer(value_peak, old_basis, new_basis, new_limits, count_var)
         return [point, value_func]
 
-    def find_answer_integer_3d(self, peaks, old_basis, new_basis, new_limits, function, method, count_var):
+    def find_answer_integer_3d(self, peaks, old_basis, new_basis, new_limits, old_limits, function, method, count_var):
         """
         Реализует поиск решений для целочисленной задачи для трехмерного способа
         :param peaks: список вершнин
         :param old_basis: базис исходной задачи
         :param new_basis: новый базис
-        :param new_limits: список ограничений
+        :param new_limits: список новых ограничений
+        :param old_limits: список старых ограничений
         :param function: целевая функция
         :param method: метод (минизировать, максимизировать)
         :param count_var: количество переменных в исходной задаче
@@ -403,15 +404,32 @@ class GraphicMethodBackend(QObject):
                     if is_int_point and self.is_point_in_polygon(point, new_limits):
                         points.append(point)
 
-        return self.find_answer_classic(old_basis, new_basis, new_limits, function, points, method, count_var)
+        result_find_answer = self.find_answer_classic(old_basis, new_basis, new_limits, function, points, method, count_var)
 
-    def find_answer_integer_2d(self, peaks, old_basis, new_basis, new_limits, function, method, count_var):
+        if len(result_find_answer) != 2:
+            return []
+
+        point, value_func = result_find_answer[0], result_find_answer[1]
+
+        if not self.check_answer(point, old_limits):
+            return []
+
+        if value_func.denominator != 1:
+            return []
+
+        return [point, value_func]
+
+
+
+
+    def find_answer_integer_2d(self, peaks, old_basis, new_basis, new_limits, old_limits, function, method, count_var):
         """
         Реализует поиск ответа на целочисленную графическую задачу
         :param peaks: вершины в многоугольнике
         :param old_basis: старый базис
         :param new_basis: новый базис
         :param new_limits: новые ограничения
+        :param old_limits: старые ограничения
         :param function: функция
         :param method: метод
         :param count_var: кол-во переменных
@@ -439,7 +457,21 @@ class GraphicMethodBackend(QObject):
                 if is_int_point and self.is_point_in_polygon(point, new_limits):
                     points.append(point)
 
-        return self.find_answer_classic(old_basis, new_basis, new_limits, function, points, method, count_var)
+        result_find_answer = self.find_answer_classic(old_basis, new_basis, new_limits, function, points, method,
+                                                      count_var)
+
+        if len(result_find_answer) != 2:
+            return []
+
+        point, value_func = result_find_answer[0], result_find_answer[1]
+
+        if not self.check_answer(point, old_limits):
+            return []
+
+        if value_func.denominator != 1:
+            return []
+
+        return [point, value_func]
 
     def solve_3d(self, function, limits, method, basis):
         """
@@ -509,7 +541,7 @@ class GraphicMethodBackend(QObject):
             self.report_received.emit(report)
             return []
 
-        answer_integer = self.find_answer_integer_3d(peaks, basis, new_basis, new_limits, new_function, method,
+        answer_integer = self.find_answer_integer_3d(peaks, basis, new_basis, new_limits, limits, new_function, method,
                                                      count_var)
 
         return [new_function, new_limits, new_basis, peaks, answer_classic, answer_integer]
@@ -578,7 +610,7 @@ class GraphicMethodBackend(QObject):
             self.report_received.emit(report)
             return []
 
-        answer_integer = self.find_answer_integer_2d(peaks, basis, new_basis, new_limits, new_function, method,
+        answer_integer = self.find_answer_integer_2d(peaks, basis, new_basis, new_limits, limits, new_function, method,
                                                      count_var)
 
         return [new_function, new_limits, new_basis, peaks, points, answer_classic, answer_integer]
