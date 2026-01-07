@@ -6,13 +6,10 @@ from PySide6.QtCore import QAbstractTableModel, Qt, QModelIndex
 
 class FunctionModel(QAbstractTableModel):
     """
-    Модель целевой функции
+    Модель, для представления целевой функции
     """
 
     def __init__(self):
-        """
-        Выполняет инициализацию компонента
-        """
         super().__init__()
         self.__data = [[Fraction(0, 1) for _ in range(4)]]
 
@@ -82,8 +79,7 @@ class FunctionModel(QAbstractTableModel):
 
         try:
             fraction = Fraction(value)
-        except ValueError as error:
-            print(f"Введены некорректные данные: {error}")
+        except ValueError:
             return False
 
         if role == Qt.ItemDataRole.EditRole:

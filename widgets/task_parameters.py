@@ -19,9 +19,6 @@ class TaskParameters(QWidget):
     count_limits_changed = Signal(int)
 
     def __init__(self):
-        """
-        Выполняет инициализацию компонента
-        """
         super().__init__()
         main_layout = QVBoxLayout()
         main_layout.setSpacing(0)
@@ -124,20 +121,20 @@ class TaskParameters(QWidget):
 
     def on_count_variables_change(self, count_variables):
         """
-        Обработчик изменения числа переменных задачи
+        Реализует обработку события - пользователь изменил число переменных задачи
         :param count_variables: количество переменных
         """
         try:
             self.count_variables_changed.emit(int(count_variables))
-        except ValueError as error:
-            print(f"Не удалось преобразовать к дроби значение: {error}")
+        except ValueError:
+            return
 
     def on_count_limits_change(self, count_limits):
         """
-        Обработчик изменения количества ограничений
+        Реализует обработку события - пользователь изменил число ограничений задачи
         :param count_limits: количество ограничений
         """
         try:
             self.count_limits_changed.emit(int(count_limits))
-        except ValueError as error:
-            print(f"Не удалось преобразовать к дроби: {error}")
+        except ValueError:
+            return

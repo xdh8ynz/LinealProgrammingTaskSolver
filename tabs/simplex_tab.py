@@ -27,9 +27,6 @@ class SimplexTab(QWidget):
     signal_to_show_exit_dialog = Signal()
 
     def __init__(self):
-        """
-        Выполняет инициализацию компонента
-        """
         super().__init__()
 
         self.__size_task = 0
@@ -142,6 +139,11 @@ class SimplexTab(QWidget):
         self.main_layout.addWidget(simpex_table_view, 1)
 
     def previous_widget_is_answer(self):
+        """
+        Реализует проверку того, что предыдущий виджет является ответом
+        (текстовая метка)
+        :return: True, если является, иначе False
+        """
         count_widget = self.main_layout.count() - 1
         previous_widget = self.main_layout.itemAt(count_widget - 1).widget()
         return isinstance(previous_widget, QTextEdit) or isinstance(previous_widget, QLabel)
@@ -197,7 +199,6 @@ class SimplexTab(QWidget):
         """
         Реализует удаление всех виджетов компонента
         """
-
         for i in range(0, self.main_layout.count()):
             last_widget = self.main_layout.itemAt(i).widget()
 

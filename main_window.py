@@ -32,9 +32,6 @@ class MainWindow(QMainWindow):
     signal_to_close_app = Signal()
 
     def __init__(self):
-        """
-        Выполняет инициализацию компонента
-        """
         super().__init__()
         self.setMinimumSize(self.height, self.width)
 
@@ -215,7 +212,7 @@ class MainWindow(QMainWindow):
 
     def on_start_simplex_table_received(self, simplex_table):
         """
-        Обработчик события - получения новой симплекс таблицы на этапе решения
+        Реализует обработку события - получения новой симплекс таблицы на этапе решения
         :param simplex_table: симплекс-таблица
         """
         self.__start_simplex_table = simplex_table
@@ -227,12 +224,12 @@ class MainWindow(QMainWindow):
         :param positions: позиция в базисе переменной, на который будет подобрана новая переменная в базис
         """
         if not positions:
-            # Автоматический подбор
             if self.__is_base_simplex_method:
                 result_move = self.simplex_method_solver.implement_simplex_move(self.__used_basis[-1],
                                                                                 self.__simplex_table,
                                                                                 self.__used_basis)
-                self.simplex_method_solver.check_answer_to_base_simplex_method(result_move, self.__method, self.__free_coefficient)
+                self.simplex_method_solver.check_answer_to_base_simplex_method(result_move, self.__method,
+                                                                               self.__free_coefficient)
             else:
                 result_move = self.simplex_method_solver.implement_simplex_move(self.__used_basis[-1],
                                                                                 self.__simplex_table,
@@ -240,12 +237,9 @@ class MainWindow(QMainWindow):
                 optimal_basis = self.simplex_method_solver.check_answer_to_artificial_basis_method(result_move,
                                                                                                    self.__start_simplex_table)
 
-                # Если решение методом искуственного базиса не закончено => выход
                 if not optimal_basis:
                     return
 
-                # Метод искуственного базиса закончен => переводим изначальную таблицу к базису, найденному
-                # на этом этапе
                 self.__used_basis = [optimal_basis]
                 self.simplex_method_solver.solve_simplex_method_step_by_step(copy.deepcopy(self.__function),
                                                                              copy.deepcopy(self.__limits),
@@ -253,13 +247,8 @@ class MainWindow(QMainWindow):
                                                                              optimal_basis, self.__used_basis)
                 self.__is_base_simplex_method = True
         else:
-            # Решение с новым базисом
             row = positions[0]
             column = positions[1]
-
-            print("ИСПОЛЬЗОВАННЫЕ БАЗИСЫ", self.__used_basis)
-
-            print("ЭТО БАЗОВЫЙ СИМПЛЕКС МЕТОД", self.__is_base_simplex_method)
 
             basis = copy.deepcopy(self.__used_basis[-1])
             basis[row] = column
@@ -267,7 +256,8 @@ class MainWindow(QMainWindow):
             if self.__is_base_simplex_method:
                 self.simplex_method_solver.implement_base_simplex_move_with_select_basis(basis, self.__simplex_table,
                                                                                          self.__used_basis,
-                                                                                         self.__method, self.__free_coefficient)
+                                                                                         self.__method,
+                                                                                         self.__free_coefficient)
             else:
                 result_move = self.simplex_method_solver.implement_artificial_simplex_move_with_select_basis(basis,
                                                                                                              self.__simplex_table,
@@ -279,14 +269,9 @@ class MainWindow(QMainWindow):
 
                 optimal_basis = result_move[1]
 
-                print("ОПТИМАЛЬНЫЙ БАЗИС", optimal_basis)
-
-                # Если решение методом искуственного базиса не закончено => выход
                 if not optimal_basis:
                     return
 
-                # Метод искуственного базиса закончен => переводим изначальную таблицу к базису, найденному
-                # на этом этапе
                 self.__used_basis = [optimal_basis]
                 self.simplex_method_solver.solve_simplex_method_step_by_step(copy.deepcopy(self.__function),
                                                                              copy.deepcopy(self.__limits),
@@ -298,7 +283,6 @@ class MainWindow(QMainWindow):
         """
         Реализует переход к предыдущему базису
         """
-
         if self.simplex_tab.main_layout.count() <= 5:
             return
 
@@ -326,10 +310,6 @@ class MainWindow(QMainWindow):
         self.__function = function
         self.__limits = limits
         self.__method = method
-
-        print("НАЧАЛО РЕШЕНИЯ 3Д МЕТОДА")
-        Helper.print_matrix([self.__function])
-        Helper.print_matrix(self.__limits)
 
         count_variables_in_task = len(limits[0]) - 1
         count_variables_in_basis = Helper.get_rang_matrix(copy.deepcopy(limits))[0]
@@ -362,7 +342,7 @@ class MainWindow(QMainWindow):
 
     def on_signal_to_solve_artificial_base_method(self, function, limits, method):
         """
-        Обработка сигнала о необходимости решить задачу методом искуственного базиса
+        Реализует обработку сигнала о необходимости решить задачу методом искуственного базиса
         :param function: коэффициенты целевой функции
         :param limits: ограничения
         :param method: метод (минизировать, максимизировать)
@@ -384,7 +364,7 @@ class MainWindow(QMainWindow):
 
     def on_signal_to_solve_artificial_method_step_by_step(self, function, limits, method):
         """
-        Обработчик события - запрос решения задачи методом искуственного базиса пошаговым способом
+        Реализует обработку события - запрос решения задачи методом искуственного базиса пошаговым способом
         :param function: целевая функция
         :param limits: список ограничений
         :param method: метод (минимизировать, максимизировать)
@@ -410,7 +390,7 @@ class MainWindow(QMainWindow):
 
     def on_signal_to_solve_simplex_method_step_by_step(self, function, limits, method):
         """
-        Обработчик события - запрос решения задачи методом искуственного базиса пошаговым способом
+        Реализует обработку события - запрос решения задачи методом искуственного базиса пошаговым способом
         :param function: целевая функция
         :param limits: список ограничений
         :param method: метод (минимизировать, максимизировать)
@@ -439,7 +419,7 @@ class MainWindow(QMainWindow):
 
     def on_signal_to_solve_base_method(self, function, limits, method):
         """
-        Обработка сигнала о необходимости решить задачу классическим симплекс-методом
+        Реализует обработку сигнала о необходимости решить задачу классическим симплекс-методом
         :param function: коэффициенты целевой функции
         :param limits: ограничения
         :param method: метод (минизировать, максимизировать)
@@ -468,7 +448,7 @@ class MainWindow(QMainWindow):
 
     def on_answer_in_simplex_method_received(self, point, function):
         """
-        Обработка сигнала - получение ответа при решении классическим симплекс методом
+        Реализует обработку сигнала - получение ответа при решении классическим симплекс методом
         :param point: точка, в которой достигается минимум / максимум функции
         :param function: значение минимума / максимума функции
         """
@@ -476,18 +456,15 @@ class MainWindow(QMainWindow):
 
     def on_basis_selected(self, basis):
         """
-        Обработка сигнала - получение базиса
+        Реализует обработку сигнала - получение базиса
         :param basis: базис
         """
-
         method_solve = self.problem_condition_tab.task_parameters.method_solve_box.currentIndex()
 
         match method_solve:
             case 0:
-                # Метод искусственного базиса
                 return
             case 1:
-                # Симплекс метод классический
                 self.simplex_tab.delete_all_widgets()
                 self.tabs.setTabEnabled(1, True)
 
@@ -506,8 +483,8 @@ class MainWindow(QMainWindow):
                                                                                  basis, self.__used_basis)
                 return
             case 2:
-                # Графический 2D метод
-                result = self.graphic_method_backend.solve_2d(copy.deepcopy(self.__function), copy.deepcopy(self.__limits),
+                result = self.graphic_method_backend.solve_2d(copy.deepcopy(self.__function),
+                                                              copy.deepcopy(self.__limits),
                                                               copy.deepcopy(self.__method), basis)
 
                 if not result:
@@ -530,8 +507,8 @@ class MainWindow(QMainWindow):
                 self.tabs.setCurrentIndex(2)
 
             case 3:
-                # Графический 3D методаз
-                result = self.graphic_method_backend.solve_3d(copy.deepcopy(self.__function), copy.deepcopy(self.__limits),
+                result = self.graphic_method_backend.solve_3d(copy.deepcopy(self.__function),
+                                                              copy.deepcopy(self.__limits),
                                                               copy.deepcopy(self.__method), basis)
 
                 if not result:
@@ -551,11 +528,6 @@ class MainWindow(QMainWindow):
 
                 self.tabs.setTabEnabled(3, True)
                 self.tabs.setCurrentIndex(3)
-
-
-
-
-
 
     def add_new_simplex_table(self, simplex_table, basis):
         """

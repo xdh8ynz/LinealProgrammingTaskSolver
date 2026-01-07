@@ -32,5 +32,8 @@ class ExitDialog(QDialog):
         button_ok.clicked.connect(self.on_button_ok_clicked)
 
     def on_button_ok_clicked(self):
+        """
+        Реализует обработку события - нажатия пользователем на кнопку выхода
+        """
         self.signal_to_close_app.emit()
         self.close()

@@ -6,7 +6,7 @@ from PySide6.QtCore import QAbstractTableModel, Qt, QModelIndex
 
 class LimitsModel(QAbstractTableModel):
     """
-    Модель ограничений
+    Модель, для представления списка ограничений
     """
 
     def __init__(self):
@@ -83,8 +83,7 @@ class LimitsModel(QAbstractTableModel):
 
         try:
             fraction = Fraction(value)
-        except ValueError as error:
-            print(f"Введены некорректные данные: {error}")
+        except ValueError:
             return False
 
         if role == Qt.ItemDataRole.EditRole:

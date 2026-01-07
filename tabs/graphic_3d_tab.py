@@ -115,13 +115,11 @@ class GraphicTab3D(QWidget):
         """
         if len(self.integer_answer) != 2:
             report = "Нет решения целочисленной задачи"
-            print(report)
             self.add_report(report)
             return
 
         if not self.integer_answer[0]:
             report = "Нет решения целочисленной задачи"
-            print(report)
             self.add_report(report)
             return
 
@@ -260,7 +258,6 @@ class GraphicTab3D(QWidget):
         """
         Реализует построение 3D графика
         """
-
         self.fig, self.ax = plt.subplots(subplot_kw={'projection': '3d'}, figsize=(24, 16))
         self.canvas = FigureCanvasQTAgg(self.fig)
         self.navigation_tab = NavigationToolbar2QT(canvas=self.canvas)

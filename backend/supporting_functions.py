@@ -13,17 +13,6 @@ class Helper:
     """
 
     @staticmethod
-    def print_matrix(matrix):
-        """
-        Реализует вывод матрицы в консоль
-        :param matrix: матрица
-        """
-        for i in range(len(matrix)):
-            for j in range(len(matrix[i])):
-                print(matrix[i][j], sep=" ", end=" ")
-            print()
-
-    @staticmethod
     def delete_zero_rows_from_matrix(matrix):
         """
         Реализует удаление нулевых строк из матрицы
@@ -55,7 +44,6 @@ class Helper:
         в результате прямого метода Гаусса
         :param matrix: матрица
         """
-        # Считаем ранг матрицы методом Гаусса
         copy_matrix = copy.deepcopy(matrix)
         GaussMethod.implement_straight_stoke(copy_matrix)
         rang = 0
@@ -90,11 +78,9 @@ class Helper:
         for coefficient in line_coefficients:
             if len(coefficient) == 1 and not str(coefficient).isdigit():
                 if is_next_coefficient_negative:
-                    print(f"Файл содержит некорректные данные. Ожидался коэффициент при x")
                     return []
 
                 if coefficient not in ["-", "+", "="]:
-                    print(f"Файл содержит некорректные данные {coefficient}")
                     return []
 
                 if coefficient == "-":
@@ -123,7 +109,6 @@ class Helper:
                     else:
                         fraction = coefficient[1:-2].split("/")
                         if len(fraction) == 0:
-                            print(f"Некорректное содержимое в файле: {fraction}")
                             return []
                         elif len(fraction) == 1:
                             number = Fraction(fraction[0])
@@ -137,7 +122,6 @@ class Helper:
                     else:
                         fraction = coefficient[0:-2].split("/")
                         if len(fraction) == 0:
-                            print(f"Некорректное содержимое в файле: {fraction}")
                             return []
                         elif len(fraction) == 1:
                             number = Fraction(fraction[0])
@@ -149,7 +133,6 @@ class Helper:
 
                 index_coefficient = int(coefficient[-1])
                 if index_coefficient > count_variable:
-                    print(f"Передано слагаемое, не соответсвующий размерности задачи: {index_coefficient}")
                     return []
 
                 coefficients[index_coefficient - 1] = number
@@ -172,7 +155,6 @@ class Helper:
                 file_data.append(line.split())
 
         if len(file_data) < 1:
-            print("Файл содержит некорректные данные: не удалось получить коэффициенты функции")
             return []
 
         file_data = [x for x in file_data if x != []]
@@ -188,9 +170,6 @@ class Helper:
             elif line_function[-1] == "max":
                 method = Method.MAXIMIZE
             else:
-                print(
-                    f"Файл содержит некорректные данные: {line_function[-1]}. "
-                    f"Функцию нужно либо минимизировать, либо максимизировать")
                 return []
 
             function = Helper.parse_coefficients(number_variables, line_function[2:-2])
@@ -199,7 +178,6 @@ class Helper:
             for i in range(number_limits):
                 limits.append(Helper.parse_coefficients(number_variables, file_data[2 + i]))
         except ValueError:
-            print("Не удалось считать данные из файла")
             return []
 
         return [number_variables, number_limits, function, limits, method]

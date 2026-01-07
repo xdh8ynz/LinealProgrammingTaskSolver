@@ -106,7 +106,7 @@ class GraphicMethodBackend(QObject):
         :return: значение функции в вершине
         """
         if len(function) == 4:
-            return function[0]*peak[0] + function[1]*peak[1] + function[2]*peak[2] + function[3]
+            return function[0] * peak[0] + function[1] * peak[1] + function[2] * peak[2] + function[3]
         if len(function) == 3:
             return function[0] * peak[0] + function[1] * peak[1] + function[2]
         return function[0] * peak[0] + function[1]
@@ -130,10 +130,10 @@ class GraphicMethodBackend(QObject):
         for i in range(len(new_basis)):
             point[new_basis[i]] = peak[i]
 
-
         for i in range(len(old_basis)):
             if len(new_limits[0]) == 4:
-                point[old_basis[i]] = new_limits[i][0] * peak[0] + new_limits[i][1] * peak[1] + new_limits[i][2] * peak[2] + new_limits[i][3] * -1
+                point[old_basis[i]] = new_limits[i][0] * peak[0] + new_limits[i][1] * peak[1] + new_limits[i][2] * peak[
+                    2] + new_limits[i][3] * -1
             elif len(new_limits[0]) == 3:
                 point[old_basis[i]] = new_limits[i][0] * peak[0] + new_limits[i][1] * peak[1] + new_limits[i][2] * -1
             elif len(new_limits[0]) == 2:
@@ -222,15 +222,13 @@ class GraphicMethodBackend(QObject):
                     GaussMethod.implement_straight_stoke(matrix)
                     GaussMethod.implement_reverse_stroke(matrix)
                     point_potential = [matrix[0][-1], matrix[1][-1], matrix[2][-1]]
-                    print("ПОТЕНЦИАЛЬНАЯ ТОЧКА", point_potential)
 
                     if point_potential in peaks:
                         continue
 
-                    point_ans = self.get_point_answer(copy.deepcopy(point_potential), old_basis, new_basis, copy.deepcopy(limits),
+                    point_ans = self.get_point_answer(copy.deepcopy(point_potential), old_basis, new_basis,
+                                                      copy.deepcopy(limits),
                                                       count_var)
-
-                    print("ТОЧКА ОТВЕТ", point_ans)
 
                     if not isinstance(point_ans, list):
                         continue
@@ -256,9 +254,6 @@ class GraphicMethodBackend(QObject):
         """
         peaks = []
 
-        print("СПИСОК в find_peaks")
-        Helper.print_matrix(limits)
-
         if len(limits[0]) == 3:
             limits.append([Fraction(1, 1), Fraction(0, 1), Fraction(0, 1)])
             limits.append([Fraction(0, 1), Fraction(1, 1), Fraction(0, 1)])
@@ -275,12 +270,11 @@ class GraphicMethodBackend(QObject):
                 GaussMethod.implement_reverse_stroke(matrix)
                 point_potential = [matrix[0][-1], matrix[1][-1]]
 
-                print("ПОТЕНЦИАЛЬНАЯ ТОЧКА", point_potential)
-
                 if point_potential in peaks:
                     continue
 
-                point_ans = self.get_point_answer(copy.deepcopy(point_potential), old_basis, new_basis, limits, count_var)
+                point_ans = self.get_point_answer(copy.deepcopy(point_potential), old_basis, new_basis, limits,
+                                                  count_var)
 
                 is_positive_point = True
                 for coord in point_ans:
@@ -315,7 +309,7 @@ class GraphicMethodBackend(QObject):
         answer = []
 
         if len(peaks) == 0:
-            self.report_received.emit("Не удалось свести задачу к двумерной") # TODO: переделать
+            self.report_received.emit("Не удалось свести задачу к двумерной")  # TODO: переделать
             return [answer, []]
 
         min_value = self.get_value_function_in_peak(function, peaks[0])
@@ -364,9 +358,6 @@ class GraphicMethodBackend(QObject):
         :param count_var кол-во переменных
         :return: точку и значение функции
         """
-
-        print(method)
-
         if method == Method.MINIMIZE:
             value_peak, value_func = self.find_minimum(function, peaks)
         else:
@@ -428,9 +419,6 @@ class GraphicMethodBackend(QObject):
         """
         points = []
 
-        Helper.print_matrix([function])
-        Helper.print_matrix(new_limits)
-
         min_x = min([peak[0] for peak in peaks])
         max_x = max([(peak[0]) for peak in peaks])
 
@@ -462,22 +450,14 @@ class GraphicMethodBackend(QObject):
         :param basis: базис
         :return: функцию, ограничения, новый базис, ответ на классическую задачу и на целочисленную
         """
-        # Удаляем нулевые строки из матрицы, если такие есть
         limits = Helper.delete_zero_rows_from_matrix(limits)
-
-        # Расчитываем ранг матрицы ограничений
         rank_matrix, pos_zero_row = Helper.get_rang_matrix(limits)
-        print("Ранг матрицы", rank_matrix)
-        print("Позиции нулевых ограничений", pos_zero_row)
-
-        print("метод", method)
 
         if not limits:
             report = "Невозможно свести задачу к трехмерной"
             self.report_received.emit(report)
             return []
 
-        # Ранг матрицы ограничений > количество переменных => задача некорректна
         if rank_matrix > len(limits[0]) - 1:
             report = "Ранг матрицы ограничений больше, чем количество переменных. Исходная задача некорректна"
             self.report_received.emit(report)
@@ -498,57 +478,39 @@ class GraphicMethodBackend(QObject):
 
         if not simplex_table:
             report = "Не получилось перейти к базису"
-            print(report)
             self.report_received.emit(report)
             return []
 
         for i in range(len(simplex_table) - 1):
             if simplex_table[i][-1] < 0:
-                report = "После перехода к базису оказался отрицательный свободный член. Не удалось перейти к переданному базису"
-                print(report)
+                report = ("После перехода к базису оказался отрицательный свободный член. "
+                          "Не удалось перейти к переданному базису")
                 self.report_received.emit(report)
                 return []
-
-        print("ТАБЛИЦА ПОСЛЕ ПЕРЕХОДА К НОВОМУ БАЗИСУ")
-        Helper.print_matrix(simplex_table)
 
         basis = SimplexMethodSolver.get_basis_simplex_table_in_the_right_order(simplex_table, basis)
 
         new_function = self.change_function_to_basis(function, copy.deepcopy(simplex_table[0:-1]), basis)
-        print("НОВАЯ ФУНКЦИЯ")
-        Helper.print_matrix([new_function])
-
         new_limits = self.change_limits_to_basis(copy.deepcopy(simplex_table[0:-1]), basis)
-        print("НОВЫЕ ОГРАНИЧЕНИЯ")
-        Helper.print_matrix(new_limits)
-
         new_basis = self.find_basis_to_new_system(copy.deepcopy(simplex_table[0:-1]), basis)
-        print("НОВЫЙ БАЗИС", new_basis)
-        print("НОВЫЙ БАЗИС", new_basis)
 
         if len(new_basis) != 3:
-            report = "Не удалось свести задачу к трехмерной. Не решить задачу графическим 3D методом"
-            print(report)
+            report = ("Не удалось свести задачу к трехмерной. "
+                      "Не решить задачу графическим 3D методом")
             self.report_received.emit(report)
             return []
 
         peaks = self.find_peaks_3d(copy.deepcopy(new_limits), basis, new_basis, count_var)
-        print("ПОЛУЧЕНЫ ВЕРШИНЫ", len(peaks))
-        Helper.print_matrix(peaks)
-        print("ВЫВОД ВЕРШИН ЗАКОНЧЕН")
 
         answer_classic = self.find_answer_classic(basis, new_basis, new_limits, new_function, peaks, method, count_var)
-        print("ОТВЕТ", answer_classic)
 
         if not self.check_answer(answer_classic[0], limits):
             report = "Не удалось решить задачу с переданным базисом"
-            print(report)
             self.report_received.emit(report)
             return []
 
-        answer_integer = self.find_answer_integer_3d(peaks, basis, new_basis, new_limits, new_function, method, count_var)
-
-        print("ОТВЕТ НА ЦЕЛОЧИСЛЕННУЮ ЗАДАЧУ", answer_integer)
+        answer_integer = self.find_answer_integer_3d(peaks, basis, new_basis, new_limits, new_function, method,
+                                                     count_var)
 
         return [new_function, new_limits, new_basis, peaks, answer_classic, answer_integer]
 
@@ -562,24 +524,14 @@ class GraphicMethodBackend(QObject):
         :return: пустой список, если возникла ошибка, иначе
         список (функция, ограниченя, базис, вершины, точки, ответ (значеие - точка))
         """
-        Helper.print_matrix(limits)
-
-        # Удаляем нулевые строки из матрицы, если такие есть
         limits = Helper.delete_zero_rows_from_matrix(limits)
-
-        # Расчитываем ранг матрицы ограничений
         rank_matrix, pos_zero_row = Helper.get_rang_matrix(limits)
-        print("Ранг матрицы", rank_matrix)
-        print("Позиции нулевых ограничений", pos_zero_row)
-
-        print("метод", method)
 
         if not limits:
             report = "Невозможно свести задачу к двумерной"
             self.report_received.emit(report)
             return []
 
-        # Ранг матрицы ограничений > количество переменных => задача некорректна
         if rank_matrix > len(limits[0]) - 1:
             report = "Ранг матрицы ограничений больше, чем количество переменных. Исходная задача некорректна"
             self.report_received.emit(report)
@@ -587,7 +539,6 @@ class GraphicMethodBackend(QObject):
 
         if not self.check_function_is_limited(limits, function, method):
             report = "Функция неограничена"
-            print(report)
             self.report_received.emit(report)
             return []
 
@@ -599,57 +550,35 @@ class GraphicMethodBackend(QObject):
 
         if not simplex_table:
             report = "Не получилось перейти к базису"
-            print(report)
             self.report_received.emit(report)
             return []
 
         for i in range(len(simplex_table) - 1):
             if simplex_table[i][-1] < 0:
                 report = "После перехода к базису оказался отрицательный свободный член. Не удалось перейти к переданному базису"
-                print(report)
                 self.report_received.emit(report)
                 return []
 
-        print("ТАБЛИЦА ПОСЛЕ ПЕРЕХОДА К НОВОМУ БАЗИСУ")
-        Helper.print_matrix(simplex_table)
-
         basis = SimplexMethodSolver.get_basis_simplex_table_in_the_right_order(simplex_table, basis)
-
-
         new_function = self.change_function_to_basis(function, copy.deepcopy(simplex_table[0:-1]), basis)
-        print("НОВАЯ ФУНКЦИЯ", new_function)
-
         new_limits = self.change_limits_to_basis(copy.deepcopy(simplex_table[0:-1]), basis)
-        print("НОВЫЕ ОГРАНИЧЕНИЯ", new_limits)
-        Helper.print_matrix(new_limits)
-
         new_basis = self.find_basis_to_new_system(copy.deepcopy(simplex_table[0:-1]), basis)
-        print("НОВЫЙ БАЗИС", new_basis)
 
         if len(new_basis) > 2:
             report = "Не удалось свести задачу к двумерной или одномерной. Не решить задачу графическим 2D методом"
-            print(report)
             self.report_received.emit(report)
             return []
 
         peaks = self.find_peaks_2d(copy.deepcopy(new_limits), basis, new_basis, count_var)
-        print("ПОЛУЧЕНЫ ВЕРШИНЫ", len(peaks))
-        Helper.print_matrix(peaks)
-        print("ВЫВОД ВЕРШИН ЗАКОНЧЕН")
-
         points = self.find_points_in_polygon(new_limits, peaks)
-        print("ПОЛУЧЕНЫ ТОЧКИ В ОБЛАСТИ")
-        Helper.print_matrix(points)
-        print("ВЫВОД ТОЧЕК В ОБЛАСТИ ЗАКОНЧЕН")
-
         answer_classic = self.find_answer_classic(basis, new_basis, new_limits, new_function, peaks, method, count_var)
-        print("ОТВЕТ", answer_classic)
 
         if not self.check_answer(answer_classic[0], limits):
             report = "Не удалось решить задачу с переданным базисом"
             self.report_received.emit(report)
             return []
 
-        answer_integer = self.find_answer_integer_2d(peaks, basis, new_basis, new_limits, new_function, method, count_var)
+        answer_integer = self.find_answer_integer_2d(peaks, basis, new_basis, new_limits, new_function, method,
+                                                     count_var)
 
         return [new_function, new_limits, new_basis, peaks, points, answer_classic, answer_integer]

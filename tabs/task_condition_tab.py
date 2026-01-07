@@ -34,9 +34,6 @@ class TaskConditionTab(QWidget):
     signal_to_show_exit_dialog = Signal()
 
     def __init__(self):
-        """
-        Выполняет инициализацию компонента
-        """
         super().__init__()
         self.setMinimumSize(self.height, self.width)
         main_layout = QVBoxLayout()

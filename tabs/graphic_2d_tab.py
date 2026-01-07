@@ -195,13 +195,11 @@ class GraphicTab2D(QWidget):
         """
         if len(self.integer_answer) != 2:
             report = "Нет решения целочисленной задачи"
-            print(report)
             self.add_report(report)
             return
 
         if not self.integer_answer[0]:
             report = "Нет решения целочисленной задачи"
-            print(report)
             self.add_report(report)
             return
 
@@ -240,7 +238,6 @@ class GraphicTab2D(QWidget):
         """
         Реализует построение 2D графика
         """
-
         self.plot, self.area = plt.subplots(figsize=(12, 8))
         self.area.set_xlabel("x" + str(self.basis[0] + 1))
 

@@ -4,7 +4,7 @@ from PySide6.QtGui import Qt, QColor
 
 class SimplexTableModel(QAbstractTableModel):
     """
-    Модель симплекс-таблицы
+    Модель, для представления симплекс-таблицы
     """
 
     def __init__(self):

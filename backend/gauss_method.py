@@ -17,7 +17,6 @@ class GaussMethod:
         matrix = copy.deepcopy(matrix_to_solve)
         answer = [Fraction(0, 1) for _ in range(len(matrix_to_solve[0]) - 1)]
 
-        # Поиск позиций нулевых столбцов
         index_when_delete = []
         for i in range(len(matrix_to_solve[0]) - 1):
             is_zero_column = True
@@ -28,7 +27,6 @@ class GaussMethod:
             if is_zero_column:
                 index_when_delete.append(i)
 
-        # Удаляем из исходной матрицы нулевые столбцы
         new_matrix = []
         for i in range(len(matrix)):
             line = []
@@ -48,10 +46,8 @@ class GaussMethod:
             if i not in index_when_delete:
                 value = solution[0]
                 del solution[0]
-                print(value)
                 answer[i] = value
 
-        print(answer)
         return answer
 
     @staticmethod

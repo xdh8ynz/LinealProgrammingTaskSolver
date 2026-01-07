@@ -15,9 +15,6 @@ class ConditionWidget(QWidget):
     function_view_height = 100
 
     def __init__(self):
-        """
-        Выполняет инициализацию компонентов виджета
-        """
         super().__init__()
         main_layout = QVBoxLayout()
         main_layout.setSpacing(0)

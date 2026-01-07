@@ -4,14 +4,11 @@ from PySide6.QtWidgets import QDialog, QVBoxLayout, QLabel, QLineEdit, QPushButt
 
 class InputBaseDialog(QDialog):
     """
-    Диалог, предназначенный для ввода базиса (симплекс метод)
+    Диалог, предназначенный для ввода базиса
     """
     basis_is_selected = Signal(list)
 
     def __init__(self):
-        """
-        Реализует инициализацию компонентов диалога
-        """
         super().__init__()
         self.setWindowTitle("Ввод базиса")
 
@@ -47,7 +44,7 @@ class InputBaseDialog(QDialog):
 
     def on_line_basis_text_changed(self, text):
         """
-        Обработка события ввода базиса
+        Реализует обработку события ввода базиса
         :param text: базис
         """
         try:
@@ -89,13 +86,13 @@ class InputBaseDialog(QDialog):
 
     def on_button_cancel_clicked(self):
         """
-        Обработка нажатия кнопки отмены (закрытие диалога)
+        Реализует обработку нажатия кнопки отмены (закрытие диалога)
         """
         self.close()
 
     def on_button_ok_clicked(self):
         """
-        Обработка нажатия кнопки решения (уведомляет о получении базиса)
+        Реализует обработку нажатия кнопки решения (уведомляет о получении базиса)
         :return:
         """
         basis = [int(x) - 1 for x in self.base_input.text().split()]
