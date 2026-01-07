@@ -89,15 +89,13 @@ class Helper:
 
         for coefficient in line_coefficients:
             if len(coefficient) == 1 and not str(coefficient).isdigit():
-                # знак (+ или -)
-
                 if is_next_coefficient_negative:
                     print(f"Файл содержит некорректные данные. Ожидался коэффициент при x")
-                    exit(1)
+                    return []
 
                 if coefficient not in ["-", "+", "="]:
                     print(f"Файл содержит некорректные данные {coefficient}")
-                    exit(1)
+                    return []
 
                 if coefficient == "-":
                     is_next_coefficient_negative = True
@@ -126,7 +124,7 @@ class Helper:
                         fraction = coefficient[1:-2].split("/")
                         if len(fraction) == 0:
                             print(f"Некорректное содержимое в файле: {fraction}")
-                            exit(1)
+                            return []
                         elif len(fraction) == 1:
                             number = Fraction(fraction[0])
                         else:
@@ -140,7 +138,7 @@ class Helper:
                         fraction = coefficient[0:-2].split("/")
                         if len(fraction) == 0:
                             print(f"Некорректное содержимое в файле: {fraction}")
-                            exit(1)
+                            return []
                         elif len(fraction) == 1:
                             number = Fraction(fraction[0])
                         else:
@@ -152,7 +150,7 @@ class Helper:
                 index_coefficient = int(coefficient[-1])
                 if index_coefficient > count_variable:
                     print(f"Передано слагаемое, не соответсвующий размерности задачи: {index_coefficient}")
-                    exit(1)
+                    return []
 
                 coefficients[index_coefficient - 1] = number
                 is_next_coefficient_free = False
