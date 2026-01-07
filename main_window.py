@@ -542,14 +542,14 @@ class MainWindow(QMainWindow):
 
     def on_basis_found_in_artificial_method(self, point):
         """
-        Обработка сигнала о получении опорного плана
+        Реализует обработку сигнала о получении опорного плана
         :param point: опорный план
         """
         self.simplex_tab.add_point_that_find_in_artificial_basis(point)
 
     def on_basis_found_in_move_simplex_method(self, row, column):
         """
-        Обработка сигнала - получение нового базиса в ходе симплекс-метода
+        Реализует обработку сигнала - получение нового базиса в ходе симплекс-метода
         :param row: строка (та, что соответствует ограничению - переменной, что выйдет из базиса)
         :param column: столбец (индекс переменной, которая войдет в базис)
         """
