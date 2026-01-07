@@ -186,24 +186,6 @@ class SimplexMethodSolver(QObject):
 
         return basis
 
-    @staticmethod
-    def interactive_simplex_method(simplex_table):
-        """
-        Интерактивный симплекс-метод (взаимодействие с пользователем)
-        :param simplex_table: симплекс-таблица
-        """
-        while True:
-            basis = [int(x) - 1 for x in input("Введите базис: ").split()]
-            copy_simplex_table = copy.deepcopy(simplex_table)
-            copy_simplex_table = SimplexMethodSolver.go_to_base(basis, copy_simplex_table)
-            real_basis = SimplexMethodSolver.get_basis_simplex_table_in_the_right_order(copy_simplex_table, basis)
-            print("Перешли к базису", real_basis)
-
-            if copy_simplex_table == []:
-                return
-
-            SimplexMethodSolver.print_simplex_table(copy_simplex_table)
-
     def check_simplex_method_is_finished(self, simplex_table, basis, is_need_to_report=True):
         """
         Реализует проверку корректности финальной таблицы, когда решение закончено
