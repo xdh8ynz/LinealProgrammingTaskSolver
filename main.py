@@ -4,11 +4,8 @@ from PySide6.QtWidgets import QApplication
 from backend.supporting_functions import Helper
 from main_window import MainWindow
 
-# TODO: добавить название файла, конвертировать в .exe
-
-# TODO: протестировать все (особенно пошаговый)
-
-# TODO: протестировать графический способ весь (все тесты)
+# TODO: Создать исполняемый файл .exe
+# TODO: Тестирование
 
 if __name__ == "__main__":
     application = QApplication()
