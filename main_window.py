@@ -317,6 +317,7 @@ class MainWindow(QMainWindow):
         self.input_basis_dialog.update_count_variables_in_basis(count_variables_in_basis)
         self.input_basis_dialog.update_count_variables_in_task(count_variables_in_task)
         self.input_basis_dialog.clear_basis_line()
+        self.input_basis_dialog.change_enable_solve_button(False)
 
         self.input_basis_dialog.open()
 
@@ -337,6 +338,7 @@ class MainWindow(QMainWindow):
         self.input_basis_dialog.update_count_variables_in_basis(count_variables_in_basis)
         self.input_basis_dialog.update_count_variables_in_task(count_variables_in_task)
         self.input_basis_dialog.clear_basis_line()
+        self.input_basis_dialog.change_enable_solve_button(False)
 
         self.input_basis_dialog.open()
 
@@ -414,6 +416,7 @@ class MainWindow(QMainWindow):
         self.input_basis_dialog.update_count_variables_in_basis(count_variables_in_basis)
         self.input_basis_dialog.update_count_variables_in_task(count_variables_in_task)
         self.input_basis_dialog.clear_basis_line()
+        self.input_basis_dialog.change_enable_solve_button(False)
 
         self.input_basis_dialog.open()
 
@@ -443,6 +446,7 @@ class MainWindow(QMainWindow):
         self.input_basis_dialog.update_count_variables_in_basis(count_variables_in_basis)
         self.input_basis_dialog.update_count_variables_in_task(count_variables_in_task)
         self.input_basis_dialog.clear_basis_line()
+        self.input_basis_dialog.change_enable_solve_button(False)
 
         self.input_basis_dialog.open()
 

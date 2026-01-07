@@ -35,6 +35,14 @@ class InputBaseDialog(QDialog):
         button_cancel.clicked.connect(self.on_button_cancel_clicked)
         self.button_ok.clicked.connect(self.on_button_ok_clicked)
 
+    def change_enable_solve_button(self, is_enable):
+        """
+        Реализует изменение доступности нажатия кнопки "Решить"
+        :param is_enable: True, если кнопка "Решить" должна быть доступна,
+        иначе False
+        """
+        self.button_ok.setEnabled(is_enable)
+
     def clear_basis_line(self):
         """
         Реализует очистку поля, предназначенного для ввода базиса
